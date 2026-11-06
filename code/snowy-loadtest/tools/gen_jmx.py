@@ -78,6 +78,7 @@ def jmeter_test_plan():
         ("scheme", "${__P(scheme,http)}"),
         ("withdraw_money", "${__P(withdraw_money,100.00)}"),
         ("detail_id", "${__P(detail_id,1)}"),
+        ("signin_account", "${__P(signin_account,BALANCE)}"),
         ("token", ""),
         ("needRelogin", "true"),
     ]:
@@ -237,7 +238,7 @@ vars.put('detailId', did)""")
     se.append(sc)
     sj = ep(sc, "", "HTTPArgument")
     bp(sj, "HTTPArgument.always_encode", False)
-    sp(sj, "Argument.value", "{}")
+    sp(sj, "Argument.value", '{"account":"${signin_account}"}')
     sp(sj, "Argument.metadata", "=")
     sp(sign_s, "HTTPSampler.path", "/api/webapp/order/client/signIn")
     sp(sign_s, "HTTPSampler.method", "POST")

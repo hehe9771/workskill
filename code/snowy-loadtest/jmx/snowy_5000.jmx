@@ -31,6 +31,11 @@
             <stringProp name="Argument.value">${__P(detail_id,1)}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
+          <elementProp name="signin_account" elementType="Argument">
+            <stringProp name="Argument.name">signin_account</stringProp>
+            <stringProp name="Argument.value">${__P(signin_account,BALANCE)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
           <elementProp name="token" elementType="Argument">
             <stringProp name="Argument.name">token</stringProp>
             <stringProp name="Argument.value" />
@@ -243,7 +248,7 @@ vars.put('detailId', did)</stringProp>
                 <collectionProp name="Arguments.arguments">
                   <elementProp name="" elementType="HTTPArgument">
                     <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                    <stringProp name="Argument.value">{}</stringProp>
+                    <stringProp name="Argument.value">{"account":"${signin_account}"}</stringProp>
                     <stringProp name="Argument.metadata">=</stringProp>
                   </elementProp>
                 </collectionProp>
