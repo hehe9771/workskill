@@ -41,6 +41,11 @@
             <stringProp name="Argument.value">${__P(browse_prefix,/api/bizapp)}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
+          <elementProp name="payee_id" elementType="Argument">
+            <stringProp name="Argument.name">payee_id</stringProp>
+            <stringProp name="Argument.value">${__P(payee_id,)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
           <elementProp name="token" elementType="Argument">
             <stringProp name="Argument.name">token</stringProp>
             <stringProp name="Argument.value" />
@@ -279,7 +284,7 @@ vars.put('detailId', did)</stringProp>
                 <collectionProp name="Arguments.arguments">
                   <elementProp name="" elementType="HTTPArgument">
                     <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                    <stringProp name="Argument.value">{"money":${withdraw_money},"assetType":"BALANCE"}</stringProp>
+                    <stringProp name="Argument.value">{"money":${withdraw_money},"assetType":"BALANCE","payeeId":"${payee_id}"}</stringProp>
                     <stringProp name="Argument.metadata">=</stringProp>
                   </elementProp>
                 </collectionProp>
@@ -309,7 +314,7 @@ vars.put('detailId', did)</stringProp>
                   <collectionProp name="Arguments.arguments">
                     <elementProp name="" elementType="HTTPArgument">
                       <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                      <stringProp name="Argument.value">{"money":${withdraw_money},"assetType":"BALANCE","clientRequestId":"${requestNo}"}</stringProp>
+                      <stringProp name="Argument.value">{"money":${withdraw_money},"assetType":"BALANCE","payeeId":"${payee_id}","clientRequestId":"${requestNo}"}</stringProp>
                       <stringProp name="Argument.metadata">=</stringProp>
                     </elementProp>
                   </collectionProp>

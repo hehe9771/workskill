@@ -80,6 +80,7 @@ def jmeter_test_plan():
         ("detail_id", "${__P(detail_id,1)}"),
         ("signin_account", "${__P(signin_account,BALANCE)}"),
         ("browse_prefix", "${__P(browse_prefix,/api/bizapp)}"),
+        ("payee_id", "${__P(payee_id,)}"),
         ("token", ""),
         ("needRelogin", "true"),
     ]:
@@ -263,7 +264,7 @@ vars.put('detailId', did)""")
     te.append(tc)
     tj = ep(tc, "", "HTTPArgument")
     bp(tj, "HTTPArgument.always_encode", False)
-    sp(tj, "Argument.value", '{"money":${withdraw_money},"assetType":"BALANCE"}')
+    sp(tj, "Argument.value", '{"money":${withdraw_money},"assetType":"BALANCE","payeeId":"${payee_id}"}')
     sp(tj, "Argument.metadata", "=")
     sp(trial_s, "HTTPSampler.path", "/api/webapp/finance/cash/client/trial")
     sp(trial_s, "HTTPSampler.method", "POST")
@@ -284,7 +285,7 @@ vars.put('detailId', did)""")
     ae.append(ac)
     aj = ep(ac, "", "HTTPArgument")
     bp(aj, "HTTPArgument.always_encode", False)
-    sp(aj, "Argument.value", '{"money":${withdraw_money},"assetType":"BALANCE","clientRequestId":"${requestNo}"}')
+    sp(aj, "Argument.value", '{"money":${withdraw_money},"assetType":"BALANCE","payeeId":"${payee_id}","clientRequestId":"${requestNo}"}')
     sp(aj, "Argument.metadata", "=")
     sp(apply_s, "HTTPSampler.path", "/api/webapp/finance/cash/client/apply")
     sp(apply_s, "HTTPSampler.method", "POST")
