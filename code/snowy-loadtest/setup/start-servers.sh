@@ -8,7 +8,7 @@ LOGDIR=/var/log/jmeter
 mkdir -p "$PIDDIR" "$LOGDIR"
 
 start_one() {
-    local port=$1 data_port=$2
+    local port=$1 data_port=$2 engine_id=$3
     if [ -f "$PIDDIR/server-$port.pid" ] && kill -0 "$(cat "$PIDDIR/server-$port.pid")" 2>/dev/null; then
         echo "server $port already running"
         return
@@ -16,16 +16,17 @@ start_one() {
     cd "$JMETER_HOME/bin"
     JVM_ARGS="$SERVER_HEAP" nohup "$JMETER_HOME/bin/jmeter-server" \
         -Dserver_port="$port" -Dserver.rmi.localport="$data_port" -Dserver.rmi.ssl.disable=true \
+        -Dengine_id="$engine_id" \
         -Djmeter.logfile="$LOGDIR/server-$port.log" >"$LOGDIR/server-$port.out" 2>&1 &
     echo $! >"$PIDDIR/server-$port.pid"
-    echo "server $port started pid $!"
+    echo "server $port (engine $engine_id) started pid $!"
 }
 
 case "${1:-start}" in
 start)
-    start_one 1099 60000
-    start_one 1098 60001
-    start_one 1097 60002
+    start_one 1099 60000 1
+    start_one 1098 60001 2
+    start_one 1097 60002 3
     sleep 4
     for p in 1099 1098 1097; do
         if kill -0 "$(cat "$PIDDIR/server-$p.pid")" 2>/dev/null; then
