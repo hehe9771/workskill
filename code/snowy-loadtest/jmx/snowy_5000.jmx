@@ -84,11 +84,6 @@
         <boolProp name="ThreadGroup.same_user_on_next_iteration">false</boolProp>
       </ThreadGroup>
       <hashTree>
-        <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="ThinkTime 3-8s" enabled="true">
-          <stringProp name="ConstantTimer.delay">3000</stringProp>
-          <stringProp name="RandomTimer.range">5000</stringProp>
-        </UniformRandomTimer>
-        <hashTree />
         <OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="bindAccountOnce" enabled="true" />
         <hashTree>
           <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="bindAccount" enabled="true">
@@ -110,9 +105,16 @@ vars.put('acctIndex', String.valueOf(idx))</stringProp>
           </JSR223Sampler>
           <hashTree />
         </hashTree>
-        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="pickAction" enabled="true">
-          <stringProp name="scriptLanguage">groovy</stringProp>
-          <stringProp name="script">def r = Math.random() * 100
+        <GenericController guiclass="LogicControllerGui" testclass="GenericController" testname="thinkLoop" enabled="true" />
+        <hashTree>
+          <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="ThinkTime 3-8s" enabled="true">
+            <stringProp name="ConstantTimer.delay">3000</stringProp>
+            <stringProp name="RandomTimer.range">5000</stringProp>
+          </UniformRandomTimer>
+          <hashTree />
+          <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="pickAction" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="script">def r = Math.random() * 100
 def token = vars.get('token')
 def need = vars.get('needRelogin')
 if (token == null || token.length() == 0 || 'true'.equals(need)) {
@@ -127,17 +129,18 @@ if (token == null || token.length() == 0 || 'true'.equals(need)) {
     vars.put('action', 'withdraw')
 }
 def b = Math.random() * 100
-vars.put('browseKind', b &lt; 20 ? 'home' : (b &lt; 70 ? 'list' : 'detail'))
+vars.put('browseKind', b &lt; 20 ? 'browse_home' : (b &lt; 70 ? 'browse_list' : 'browse_detail'))
 def pid = vars.get('productId')
 def did = vars.get('detailId')
 if (did == null || did.length() == 0) { did = (pid != null &amp;&amp; pid.length() &gt; 0) ? pid : (props.get('detail_id') ?: '1') }
 vars.put('detailId', did)</stringProp>
-          <stringProp name="parameters" />
-          <stringProp name="filename" />
-          <stringProp name="cacheKey" />
-          <boolProp name="cacheKey_1">false</boolProp>
-        </JSR223Sampler>
-        <hashTree />
+            <stringProp name="parameters" />
+            <stringProp name="filename" />
+            <stringProp name="cacheKey" />
+            <boolProp name="cacheKey_1">false</boolProp>
+          </JSR223Sampler>
+          <hashTree />
+        </hashTree>
         <SwitchController guiclass="SwitchControllerGui" testclass="SwitchController" testname="ActionSwitch" enabled="true">
           <stringProp name="SwitchController.value">${action}</stringProp>
         </SwitchController>

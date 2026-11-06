@@ -43,6 +43,9 @@ stop)
             rm -f "$PIDDIR/server-$p.pid"
         fi
     done
+    # 兜底清理游离/旧版本 server 进程（bracket 防自匹配）
+    pkill -f 'ApacheJMeter.jar.*server_port=109[789]' 2>/dev/null || true
+    sleep 2
     echo stopped
     ;;
 *)

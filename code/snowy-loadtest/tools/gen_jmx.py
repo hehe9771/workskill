@@ -156,7 +156,7 @@ if (token == null || token.length() == 0 || 'true'.equals(need)) {
     vars.put('action', 'withdraw')
 }
 def b = Math.random() * 100
-vars.put('browseKind', b < 20 ? 'home' : (b < 70 ? 'list' : 'detail'))
+vars.put('browseKind', b < 20 ? 'browse_home' : (b < 70 ? 'browse_list' : 'browse_detail'))
 def pid = vars.get('productId')
 def did = vars.get('detailId')
 if (did == null || did.length() == 0) { did = (pid != null && pid.length() > 0) ? pid : (props.get('detail_id') ?: '1') }
@@ -317,10 +317,12 @@ vars.put('lastRespMsg', resp.length() > 200 ? resp.substring(0, 200) : resp)""")
         arg(bc, k, v)
     sp(bl, "classname", "org.apache.jmeter.visualizers.backend.influxdb.InfluxdbBackendListenerClient")
 
+    think_c = E("GenericController", guiclass="LogicControllerGui", testclass="GenericController",
+                testname="thinkLoop", enabled="true")
+
     tg_children = [
-        (timer, None),
         (once, [(bind, None)]),
-        (pick, None),
+        (think_c, [(timer, None), (pick, None)]),
         (switch, [
             (login_c, [(login_s, [(jp, None)])]),
             (browse_c, [(bswitch, [
