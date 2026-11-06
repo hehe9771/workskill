@@ -79,6 +79,7 @@ def jmeter_test_plan():
         ("withdraw_money", "${__P(withdraw_money,100.00)}"),
         ("detail_id", "${__P(detail_id,1)}"),
         ("signin_account", "${__P(signin_account,BALANCE)}"),
+        ("browse_prefix", "${__P(browse_prefix,/api/bizapp)}"),
         ("token", ""),
         ("needRelogin", "true"),
     ]:
@@ -229,10 +230,10 @@ vars.put('detailId', did)""")
         sp(j2, "JSONPostProcessor.defaultValues", default)
         return j2
 
-    home_s, _ = simple_get("browse_home", "/api/webapp/shop/homeConfig/client")
-    list_s, _ = simple_get("browse_list", "/api/webapp/shop/product/clientPage",
+    home_s, _ = simple_get("browse_home", "${browse_prefix}/shop/homeConfig/client")
+    list_s, _ = simple_get("browse_list", "${browse_prefix}/shop/product/clientPage",
                            [("current", "1"), ("size", "10")])
-    detail_s, _ = simple_get("browse_detail", "/api/webapp/shop/product/clientDetail",
+    detail_s, _ = simple_get("browse_detail", "${browse_prefix}/shop/product/clientDetail",
                              [("id", "${detailId}")])
 
     # ---- signin case ----

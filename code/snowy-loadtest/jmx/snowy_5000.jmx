@@ -36,6 +36,11 @@
             <stringProp name="Argument.value">${__P(signin_account,BALANCE)}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
+          <elementProp name="browse_prefix" elementType="Argument">
+            <stringProp name="Argument.name">browse_prefix</stringProp>
+            <stringProp name="Argument.value">${__P(browse_prefix,/api/bizapp)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
           <elementProp name="token" elementType="Argument">
             <stringProp name="Argument.name">token</stringProp>
             <stringProp name="Argument.value" />
@@ -194,7 +199,7 @@ vars.put('detailId', did)</stringProp>
                 <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
                   <collectionProp name="Arguments.arguments" />
                 </elementProp>
-                <stringProp name="HTTPSampler.path">/api/webapp/shop/homeConfig/client</stringProp>
+                <stringProp name="HTTPSampler.path">${browse_prefix}/shop/homeConfig/client</stringProp>
                 <stringProp name="HTTPSampler.method">GET</stringProp>
                 <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
                 <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
@@ -215,7 +220,7 @@ vars.put('detailId', did)</stringProp>
                     </elementProp>
                   </collectionProp>
                 </elementProp>
-                <stringProp name="HTTPSampler.path">/api/webapp/shop/product/clientPage</stringProp>
+                <stringProp name="HTTPSampler.path">${browse_prefix}/shop/product/clientPage</stringProp>
                 <stringProp name="HTTPSampler.method">GET</stringProp>
                 <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
                 <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
@@ -239,7 +244,7 @@ vars.put('detailId', did)</stringProp>
                     </elementProp>
                   </collectionProp>
                 </elementProp>
-                <stringProp name="HTTPSampler.path">/api/webapp/shop/product/clientDetail</stringProp>
+                <stringProp name="HTTPSampler.path">${browse_prefix}/shop/product/clientDetail</stringProp>
                 <stringProp name="HTTPSampler.method">GET</stringProp>
                 <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
                 <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
