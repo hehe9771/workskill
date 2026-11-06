@@ -95,6 +95,8 @@ def jmeter_test_plan():
     sp(d, "HTTPSampler.protocol", "${scheme}")
     sp(d, "HTTPSampler.contentEncoding", "UTF-8")
     sp(d, "HTTPSampler.implementation", "HttpClient4")
+    sp(d, "HTTPSampler.connect_timeout", "5000")
+    sp(d, "HTTPSampler.response_timeout", "30000")
 
     hm = E("HeaderManager", guiclass="HeaderPanel", testclass="HeaderManager", testname="HTTP Header Manager", enabled="true")
     hcoll = E("collectionProp", name="HeaderManager.headers")
@@ -127,10 +129,14 @@ def jmeter_test_plan():
     sp(bind, "scriptLanguage", "groovy")
     sp(bind, "script", """def dir = props.get('data_dir') ?: '.'
 def f = new File(dir, 'accounts.csv')
+if (!f.exists()) { throw new IllegalStateException('accounts.csv not found: ' + f.getAbsolutePath()) }
 def lines = f.readLines().findAll { it.trim() && !it.trim().startsWith('#') }
-def engine = (props.get('engine_id') ?: '1') as int
-def perEngine = (props.get('threads') ?: '1') as int
-def idx = (((engine - 1) * perEngine) + (ctx.getThreadNum() - 1)) % lines.size()
+if (lines.isEmpty()) { throw new IllegalStateException('accounts.csv empty') }
+def engine = (System.getProperty('engine_id') ?: '1') as int
+def perEngine = ctx.getThreadGroup().getNumThreads()
+def idx = ((engine - 1) * perEngine) + ctx.getThreadNum()
+if (idx < 0) { throw new IllegalStateException('negative account index: ' + idx) }
+idx = idx % lines.size()
 def parts = lines[idx].split(',', 2)
 vars.put('account', parts[0].trim())
 vars.put('password', parts[1].trim())
@@ -138,7 +144,7 @@ vars.put('acctIndex', String.valueOf(idx))""")
     sp(bind, "parameters", "")
     sp(bind, "filename", "")
     sp(bind, "cacheKey", "")
-    bp(bind, "cacheKey_1", False)
+    bp(bind, "cacheKey_1", True)
 
     pick = E("JSR223Sampler", guiclass="TestBeanGUI", testclass="JSR223Sampler", testname="pickAction", enabled="true")
     sp(pick, "scriptLanguage", "groovy")
@@ -159,13 +165,13 @@ if (token == null || token.length() == 0 || 'true'.equals(need)) {
 def b = Math.random() * 100
 vars.put('browseKind', b < 20 ? 'browse_home' : (b < 70 ? 'browse_list' : 'browse_detail'))
 def pid = vars.get('productId')
-def did = vars.get('detailId')
-if (did == null || did.length() == 0) { did = (pid != null && pid.length() > 0) ? pid : (props.get('detail_id') ?: '1') }
+def validPid = (pid != null && pid.length() > 0 && pid != 'EMPTY' && pid != 'null')
+def did = validPid ? pid : (props.get('detail_id') ?: '1')
 vars.put('detailId', did)""")
     sp(pick, "parameters", "")
     sp(pick, "filename", "")
     sp(pick, "cacheKey", "")
-    bp(pick, "cacheKey_1", False)
+    bp(pick, "cacheKey_1", True)
 
     switch = E("SwitchController", guiclass="SwitchControllerGui", testclass="SwitchController",
                testname="ActionSwitch", enabled="true")
@@ -180,7 +186,7 @@ vars.put('detailId', did)""")
     le.append(lc2)
     j = ep(lc2, "", "HTTPArgument")
     bp(j, "HTTPArgument.always_encode", False)
-    sp(j, "Argument.value", '{"account":"${account}","password":"${password}","device":"PC"}')
+    sp(j, "Argument.value", '{"account":"${account}","password":"${password}","device":"PC","validCode":null,"validCodeReqNo":null}')
     sp(j, "Argument.metadata", "=")
     sp(login_s, "HTTPSampler.path", "/api/webapp/auth/c/doLogin")
     sp(login_s, "HTTPSampler.method", "POST")
@@ -291,16 +297,32 @@ vars.put('detailId', did)""")
     sp(after, "scriptLanguage", "groovy")
     sp(after, "script", """def resp = prev.getResponseDataAsString()
 def code = ''
-def m = resp =~ /"code"\\s*:\\s*(\\d+)/
+def m = resp =~ /"code"\s*:\s*(\d+)/
 if (m.find()) { code = m.group(1) }
 if (code == '401') { vars.put('needRelogin', 'true') }
-if (prev.getSampleLabel() == 'login' && code == '200') { vars.put('needRelogin', 'false') }
+if (prev.getSampleLabel() == 'login') {
+    def tok = vars.get('token')
+    if (code == '200' && tok != null && tok != 'TOKEN_MISSING') { vars.put('needRelogin', 'false') }
+}
+def bizKeys = ['今日签到次数已用完','暂无可用签到机会','签到次数已用完','奖池已抽完','请选择抽奖账户','请先绑定手机号','余额提现未开启','余额不足','提现金额不能低于最低限额','提现频次限制','请选择提现账户','提现账户不存在','请求过于频繁','业务繁忙','请90秒后再试','签到未开启']
+def isBiz = bizKeys.any { resp.contains(it) }
+if (isBiz) {
+    prev.setSuccessful(true)
+    prev.setSampleLabel(prev.getSampleLabel() + '#biz')
+    vars.put('lastResultClass', 'business')
+} else if (code == '401') {
+    vars.put('lastResultClass', 'auth')
+} else if (code == '200') {
+    vars.put('lastResultClass', 'ok')
+} else {
+    vars.put('lastResultClass', 'technical')
+}
 vars.put('lastRespCode', code)
 vars.put('lastRespMsg', resp.length() > 200 ? resp.substring(0, 200) : resp)""")
     sp(after, "parameters", "")
     sp(after, "filename", "")
     sp(after, "cacheKey", "")
-    bp(after, "cacheKey_1", False)
+    bp(after, "cacheKey_1", True)
 
     # ---- backend listener ----
     bl = E("BackendListener", guiclass="BackendListenerGui", testclass="BackendListener", testname="InfluxDB", enabled="true")
@@ -309,11 +331,12 @@ vars.put('lastRespMsg', resp.length() > 200 ? resp.substring(0, 200) : resp)""")
     be.append(bc)
     for k, v in [
         ("influxdbMetricsSender", "org.apache.jmeter.visualizers.backend.influxdb.HttpMetricsSender"),
-        ("influxdbUrl", "http://127.0.0.1:8086/write?db=jmeter"),
+        ("influxdbUrl", "${__P(influxdb_url,http://127.0.0.1:8086/write?db=jmeter)}"),
         ("application", "snowy-loadtest"),
         ("measurement", "jmeter"),
         ("summaryOnly", "false"),
-        ("samplersRegex", ".*"),
+        ("percentiles", "90;95;99"),
+        ("samplersRegex", "^(login|browse_home|browse_list|browse_detail|signin|withdraw_trial|withdraw_apply)(#biz)?$"),
     ]:
         arg(bc, k, v)
     sp(bl, "classname", "org.apache.jmeter.visualizers.backend.influxdb.InfluxdbBackendListenerClient")

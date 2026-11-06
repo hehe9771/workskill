@@ -6,6 +6,7 @@ SERVER_HEAP=${SERVER_HEAP:--Xms10g -Xmx10g -XX:+UseG1GC}
 PIDDIR=/var/run/jmeter-servers
 LOGDIR=/var/log/jmeter
 mkdir -p "$PIDDIR" "$LOGDIR"
+ulimit -n 65535 2>/dev/null || true
 
 start_one() {
     local port=$1 data_port=$2 engine_id=$3
@@ -29,8 +30,10 @@ start)
     start_one 1097 60002 3
     sleep 4
     for p in 1099 1098 1097; do
-        if kill -0 "$(cat "$PIDDIR/server-$p.pid")" 2>/dev/null; then
+        if ss -lnt 2>/dev/null | grep -q ":$p "; then
             echo "OK $p"
+        elif kill -0 "$(cat "$PIDDIR/server-$p.pid" 2>/dev/null)" 2>/dev/null; then
+            echo "OK $p (pid)"
         else
             echo "FAIL $p"
         fi

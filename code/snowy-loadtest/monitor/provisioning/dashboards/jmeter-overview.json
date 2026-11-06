@@ -4,41 +4,41 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "RPS (samples/interval)",
+      "title": "RPS (statut=all)",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
       "datasource": { "type": "influxdb", "uid": "jmeterinflux" },
       "targets": [
-        { "refId": "A", "rawQuery": true, "query": "SELECT sum(\"count\") FROM \"jmeter\" WHERE $timeFilter GROUP BY time($__interval) fill(0)", "resultFormat": "time_series" }
+        { "refId": "A", "rawQuery": true, "query": "SELECT sum(\"count\") FROM \"jmeter\" WHERE $timeFilter AND \"statut\"='all' GROUP BY time($__interval) fill(0)", "resultFormat": "time_series" }
       ],
       "fieldConfig": { "defaults": {}, "overrides": [] }
     },
     {
       "type": "timeseries",
-      "title": "P95 响应时间 (ms)",
+      "title": "P95 响应时间 (ms, statut=all)",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
       "datasource": { "type": "influxdb", "uid": "jmeterinflux" },
       "targets": [
-        { "refId": "A", "rawQuery": true, "query": "SELECT mean(\"pct95.0\") FROM \"jmeter\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "resultFormat": "time_series" }
+        { "refId": "A", "rawQuery": true, "query": "SELECT mean(\"pct95.0\") FROM \"jmeter\" WHERE $timeFilter AND \"statut\"='all' GROUP BY time($__interval) fill(null)", "resultFormat": "time_series" }
       ],
       "fieldConfig": { "defaults": {}, "overrides": [] }
     },
     {
       "type": "timeseries",
-      "title": "错误数 (countError)",
+      "title": "错误数 (countError, statut=all)",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
       "datasource": { "type": "influxdb", "uid": "jmeterinflux" },
       "targets": [
-        { "refId": "A", "rawQuery": true, "query": "SELECT sum(\"countError\") FROM \"jmeter\" WHERE $timeFilter GROUP BY time($__interval) fill(0)", "resultFormat": "time_series" }
+        { "refId": "A", "rawQuery": true, "query": "SELECT sum(\"countError\") FROM \"jmeter\" WHERE $timeFilter AND \"statut\"='all' GROUP BY time($__interval) fill(0)", "resultFormat": "time_series" }
       ],
       "fieldConfig": { "defaults": {}, "overrides": [] }
     },
     {
       "type": "timeseries",
-      "title": "活跃线程 (allThreads)",
+      "title": "每秒采样数（按接口 transaction）",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "datasource": { "type": "influxdb", "uid": "jmeterinflux" },
       "targets": [
-        { "refId": "A", "rawQuery": true, "query": "SELECT last(\"allThreads\") FROM \"jmeter\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "resultFormat": "time_series" }
+        { "refId": "A", "rawQuery": true, "query": "SELECT sum(\"count\") FROM \"jmeter\" WHERE $timeFilter AND \"statut\"='all' GROUP BY time($__interval), \"transaction\" fill(0)", "resultFormat": "time_series" }
       ],
       "fieldConfig": { "defaults": {}, "overrides": [] }
     }
@@ -46,5 +46,5 @@
   "schemaVersion": 38,
   "title": "JMeter Load Test Overview",
   "uid": "jmeter-overview",
-  "version": 1
+  "version": 2
 }

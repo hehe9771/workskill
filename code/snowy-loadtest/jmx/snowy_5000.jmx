@@ -60,6 +60,8 @@
         <stringProp name="HTTPSampler.protocol">${scheme}</stringProp>
         <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
         <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+        <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+        <stringProp name="HTTPSampler.response_timeout">30000</stringProp>
       </ConfigTestElement>
       <hashTree />
       <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
@@ -95,10 +97,14 @@
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">def dir = props.get('data_dir') ?: '.'
 def f = new File(dir, 'accounts.csv')
+if (!f.exists()) { throw new IllegalStateException('accounts.csv not found: ' + f.getAbsolutePath()) }
 def lines = f.readLines().findAll { it.trim() &amp;&amp; !it.trim().startsWith('#') }
-def engine = (props.get('engine_id') ?: '1') as int
-def perEngine = (props.get('threads') ?: '1') as int
-def idx = (((engine - 1) * perEngine) + (ctx.getThreadNum() - 1)) % lines.size()
+if (lines.isEmpty()) { throw new IllegalStateException('accounts.csv empty') }
+def engine = (System.getProperty('engine_id') ?: '1') as int
+def perEngine = ctx.getThreadGroup().getNumThreads()
+def idx = ((engine - 1) * perEngine) + ctx.getThreadNum()
+if (idx &lt; 0) { throw new IllegalStateException('negative account index: ' + idx) }
+idx = idx % lines.size()
 def parts = lines[idx].split(',', 2)
 vars.put('account', parts[0].trim())
 vars.put('password', parts[1].trim())
@@ -106,7 +112,7 @@ vars.put('acctIndex', String.valueOf(idx))</stringProp>
             <stringProp name="parameters" />
             <stringProp name="filename" />
             <stringProp name="cacheKey" />
-            <boolProp name="cacheKey_1">false</boolProp>
+            <boolProp name="cacheKey_1">true</boolProp>
           </JSR223Sampler>
           <hashTree />
         </hashTree>
@@ -136,13 +142,13 @@ if (token == null || token.length() == 0 || 'true'.equals(need)) {
 def b = Math.random() * 100
 vars.put('browseKind', b &lt; 20 ? 'browse_home' : (b &lt; 70 ? 'browse_list' : 'browse_detail'))
 def pid = vars.get('productId')
-def did = vars.get('detailId')
-if (did == null || did.length() == 0) { did = (pid != null &amp;&amp; pid.length() &gt; 0) ? pid : (props.get('detail_id') ?: '1') }
+def validPid = (pid != null &amp;&amp; pid.length() &gt; 0 &amp;&amp; pid != 'EMPTY' &amp;&amp; pid != 'null')
+def did = validPid ? pid : (props.get('detail_id') ?: '1')
 vars.put('detailId', did)</stringProp>
             <stringProp name="parameters" />
             <stringProp name="filename" />
             <stringProp name="cacheKey" />
-            <boolProp name="cacheKey_1">false</boolProp>
+            <boolProp name="cacheKey_1">true</boolProp>
           </JSR223Sampler>
           <hashTree />
         </hashTree>
@@ -157,7 +163,7 @@ vars.put('detailId', did)</stringProp>
                 <collectionProp name="Arguments.arguments">
                   <elementProp name="" elementType="HTTPArgument">
                     <boolProp name="HTTPArgument.always_encode">false</boolProp>
-                    <stringProp name="Argument.value">{"account":"${account}","password":"${password}","device":"PC"}</stringProp>
+                    <stringProp name="Argument.value">{"account":"${account}","password":"${password}","device":"PC","validCode":null,"validCodeReqNo":null}</stringProp>
                     <stringProp name="Argument.metadata">=</stringProp>
                   </elementProp>
                 </collectionProp>
@@ -320,13 +326,29 @@ def code = ''
 def m = resp =~ /"code"\s*:\s*(\d+)/
 if (m.find()) { code = m.group(1) }
 if (code == '401') { vars.put('needRelogin', 'true') }
-if (prev.getSampleLabel() == 'login' &amp;&amp; code == '200') { vars.put('needRelogin', 'false') }
+if (prev.getSampleLabel() == 'login') {
+    def tok = vars.get('token')
+    if (code == '200' &amp;&amp; tok != null &amp;&amp; tok != 'TOKEN_MISSING') { vars.put('needRelogin', 'false') }
+}
+def bizKeys = ['今日签到次数已用完','暂无可用签到机会','签到次数已用完','奖池已抽完','请选择抽奖账户','请先绑定手机号','余额提现未开启','余额不足','提现金额不能低于最低限额','提现频次限制','请选择提现账户','提现账户不存在','请求过于频繁','业务繁忙','请90秒后再试','签到未开启']
+def isBiz = bizKeys.any { resp.contains(it) }
+if (isBiz) {
+    prev.setSuccessful(true)
+    prev.setSampleLabel(prev.getSampleLabel() + '#biz')
+    vars.put('lastResultClass', 'business')
+} else if (code == '401') {
+    vars.put('lastResultClass', 'auth')
+} else if (code == '200') {
+    vars.put('lastResultClass', 'ok')
+} else {
+    vars.put('lastResultClass', 'technical')
+}
 vars.put('lastRespCode', code)
 vars.put('lastRespMsg', resp.length() &gt; 200 ? resp.substring(0, 200) : resp)</stringProp>
           <stringProp name="parameters" />
           <stringProp name="filename" />
           <stringProp name="cacheKey" />
-          <boolProp name="cacheKey_1">false</boolProp>
+          <boolProp name="cacheKey_1">true</boolProp>
         </JSR223PostProcessor>
         <hashTree />
       </hashTree>
@@ -340,7 +362,7 @@ vars.put('lastRespMsg', resp.length() &gt; 200 ? resp.substring(0, 200) : resp)<
             </elementProp>
             <elementProp name="influxdbUrl" elementType="Argument">
               <stringProp name="Argument.name">influxdbUrl</stringProp>
-              <stringProp name="Argument.value">http://127.0.0.1:8086/write?db=jmeter</stringProp>
+              <stringProp name="Argument.value">${__P(influxdb_url,http://127.0.0.1:8086/write?db=jmeter)}</stringProp>
               <stringProp name="Argument.metadata">=</stringProp>
             </elementProp>
             <elementProp name="application" elementType="Argument">
@@ -358,9 +380,14 @@ vars.put('lastRespMsg', resp.length() &gt; 200 ? resp.substring(0, 200) : resp)<
               <stringProp name="Argument.value">false</stringProp>
               <stringProp name="Argument.metadata">=</stringProp>
             </elementProp>
+            <elementProp name="percentiles" elementType="Argument">
+              <stringProp name="Argument.name">percentiles</stringProp>
+              <stringProp name="Argument.value">90;95;99</stringProp>
+              <stringProp name="Argument.metadata">=</stringProp>
+            </elementProp>
             <elementProp name="samplersRegex" elementType="Argument">
               <stringProp name="Argument.name">samplersRegex</stringProp>
-              <stringProp name="Argument.value">.*</stringProp>
+              <stringProp name="Argument.value">^(login|browse_home|browse_list|browse_detail|signin|withdraw_trial|withdraw_apply)(#biz)?$</stringProp>
               <stringProp name="Argument.metadata">=</stringProp>
             </elementProp>
           </collectionProp>
