@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# 启动/停止 3 个本地 JMeter server JVM（端口 1099/1098/1097，数据口 60000~60002）
+set -uo pipefail
+JMETER_HOME=${JMETER_HOME:-/opt/jmeter}
+SERVER_HEAP=${SERVER_HEAP:--Xms10g -Xmx10g -XX:+UseG1GC}
+PIDDIR=/var/run/jmeter-servers
+LOGDIR=/var/log/jmeter
+mkdir -p "$PIDDIR" "$LOGDIR"
+
+start_one() {
+    local port=$1 data_port=$2
+    if [ -f "$PIDDIR/server-$port.pid" ] && kill -0 "$(cat "$PIDDIR/server-$port.pid")" 2>/dev/null; then
+        echo "server $port already running"
+        return
+    fi
+    cd "$JMETER_HOME/bin"
+    JVM_ARGS="$SERVER_HEAP" nohup "$JMETER_HOME/bin/jmeter-server" \
+        -Dserver_port="$port" -Dserver.rmi.localport="$data_port" -Dserver.rmi.ssl.disable=true \
+        -Djmeter.logfile="$LOGDIR/server-$port.log" >"$LOGDIR/server-$port.out" 2>&1 &
+    echo $! >"$PIDDIR/server-$port.pid"
+    echo "server $port started pid $!"
+}
+
+case "${1:-start}" in
+start)
+    start_one 1099 60000
+    start_one 1098 60001
+    start_one 1097 60002
+    sleep 4
+    for p in 1099 1098 1097; do
+        if kill -0 "$(cat "$PIDDIR/server-$p.pid")" 2>/dev/null; then
+            echo "OK $p"
+        else
+            echo "FAIL $p"
+        fi
+    done
+    ;;
+stop)
+    for p in 1099 1098 1097; do
+        if [ -f "$PIDDIR/server-$p.pid" ]; then
+            kill "$(cat "$PIDDIR/server-$p.pid")" 2>/dev/null || true
+            rm -f "$PIDDIR/server-$p.pid"
+        fi
+    done
+    echo stopped
+    ;;
+*)
+    echo "usage: $0 start|stop"
+    exit 2
+    ;;
+esac
