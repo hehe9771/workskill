@@ -1,0 +1,12 @@
+[
+  {
+    "id": 2117651594106531841,
+    "set_key": "FINANCE_TRANSFER_FEE",
+    "set_value": "{\"commissionToBalance\":{\"mode\":\"RATE\",\"ratePercent\":0,\"fixedAmount\":0,\"minAmount\":0,\"maxAmount\":0},\"commissionToSubsidy\":{\"mode\":\"RATE\",\"ratePercent\":0,\"fixedAmount\":0,\"minAmount\":0,\"maxAmount\":0},\"balanceTransfer\":{\"mode\":\"RATE\",\"ratePercent\":0,\"fixedAmount\":0,\"minAmount\":0,\"maxAmount\":0},\"refundGoldToBalance\":{\"mode\":\"RATE\",\"ratePercent\":0,\"fixedAmount\":0,\"minAmount\":0,\"maxAmount\":0},\"refundGoldToRecharge\":{\"mode\":\"RATE\",\"ratePercent\":0,\"fixedAmount\":0,\"minAmount\":0,\"maxAmount\":0},\"refundGoldWithdraw\":{\"mode\":\"RATE\",\"ratePercent\":0,\"fixedAmount\":0,\"minAmount\":0,\"maxAmount\":0},\"refundToBalanceRate\":1,\"refundToBalanceScale\":2,\"refundToRechargeRate\":1,\"refundToRechargeScale\":2,\"giftEnabled\":false,\"rechargeCreditWithdrawEnabled\":false,\"balanceWithdrawEnabled\":false,\"rechargeCreditTransferEnabled\":false,\"commissionToBalanceEnabled\":false,\"commissionToSubsidyEnabled\":false,\"commissionToBalanceRoleCodes\":[],\"commissionToSubsidyRoleCodes\":[],\"commissionTransferToOthersEnabled\":false,\"giftRoleCodes\":[]}"
+  },
+  {
+    "id": 2119281047739965442,
+    "set_key": "FINANCE_WITHDRAW_PLATFORM",
+    "set_value": "{\"withdrawEnabled\":true,\"feeMode\":\"INCLUDED\",\"withdrawMethods\":[\"wechat\",\"alipay\",\"bank\"],\"aliCashType\":2,\"refundServiceRate\":6,\"refundMinAmount\":30,\"refundMaxAmount\":200,\"alipaySingleMax\":0,\"alipayUserDailyMax\":500,\"alipayPlatformDailyMax\":0,\"minAmount\":0,\"amountMultiple\":0,\"balanceMinAmount\":30,\"balanceMultiple\":1,\"balanceMaxAmount\":0,\"balanceUserDailyMax\":10000000,\"commissionWithdrawEnabled\":true,\"commissionMinAmount\":30,\"commissionMaxAmount\":200,\"commissionServiceRate\":6,\"commissionUserDailyCount\":200,\"commissionUserDailyMax\":0,\"levelLimitEnabled\":true,\"memberAuditEnabled\":true,\"timeLimitEnabled\":true,\"weekdays\":[1,2,3,4,5],\"blackoutRanges\":[],\"ipLimitEnabled\":true,\"ipLimitDays\":3,\"payeeSuccessLimitEnabled\":true,\"payeeSuccessDays\":3,\"dailyTotalCap\":0,\"timeWindows\":[{\"start\":\"08:00\",\"end\":\"17:00\"}],\"timezone\":\"Asia/Shanghai\",\"arrivalHint\":\"预计1-3个工作日到账，具体以收款机构处理为准\",\"resultHint\":\"预计1-3个工作日到账，可在资金明细中查看进度\",\"closedNoticeImage\":\"\"}"
+  }
+]

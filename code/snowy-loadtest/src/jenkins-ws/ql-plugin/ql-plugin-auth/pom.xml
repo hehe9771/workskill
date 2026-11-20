@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-plugin</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-plugin-auth</artifactId>
+    <packaging>pom</packaging>
+    <description>登录鉴权插件</description>
+
+    <modules>
+        <!-- 登录鉴权插件api接口 -->
+        <module>ql-plugin-auth-api</module>
+
+        <!-- 登录鉴权插件api接口context -->
+        <module>ql-plugin-auth-api-context</module>
+
+        <!-- 登录鉴权插件feign接口 -->
+        <module>ql-plugin-auth-feign</module>
+
+        <!-- 登录鉴权插件func实现 -->
+        <module>ql-plugin-auth-func</module>
+
+        <!-- 登录鉴权插件feign接口实现 -->
+        <module>ql-plugin-auth-feign-provider</module>
+    </modules>
+
+</project>

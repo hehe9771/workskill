@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.ql.shop.modular.product.mapper.ShopProductMapper">
+
+    <select id="selectPageIncludeDeleted" resultType="vip.ql.shop.modular.product.entity.ShopProduct">
+        SELECT * FROM shop_product ${ew.customSqlSegment}
+    </select>
+
+    <select id="countIncludeDeleted" resultType="java.lang.Long">
+        SELECT COUNT(1) FROM shop_product ${ew.customSqlSegment}
+    </select>
+
+    <select id="selectByIdIncludeDeleted" resultType="vip.ql.shop.modular.product.entity.ShopProduct">
+        SELECT * FROM shop_product WHERE id = #{id}
+    </select>
+
+    <update id="restoreProductById">
+        UPDATE shop_product
+        SET delete_flag = 'NOT_DELETE', update_time = NOW()
+        WHERE id = #{id} AND delete_flag = 'DELETED'
+    </update>
+
+    <update id="incrementFavoriteCount">
+        UPDATE shop_product
+        SET favorite_count = COALESCE(favorite_count, 0) + 1,
+            update_time = NOW()
+        WHERE id = #{productId} AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="decrementFavoriteCount">
+        UPDATE shop_product
+        SET favorite_count = GREATEST(COALESCE(favorite_count, 0) - #{quantity}, 0),
+            update_time = NOW()
+        WHERE id = #{productId} AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="refreshCommentStats">
+        UPDATE shop_product product
+        LEFT JOIN (
+            SELECT product_id,
+                   COUNT(1) AS comment_count,
+                   AVG(product_score) AS product_score,
+                   AVG(logistics_score) AS logistics_score,
+                   AVG(service_score) AS service_score
+            FROM shop_product_comment
+            WHERE product_id = #{productId}
+              AND status = 'SHOW'
+              AND delete_flag = 'NOT_DELETE'
+            GROUP BY product_id
+        ) comment_stats ON comment_stats.product_id = product.id
+        SET product.comment_count = COALESCE(comment_stats.comment_count, 0),
+            product.product_score = COALESCE(comment_stats.product_score, 0),
+            product.logistics_score = COALESCE(comment_stats.logistics_score, 0),
+            product.service_score = COALESCE(comment_stats.service_score, 0),
+            product.update_time = NOW()
+        WHERE product.id = #{productId}
+          AND product.delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="deductStock">
+        UPDATE shop_product
+        SET stock = COALESCE(stock, 0) - #{quantity}, update_time = NOW()
+        WHERE id = #{productId}
+          AND delete_flag = 'NOT_DELETE'
+          AND COALESCE(stock, 0) &gt;= #{quantity}
+    </update>
+
+    <update id="increaseSales">
+        UPDATE shop_product
+        SET sales = COALESCE(sales, 0) + #{quantity},
+            sale_count = COALESCE(sale_count, 0) + #{quantity},
+            update_time = NOW()
+        WHERE id = #{productId}
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="restoreStock">
+        UPDATE shop_product
+        SET stock = COALESCE(stock, 0) + #{quantity}, update_time = NOW()
+        WHERE id = #{productId}
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+</mapper>

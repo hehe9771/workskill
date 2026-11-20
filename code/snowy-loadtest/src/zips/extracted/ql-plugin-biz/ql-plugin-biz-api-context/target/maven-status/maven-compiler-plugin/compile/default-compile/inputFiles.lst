@@ -1,0 +1,8 @@
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-api-context/src/main/java/vip/ql/biz/api/context/FinanceCurrencyConvertApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-api-context/src/main/java/vip/ql/biz/api/context/MallMessageNotifyApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-api-context/src/main/java/vip/ql/biz/api/context/MarketingCouponApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-api-context/src/main/java/vip/ql/biz/api/context/MemberUserExtApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-api-context/src/main/java/vip/ql/biz/api/context/PayMethodMetaApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-api-context/src/main/java/vip/ql/biz/api/context/ShopPhysicalCouponApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-api-context/src/main/java/vip/ql/biz/api/context/transfer/BizOrgDirectorRemoteTransferProvider.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-api-context/src/main/java/vip/ql/biz/api/context/transfer/BizOrgDirectorTransferApiContextBean.java

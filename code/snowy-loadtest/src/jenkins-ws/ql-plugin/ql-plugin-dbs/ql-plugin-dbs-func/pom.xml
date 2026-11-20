@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-plugin-dbs</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-plugin-dbs-func</artifactId>
+    <packaging>jar</packaging>
+    <description>多数据源插件func实现</description>
+
+    <dependencies>
+        <!-- 每个插件都要引入自己的对外接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dbs-api</artifactId>
+        </dependency>
+
+        <!-- 每个插件都要引入自己的核心模块 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dbs-core-framework</artifactId>
+            <version>${ql.version}</version>
+            <scope>system</scope>
+            <systemPath>${pom.basedir}/src/main/resources/lib/ql-plugin-dbs-core-framework-3.0.0.jar</systemPath>
+        </dependency>
+
+        <!-- mybatis-plus多数据源插件 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
+        </dependency>
+    </dependencies>
+</project>

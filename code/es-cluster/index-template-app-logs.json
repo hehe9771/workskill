@@ -1,0 +1,37 @@
+{
+  "index_patterns": [
+    "app-logs-*"
+  ],
+  "priority": 200,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1,
+      "index.lifecycle.name": "7d-delete",
+      "index.refresh_interval": "5s"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "log": { "type": "text" },
+        "stream": { "type": "keyword" },
+        "message": { "type": "text" },
+        "level": { "type": "keyword" },
+        "service": { "type": "keyword" },
+        "host": { "type": "keyword" },
+        "tag": { "type": "keyword" },
+        "kubernetes": {
+          "properties": {
+            "namespace_name": { "type": "keyword" },
+            "pod_name": { "type": "keyword" },
+            "container_name": { "type": "keyword" },
+            "host": { "type": "keyword" }
+          }
+        }
+      }
+    }
+  },
+  "_meta": {
+    "description": "日志索引模板（Fluentd 日志）；保留期由 ILM 策略 7d-delete 控制，当前为 30 天"
+  }
+}

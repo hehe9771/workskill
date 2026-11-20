@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.ql.finance.modular.audit.mapper.FinanceAuditMapper">
+
+    <select id="selectFinanceAuditPage" resultType="vip.ql.finance.modular.audit.result.FinanceAuditView">
+        SELECT
+            id,
+            op_time AS opTime,
+            name AS opType,
+            op_user AS opUser,
+            req_url AS reqUrl,
+            param_json AS target,
+            exe_message AS detail,
+            op_ip AS opIp,
+            exe_status AS exeStatus,
+            exe_message AS exeMessage,
+            CASE WHEN JSON_VALID(param_json) THEN CAST(COALESCE(
+                JSON_UNQUOTE(JSON_EXTRACT(param_json, '$.amount')),
+                JSON_UNQUOTE(JSON_EXTRACT(param_json, '$.money')), '0') AS DECIMAL(18,2)) ELSE 0 END AS amount
+        FROM DEV_LOG
+        WHERE category = 'OPERATE'
+          AND req_url LIKE '/finance/%'
+        <if test="param.opType != null and param.opType != ''">
+            AND name LIKE CONCAT('%', #{param.opType}, '%')
+        </if>
+        <if test="param.opUser != null and param.opUser != ''">
+            AND op_user LIKE CONCAT('%', #{param.opUser}, '%')
+        </if>
+        <if test="param.exeStatus != null and param.exeStatus != ''">
+            AND exe_status = #{param.exeStatus}
+        </if>
+        <if test="param.opTimeStart != null and param.opTimeStart != ''">
+            AND op_time &gt;= #{param.opTimeStart}
+        </if>
+        <if test="param.opTimeEnd != null and param.opTimeEnd != ''">
+            AND op_time &lt;= #{param.opTimeEnd}
+        </if>
+        ORDER BY op_time DESC
+    </select>
+
+    <select id="selectSummary" resultType="vip.ql.finance.modular.audit.result.FinanceAuditSummaryResult">
+        SELECT
+            IFNULL(SUM(CASE WHEN op_time &gt;= #{todayStart} AND op_time &lt;= #{todayEnd} THEN 1 ELSE 0 END), 0) AS todayCount,
+            IFNULL(SUM(CASE WHEN op_time &gt;= DATE_SUB(#{todayStart}, INTERVAL 1 DAY) AND op_time &lt; #{todayStart} THEN 1 ELSE 0 END), 0) AS yesterdayCount,
+            IFNULL(SUM(CASE WHEN op_time &gt;= #{todayStart} AND op_time &lt;= #{todayEnd} AND (name LIKE '%审核%' OR name LIKE '%入账%') THEN 1 ELSE 0 END), 0) AS auditCount,
+            IFNULL(SUM(CASE WHEN op_time &gt;= #{todayStart} AND op_time &lt;= #{todayEnd} AND exe_status = 'SUCCESS' AND (name LIKE '%通过%' OR name LIKE '%入账%') THEN 1 ELSE 0 END), 0) AS auditPassCount,
+            IFNULL(SUM(CASE WHEN op_time &gt;= #{todayStart} AND op_time &lt;= #{todayEnd} AND name LIKE '%拒绝%' THEN 1 ELSE 0 END), 0) AS auditRejectCount,
+            IFNULL(SUM(CASE WHEN exe_status = 'SUCCESS' THEN 1 ELSE 0 END), 0) AS successCount,
+            IFNULL(SUM(CASE WHEN exe_status = 'FAIL' THEN 1 ELSE 0 END), 0) AS failCount,
+            IFNULL(SUM(CASE WHEN JSON_VALID(param_json) AND exe_status = 'SUCCESS' THEN CAST(COALESCE(
+                JSON_UNQUOTE(JSON_EXTRACT(param_json, '$.amount')),
+                JSON_UNQUOTE(JSON_EXTRACT(param_json, '$.money')), '0') AS DECIMAL(18,2)) ELSE 0 END), 0) AS financeChangeAmount,
+            IFNULL(SUM(CASE WHEN JSON_VALID(param_json) AND exe_status = 'SUCCESS' AND (
+                JSON_EXTRACT(param_json, '$.amount') IS NOT NULL OR JSON_EXTRACT(param_json, '$.money') IS NOT NULL
+            ) THEN 1 ELSE 0 END), 0) AS financeChangeCount
+        FROM DEV_LOG
+        WHERE category = 'OPERATE' AND req_url LIKE '/finance/%'
+    </select>
+
+    <select id="selectFinanceAuditById" resultType="vip.ql.finance.modular.audit.result.FinanceAuditView">
+        SELECT
+            id,
+            op_time AS opTime,
+            name AS opType,
+            op_user AS opUser,
+            req_url AS reqUrl,
+            param_json AS target,
+            result_json AS detail,
+            op_ip AS opIp,
+            exe_status AS exeStatus,
+            exe_message AS exeMessage,
+            CASE WHEN JSON_VALID(param_json) THEN CAST(COALESCE(
+                JSON_UNQUOTE(JSON_EXTRACT(param_json, '$.amount')),
+                JSON_UNQUOTE(JSON_EXTRACT(param_json, '$.money')), '0') AS DECIMAL(18,2)) ELSE 0 END AS amount
+        FROM DEV_LOG
+        WHERE id = #{id}
+    </select>
+
+</mapper>

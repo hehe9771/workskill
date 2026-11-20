@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+    field.cattle.io/publicEndpoints: '[{"addresses":["47.99.229.241"],"port":80,"protocol":"TCP","serviceName":"ingress-apisix:apisix-gateway","allNodes":false},{"addresses":["47.99.229.241"],"port":443,"protocol":"TCP","serviceName":"ingress-apisix:apisix-gateway","allNodes":false}]'
+    meta.helm.sh/release-name: apisix
+    meta.helm.sh/release-namespace: ingress-apisix
+  creationTimestamp: "2026-11-05T15:06:27Z"
+  generation: 6
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/version: 3.3.0
+    helm.sh/chart: apisix-1.4.0
+  name: apisix
+  namespace: ingress-apisix
+  resourceVersion: "12208742191"
+  uid: 2fd09c6c-42c1-49e1-9718-bbdd080c5ac7
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 3
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: apisix
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        checksum/config: 52bea1a80787940df55ebbc8c55cf43dd6f02f8ebe80da392a4deabdd453f5ba
+      labels:
+        app.kubernetes.io/instance: apisix
+        app.kubernetes.io/name: apisix
+    spec:
+      containers:
+      - image: apache/apisix:3.3.0-debian
+        imagePullPolicy: IfNotPresent
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - /bin/sh
+              - -c
+              - sleep 30
+        name: apisix
+        ports:
+        - containerPort: 9080
+          name: http
+          protocol: TCP
+        - containerPort: 9443
+          name: tls
+          protocol: TCP
+        - containerPort: 9180
+          name: admin
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 6
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          successThreshold: 1
+          tcpSocket:
+            port: 9080
+          timeoutSeconds: 1
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /usr/local/apisix/conf/config.yaml
+          name: apisix-config
+          subPath: config.yaml
+      dnsPolicy: ClusterFirst
+      initContainers:
+      - command:
+        - sh
+        - -c
+        - until nc -z apisix-etcd.ingress-apisix.svc.cluster.local 2379; do echo waiting
+          for etcd `date`; sleep 2; done;
+        image: busybox:1.28
+        imagePullPolicy: IfNotPresent
+        name: wait-etcd
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: default
+      serviceAccountName: default
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - configMap:
+          defaultMode: 420
+          name: apisix
+        name: apisix-config
+status:
+  availableReplicas: 3
+  conditions:
+  - lastTransitionTime: "2026-11-05T16:21:38Z"
+    lastUpdateTime: "2026-11-05T16:21:38Z"
+    message: ReplicaSet "apisix-5db9fd7c89" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  - lastTransitionTime: "2026-11-08T20:25:37Z"
+    lastUpdateTime: "2026-11-08T20:25:37Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  observedGeneration: 6
+  readyReplicas: 3
+  replicas: 3
+  terminatingReplicas: 0
+  updatedReplicas: 3

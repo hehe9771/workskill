@@ -32,7 +32,7 @@ export _BFDATA_ARCHIVE_PATH="$ARCHIVE_PATH"
 PYTHON_CMD="${BFDATA_PYTHON:-python}"
 
 $PYTHON_CMD -c "
-import os, sys, tarfile
+import os, sys, shutil, subprocess, tarfile
 
 path = os.environ['_BFDATA_ARCHIVE_PATH']
 
@@ -48,15 +48,42 @@ if size == 0:
 mb = round(size / 1048576, 1)
 print(f'[OK] 文件大小: {mb} MB')
 
-try:
-    with tarfile.open(path, 'r:gz') as t:
-        members = t.getmembers()
-        print(f'[OK] 归档条目: {len(members)} 个文件')
-        top = sorted(set(m.name.split('/')[0] for m in members))
-        print(f'[OK] 备份源: {\", \".join(top)}')
-except Exception as e:
-    print(f'[FAIL] 归档损坏: {e}')
-    sys.exit(1)
+
+def find_7z():
+    exe = os.environ.get('BFDATA_7Z') or shutil.which('7z') or shutil.which('7z.exe')
+    if exe:
+        return exe
+    for c in (r'C:\Program Files\7-Zip\7z.exe', r'C:\Program Files (x86)\7-Zip\7z.exe'):
+        if os.path.isfile(c):
+            return c
+    return None
+
+
+if path.lower().endswith('.7z'):
+    exe = find_7z()
+    if not exe:
+        print('[FAIL] 未找到 7z 可执行文件，无法验证 7z 归档')
+        sys.exit(1)
+    # 7z t 会完整解压校验（固实归档较慢，但能真正验证可解压）
+    r = subprocess.run([exe, 't', path], capture_output=True, text=True, errors='replace')
+    if r.returncode != 0:
+        print('[FAIL] 归档损坏:')
+        print((r.stdout or '')[-1500:])
+        sys.exit(1)
+    summary = [ln for ln in (r.stdout or '').splitlines() if 'files' in ln and 'folders' in ln]
+    if summary:
+        print(f'[OK] {\" \".join(summary[-1].split())}')
+    print('[OK] 7z 完整性校验通过')
+else:
+    try:
+        with tarfile.open(path, 'r:gz') as t:
+            members = t.getmembers()
+            print(f'[OK] 归档条目: {len(members)} 个文件')
+            top = sorted(set(m.name.split('/')[0] for m in members))
+            print(f'[OK] 备份源: {\", \".join(top)}')
+    except Exception as e:
+        print(f'[FAIL] 归档损坏: {e}')
+        sys.exit(1)
 
 print(f'[OK] 备份验证通过: {path}')
 " 2>&1

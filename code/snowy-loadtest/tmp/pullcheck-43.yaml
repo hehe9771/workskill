@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pullcheck-43
+  namespace: snowy-cloud
+spec:
+  nodeName: cn-hangzhou.172.28.154.43
+  imagePullSecrets:
+  - name: harbor-pull
+  restartPolicy: Never
+  containers:
+  - name: c
+    image: 172.28.154.33:8088/snowy-cloud-uat/supplier-admin-web:supplier-admin-web-20261108001514_15-master
+    command: ["sh","-c","echo pull-ok; sleep 30"]

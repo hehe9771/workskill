@@ -1,0 +1,10 @@
+NAME                                         READY   STATUS    RESTARTS         AGE     IP            NODE                        NOMINATED NODE   READINESS GATES
+apisix-5db9fd7c89-2hxxf                      1/1     Running   0                2d18h   10.40.0.77    cn-hangzhou.172.28.154.39   <none>           <none>
+apisix-5db9fd7c89-bq52b                      1/1     Running   0                2d18h   10.40.0.80    cn-hangzhou.172.28.154.39   <none>           <none>
+apisix-5db9fd7c89-wp4ms                      1/1     Running   0                2d18h   10.40.0.81    cn-hangzhou.172.28.154.39   <none>           <none>
+apisix-dashboard-5cd65599dd-4qzk2            1/1     Running   13 (2d18h ago)   2d18h   10.40.0.120   cn-hangzhou.172.28.154.39   <none>           <none>
+apisix-etcd-0                                1/1     Running   0                2d18h   10.40.0.86    cn-hangzhou.172.28.154.39   <none>           <none>
+apisix-etcd-1                                1/1     Running   0                2d18h   10.40.0.88    cn-hangzhou.172.28.154.39   <none>           <none>
+apisix-etcd-2                                1/1     Running   7 (2d18h ago)    2d19h   10.40.0.87    cn-hangzhou.172.28.154.39   <none>           <none>
+apisix-ingress-controller-5fb7f4fcbd-4xdct   1/1     Running   0                2d18h   10.40.0.110   cn-hangzhou.172.28.154.39   <none>           <none>
+apisix-ingress-controller-5fb7f4fcbd-lx5f9   1/1     Running   0                2d18h   10.40.0.76    cn-hangzhou.172.28.154.39   <none>           <none>

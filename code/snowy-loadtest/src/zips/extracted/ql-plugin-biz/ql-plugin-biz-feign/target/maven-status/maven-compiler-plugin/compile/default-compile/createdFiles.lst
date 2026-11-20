@@ -1,0 +1,10 @@
+vip/ql/biz/feign/PayMethodMetaFeign.class
+vip/ql/biz/feign/MemberUserExtFeign.class
+vip/ql/biz/feign/result/TradeScheduledRunResult.class
+vip/ql/biz/feign/FinanceCurrencyConvertFeign.class
+vip/ql/biz/feign/MarketingCouponFeign.class
+vip/ql/biz/feign/ShopPhysicalCouponFeign.class
+vip/ql/biz/feign/ShopConfigTradeScheduledFeign.class
+vip/ql/biz/feign/BizMallMessageExpireFeign.class
+vip/ql/biz/feign/MallMessageNotifyFeign.class
+vip/ql/biz/feign/BizOrgDirectorTransferFeign.class

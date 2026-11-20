@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-plugin-content</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-plugin-content-func</artifactId>
+    <packaging>jar</packaging>
+    <description>内容功能插件func实现</description>
+
+    <dependencies>
+        <!-- 每个插件都要引入自己的对外接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-content-api</artifactId>
+        </dependency>
+
+        <!-- 公共模块 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-common</artifactId>
+        </dependency>
+
+        <!-- 登录鉴权接口，用于获取登录用户 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-auth-api</artifactId>
+        </dependency>
+
+        <!-- 字典标签：biz-app 无本地 DevDictApi，走 web-app Feign -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dev-feign</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- 与 spring-boot-starter-test 内置 JUnit 5.12.x 对齐，避免父 POM 锁定 5.10.1 导致 surefire 发现失败 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

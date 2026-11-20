@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: ql-web-app
+  profiles:
+    active: dev
+  main:
+    allow-circular-references: true
+  cloud:
+    nacos:
+      config:
+        server-addr: localhost:8848
+        namespace: ql-cloud-ent-${spring.profiles.active}
+        group: ${spring.profiles.active}
+        prefix: ${spring.application.name}
+        file-extension: yaml
+        username: nacos
+        password: nacos

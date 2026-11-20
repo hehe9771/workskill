@@ -1,0 +1,3 @@
+=== time=3s state=Sending to client
+SELECT id, tenant_id, user_id, client_ip, device_id, risk_flag, risk_reason, role_id, payee_id, payee_type, payee_bank_name, payee_account_no, payee_account_name, cash_no, asset_type, money, service_fee, actual_money, debit_amount, fee_mode, fee_rate, fund_hold, client_request_id, apply_status, pay_status, pay_attempt, pay_channel, pay_channel_no, alipay_out_biz_no, pay_fail_reason, pay_finish_time, service_fee_flow_no, identity_tag, region_province, region_city, audit_user, audit_remark, delete_flag, create_time, create_user, update_time, update_user FROM finance_user_cash WHERE delete_flag = 'NOT_DELETE' AND (apply_status IN ('PENDING', 'APPROVED') AND create_time >= '2026-11-09 00:00:00') AND TENANT_ID = '-1'
+

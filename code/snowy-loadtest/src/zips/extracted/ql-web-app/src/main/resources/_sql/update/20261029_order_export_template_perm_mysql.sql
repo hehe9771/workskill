@@ -1,0 +1,118 @@
+-- 订单导出模板：按钮权限点与超管授权。模板本身以 JSON 文件存储，不涉及表结构变更。
+-- 日期：2026-10-29
+USE `ql-cloud-ent`;
+SET NAMES utf8mb4;
+
+SET @CU = '1543837863788879871';
+SET @SUPER_ROLE = '1570687866138206208';
+SET @ORDER_MANAGE_MENU = '2067080100000000002';
+
+-- 按钮资源：page / add / edit / delete（detail、columns 复用 page 权限点）
+INSERT INTO `SYS_RESOURCE` (
+    `ID`, `TENANT_ID`, `PARENT_ID`, `TITLE`, `NAME`, `CODE`, `CATEGORY`, `MODULE`, `MENU_TYPE`,
+    `PATH`, `COMPONENT`, `ICON`, `COLOR`, `VISIBLE`, `DISPLAY_LAYOUT`, `KEEP_LIVE`, `SORT_CODE`,
+    `EXT_JSON`, `DELETE_FLAG`, `CREATE_TIME`, `CREATE_USER`, `UPDATE_TIME`, `UPDATE_USER`
+)
+SELECT '2069292600000001901', '-1', @ORDER_MANAGE_MENU, '订单导出模板', 'orderManageExportTemplatePage', '/order/manage/exportTemplate/page',
+       'BUTTON', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 81, NULL,
+       'NOT_DELETE', NOW(), @CU, NOW(), @CU
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1 FROM `SYS_RESOURCE`
+    WHERE `PARENT_ID` = @ORDER_MANAGE_MENU AND `CODE` = '/order/manage/exportTemplate/page' AND `DELETE_FLAG` = 'NOT_DELETE'
+);
+
+INSERT INTO `SYS_RESOURCE` (
+    `ID`, `TENANT_ID`, `PARENT_ID`, `TITLE`, `NAME`, `CODE`, `CATEGORY`, `MODULE`, `MENU_TYPE`,
+    `PATH`, `COMPONENT`, `ICON`, `COLOR`, `VISIBLE`, `DISPLAY_LAYOUT`, `KEEP_LIVE`, `SORT_CODE`,
+    `EXT_JSON`, `DELETE_FLAG`, `CREATE_TIME`, `CREATE_USER`, `UPDATE_TIME`, `UPDATE_USER`
+)
+SELECT '2069292600000001902', '-1', @ORDER_MANAGE_MENU, '新增导出模板', 'orderManageExportTemplateAdd', '/order/manage/exportTemplate/add',
+       'BUTTON', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 82, NULL,
+       'NOT_DELETE', NOW(), @CU, NOW(), @CU
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1 FROM `SYS_RESOURCE`
+    WHERE `PARENT_ID` = @ORDER_MANAGE_MENU AND `CODE` = '/order/manage/exportTemplate/add' AND `DELETE_FLAG` = 'NOT_DELETE'
+);
+
+INSERT INTO `SYS_RESOURCE` (
+    `ID`, `TENANT_ID`, `PARENT_ID`, `TITLE`, `NAME`, `CODE`, `CATEGORY`, `MODULE`, `MENU_TYPE`,
+    `PATH`, `COMPONENT`, `ICON`, `COLOR`, `VISIBLE`, `DISPLAY_LAYOUT`, `KEEP_LIVE`, `SORT_CODE`,
+    `EXT_JSON`, `DELETE_FLAG`, `CREATE_TIME`, `CREATE_USER`, `UPDATE_TIME`, `UPDATE_USER`
+)
+SELECT '2069292600000001903', '-1', @ORDER_MANAGE_MENU, '编辑导出模板', 'orderManageExportTemplateEdit', '/order/manage/exportTemplate/edit',
+       'BUTTON', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 83, NULL,
+       'NOT_DELETE', NOW(), @CU, NOW(), @CU
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1 FROM `SYS_RESOURCE`
+    WHERE `PARENT_ID` = @ORDER_MANAGE_MENU AND `CODE` = '/order/manage/exportTemplate/edit' AND `DELETE_FLAG` = 'NOT_DELETE'
+);
+
+INSERT INTO `SYS_RESOURCE` (
+    `ID`, `TENANT_ID`, `PARENT_ID`, `TITLE`, `NAME`, `CODE`, `CATEGORY`, `MODULE`, `MENU_TYPE`,
+    `PATH`, `COMPONENT`, `ICON`, `COLOR`, `VISIBLE`, `DISPLAY_LAYOUT`, `KEEP_LIVE`, `SORT_CODE`,
+    `EXT_JSON`, `DELETE_FLAG`, `CREATE_TIME`, `CREATE_USER`, `UPDATE_TIME`, `UPDATE_USER`
+)
+SELECT '2069292600000001904', '-1', @ORDER_MANAGE_MENU, '删除导出模板', 'orderManageExportTemplateDelete', '/order/manage/exportTemplate/delete',
+       'BUTTON', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 84, NULL,
+       'NOT_DELETE', NOW(), @CU, NOW(), @CU
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1 FROM `SYS_RESOURCE`
+    WHERE `PARENT_ID` = @ORDER_MANAGE_MENU AND `CODE` = '/order/manage/exportTemplate/delete' AND `DELETE_FLAG` = 'NOT_DELETE'
+);
+
+-- 超管角色 API 权限
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`)
+SELECT '2069292600000001911', '-1', @SUPER_ROLE, '/order/manage/exportTemplate/page', 'SYS_ROLE_HAS_PERMISSION',
+       JSON_OBJECT('apiUrl', '/order/manage/exportTemplate/page', 'scopeCategory', 'SCOPE_ALL', 'scopeDefineOrgIdList', JSON_ARRAY())
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1 FROM `SYS_RELATION`
+    WHERE `OBJECT_ID` = @SUPER_ROLE AND `TARGET_ID` = '/order/manage/exportTemplate/page' AND `CATEGORY` = 'SYS_ROLE_HAS_PERMISSION'
+);
+
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`)
+SELECT '2069292600000001912', '-1', @SUPER_ROLE, '/order/manage/exportTemplate/add', 'SYS_ROLE_HAS_PERMISSION',
+       JSON_OBJECT('apiUrl', '/order/manage/exportTemplate/add', 'scopeCategory', 'SCOPE_ALL', 'scopeDefineOrgIdList', JSON_ARRAY())
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1 FROM `SYS_RELATION`
+    WHERE `OBJECT_ID` = @SUPER_ROLE AND `TARGET_ID` = '/order/manage/exportTemplate/add' AND `CATEGORY` = 'SYS_ROLE_HAS_PERMISSION'
+);
+
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`)
+SELECT '2069292600000001913', '-1', @SUPER_ROLE, '/order/manage/exportTemplate/edit', 'SYS_ROLE_HAS_PERMISSION',
+       JSON_OBJECT('apiUrl', '/order/manage/exportTemplate/edit', 'scopeCategory', 'SCOPE_ALL', 'scopeDefineOrgIdList', JSON_ARRAY())
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1 FROM `SYS_RELATION`
+    WHERE `OBJECT_ID` = @SUPER_ROLE AND `TARGET_ID` = '/order/manage/exportTemplate/edit' AND `CATEGORY` = 'SYS_ROLE_HAS_PERMISSION'
+);
+
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`)
+SELECT '2069292600000001914', '-1', @SUPER_ROLE, '/order/manage/exportTemplate/delete', 'SYS_ROLE_HAS_PERMISSION',
+       JSON_OBJECT('apiUrl', '/order/manage/exportTemplate/delete', 'scopeCategory', 'SCOPE_ALL', 'scopeDefineOrgIdList', JSON_ARRAY())
+FROM DUAL
+WHERE NOT EXISTS (
+    SELECT 1 FROM `SYS_RELATION`
+    WHERE `OBJECT_ID` = @SUPER_ROLE AND `TARGET_ID` = '/order/manage/exportTemplate/delete' AND `CATEGORY` = 'SYS_ROLE_HAS_PERMISSION'
+);
+
+-- 刷新超管角色在订单管理菜单下的按钮聚合
+UPDATE `SYS_RELATION`
+SET `EXT_JSON` = JSON_OBJECT(
+    'menuId', @ORDER_MANAGE_MENU,
+    'buttonInfo', (
+        SELECT IFNULL(JSON_ARRAYAGG(b.`ID`), JSON_ARRAY())
+        FROM `SYS_RESOURCE` b
+        WHERE b.`PARENT_ID` = @ORDER_MANAGE_MENU
+          AND b.`CATEGORY` = 'BUTTON'
+          AND b.`DELETE_FLAG` = 'NOT_DELETE'
+    )
+)
+WHERE `OBJECT_ID` = @SUPER_ROLE
+  AND `TARGET_ID` = @ORDER_MANAGE_MENU
+  AND `CATEGORY` = 'SYS_ROLE_HAS_RESOURCE';

@@ -1,0 +1,123 @@
+﻿**********************
+Windows PowerShell 脚本开始
+开始时间: 20261119153542
+用户名: DESKTOP-88P12D3\wuyan
+RunAs 用户: DESKTOP-88P12D3\wuyan
+配置名称: 
+计算机: DESKTOP-88P12D3 (Microsoft Windows NT 10.0.26200.0)
+主机应用程序: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\mydoc\workskill\doc\openssh-install\fix-acl-and-start.ps1
+进程 ID: 70032
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== before host key ACL ===
+### C:\ProgramData\ssh\ssh_host_rsa_key
+DESKTOP-88P12D3\wuyan
+NT AUTHORITY\SYSTEM Allow  FullControl
+BUILTIN\Administrators Allow  FullControl
+DESKTOP-88P12D3\wuyan Allow  Modify, Synchronize
+### C:\ProgramData\ssh\ssh_host_ecdsa_key
+DESKTOP-88P12D3\wuyan
+NT AUTHORITY\SYSTEM Allow  FullControl
+BUILTIN\Administrators Allow  FullControl
+DESKTOP-88P12D3\wuyan Allow  Modify, Synchronize
+### C:\ProgramData\ssh\ssh_host_ed25519_key
+DESKTOP-88P12D3\wuyan
+NT AUTHORITY\SYSTEM Allow  FullControl
+BUILTIN\Administrators Allow  FullControl
+DESKTOP-88P12D3\wuyan Allow  Modify, Synchronize
+=== before logs ACL ===
+### C:\ProgramData\ssh\logs
+BUILTIN\Administrators
+NT AUTHORITY\SYSTEM Allow  FullControl
+BUILTIN\Administrators Allow  FullControl
+=== fix host key ACL ===
+fixed ssh_host_rsa_key (owner/ACL)
+fixed ssh_host_ecdsa_key (owner/ACL)
+fixed ssh_host_ed25519_key (owner/ACL)
+=== fix logs ACL ===
+fixed logs dir
+=== after host key ACL ===
+### C:\ProgramData\ssh\ssh_host_rsa_key
+BUILTIN\Administrators
+NT AUTHORITY\SYSTEM Allow  FullControl
+BUILTIN\Administrators Allow  FullControl
+### C:\ProgramData\ssh\ssh_host_ecdsa_key
+BUILTIN\Administrators
+NT AUTHORITY\SYSTEM Allow  FullControl
+BUILTIN\Administrators Allow  FullControl
+### C:\ProgramData\ssh\ssh_host_ed25519_key
+BUILTIN\Administrators
+NT AUTHORITY\SYSTEM Allow  FullControl
+BUILTIN\Administrators Allow  FullControl
+=== after logs ACL ===
+### C:\ProgramData\ssh\logs
+BUILTIN\Administrators
+NT AUTHORITY\SYSTEM Allow  FullControl
+BUILTIN\Administrators Allow  FullControl
+=== restart sshd ===
+
+SERVICE_NAME: sshd
+        TYPE               : 10  WIN32_OWN_PROCESS
+        STATE              : 2  START_PENDING
+                                (NOT_STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x1
+        WAIT_HINT          : 0x12c
+        PID                : 46488
+        FLAGS              :
+
+SERVICE_NAME: sshd
+        TYPE               : 10  WIN32_OWN_PROCESS
+        STATE              : 4  RUNNING
+                                (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+        PID                : 46488
+        FLAGS              :
+
+Name  Status StartType
+----  ------ ---------
+sshd Running Automatic
+=== service events ===
+
+
+TimeCreated      : 2026/11/19 15:34:15
+Id               : 7034
+LevelDisplayName : 错误
+Message          : 服务 OpenSSH SSH Server 意外停止。这发生了 2 次。
+
+TimeCreated      : 2026/11/19 15:33:41
+Id               : 7034
+LevelDisplayName : 错误
+Message          : 服务 OpenSSH SSH Server 意外停止。这发生了 1 次。
+
+TimeCreated      : 2026/11/19 15:33:41
+Id               : 7040
+LevelDisplayName : 信息
+Message          : OpenSSH SSH Server 服务的启动类型从 按需启动 更改为 自动启动。
+
+
+
+=== logs dir contents ===
+=== port 22 ===
+
+LocalAddress LocalPort OwningProcess
+------------ --------- -------------
+::                  22         46488
+0.0.0.0             22         46488
+
+
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20261119153555
+**********************

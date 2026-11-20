@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-plugin-storepartner</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-plugin-storepartner-func</artifactId>
+    <packaging>jar</packaging>
+    <description>门店合伙人功能插件func实现</description>
+
+    <dependencies>
+        <!-- 每个插件都要引入自己的对外接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-storepartner-api</artifactId>
+        </dependency>
+
+        <!-- 公共模块 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-common</artifactId>
+        </dependency>
+
+        <!-- 登录鉴权（SaCheckPermission 等） -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-auth-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

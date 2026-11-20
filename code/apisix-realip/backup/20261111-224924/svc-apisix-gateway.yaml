@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"addresses":["47.99.229.241"],"port":80,"protocol":"TCP","serviceName":"ingress-apisix:apisix-gateway","allNodes":false},{"addresses":["47.99.229.241"],"port":443,"protocol":"TCP","serviceName":"ingress-apisix:apisix-gateway","allNodes":false}]'
+    lb-bp1mjx0teu5yhqppfc7a3: wrr
+    meta.helm.sh/release-name: apisix
+    meta.helm.sh/release-namespace: ingress-apisix
+    service.beta.kubernetes.io/alibaba-cloud-loadbalancer-force-override-listeners: "true"
+    service.beta.kubernetes.io/alibaba-cloud-loadbalancer-id: lb-bp1mjx0teu5yhqppfc7a3
+  creationTimestamp: "2026-11-05T15:06:27Z"
+  finalizers:
+  - service.k8s.alibaba/resources
+  labels:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: apisix
+    app.kubernetes.io/service: apisix-gateway
+    app.kubernetes.io/version: 3.3.0
+    helm.sh/chart: apisix-1.4.0
+    service.beta.kubernetes.io/hash: 45759f5d01bdfdbf6339491b5c1b04019017089eeae4b935700dc06f
+    service.k8s.alibaba/loadbalancer-id: lb-bp1mjx0teu5yhqppfc7a3
+  name: apisix-gateway
+  namespace: ingress-apisix
+  resourceVersion: "12182826846"
+  uid: 95964acc-46cf-4aab-9e07-6d1f8152bf6e
+spec:
+  allocateLoadBalancerNodePorts: true
+  clusterIP: 192.168.245.161
+  clusterIPs:
+  - 192.168.245.161
+  externalTrafficPolicy: Cluster
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: apisix-gateway
+    nodePort: 30444
+    port: 80
+    protocol: TCP
+    targetPort: 9080
+  - name: apisix-gateway-tls
+    nodePort: 32484
+    port: 443
+    protocol: TCP
+    targetPort: 9443
+  selector:
+    app.kubernetes.io/instance: apisix
+    app.kubernetes.io/name: apisix
+  sessionAffinity: None
+  type: LoadBalancer
+status:
+  loadBalancer:
+    ingress:
+    - ip: 47.99.229.241
+      ipMode: VIP

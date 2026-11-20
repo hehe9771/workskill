@@ -1,0 +1,12 @@
+/**
+ * 青蓝集团3.0系统开发 **/
+package vip.ql.pay.modular.order.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import vip.ql.pay.modular.order.entity.PayOrderSnapshot;
+
+/**
+ * 支付成功快照
+ */
+public interface PayOrderSnapshotMapper extends BaseMapper<PayOrderSnapshot> {
+}

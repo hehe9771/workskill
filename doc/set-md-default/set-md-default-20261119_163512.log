@@ -1,0 +1,71 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261119163512
+Username: DESKTOP-88P12D3\wuyan
+RunAs User: DESKTOP-88P12D3\wuyan
+Configuration Name: 
+Machine: DESKTOP-88P12D3 (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\mydoc\workskill\doc\set-md-default\set-md-default-obsidian.ps1
+Process ID: 49484
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+=== backup existing .md FileExts ===
+backup=D:\mydoc\workskill\doc\set-md-default\md-fileexts-backup-20261119_163512.reg exists=True
+=== create ProgID Obsidian.md ===
+=== create .md extension association ===
+=== add to Explorer OpenWithProgids ===
+=== register application capabilities ===
+=== notify shell ===
+=== verify registry ===
+
+
+(default)     : Obsidian.md
+Content Type  : text/markdown
+PerceivedType : text
+PSPath        : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Classes\.md
+PSParentPath  : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Classes
+PSChildName   : .md
+PSDrive       : HKCU
+PSProvider    : Microsoft.PowerShell.Core\Registry
+
+
+
+
+
+(default)    : "C:\Program1\Obsidian.exe" "%1"
+PSPath       : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Classes\Obsidian.md\shell\open\command
+PSParentPath : Microsoft.PowerShell.Core\Registry::HKEY_CURRENT_USER\Software\Classes\Obsidian.md\shell\open
+PSChildName  : command
+PSDrive      : HKCU
+PSProvider   : Microsoft.PowerShell.Core\Registry
+
+
+
+
+
+Obsidian : Software\Classes\Obsidian.md\Capabilities
+
+
+
+=== verify assoc/ftype ===
+
+>> TerminatingError(cmd.exe): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: File association not found for extension .md"
+>> TerminatingError(cmd.exe): "The running command stopped because the preference variable "ErrorActionPreference" or common parameter is set to Stop: File association not found for extension .md"
+cmd : File association not found for extension .md
+At D:\mydoc\workskill\doc\set-md-default\set-md-default-obsidian.ps1:72 char:1
++ cmd /c "assoc .md" 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (File associatio...r extension .md:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+**********************
+Windows PowerShell transcript end
+End time: 20261119163513
+**********************

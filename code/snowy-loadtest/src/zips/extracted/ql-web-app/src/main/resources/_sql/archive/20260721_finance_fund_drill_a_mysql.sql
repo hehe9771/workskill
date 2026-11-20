@@ -1,0 +1,10 @@
+-- 资金结构下钻 A：人员/业务明细 API 权限
+SET NAMES utf8mb4;
+
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`)
+SELECT '2067110700000000212', '-1', '1570687866138206208', '/finance/dashboard/fundDrillUsers', 'SYS_ROLE_HAS_PERMISSION', '{"apiUrl":"/finance/dashboard/fundDrillUsers","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `SYS_RELATION` WHERE `ID` = '2067110700000000212');
+
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`)
+SELECT '2067110700000000213', '-1', '1570687866138206208', '/finance/dashboard/fundDrillOrders', 'SYS_ROLE_HAS_PERMISSION', '{"apiUrl":"/finance/dashboard/fundDrillOrders","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `SYS_RELATION` WHERE `ID` = '2067110700000000213');

@@ -1,0 +1,62 @@
+deployment               repl   requests(cpu/mem)      limits(cpu/mem)       
+ql-member-app            6      1/2Gi                  2/4Gi                 
+ql-order-app             6      1/2Gi                  2/4Gi                 
+ql-biz-app               3      1/2Gi                  2/4Gi                 
+ql-web-app               6      500m/1536Mi            1/3Gi                 
+ql-signin-app            3      500m/1536Mi            1/3Gi                 
+ql-pay-app               4      500m/1536Mi            1/3Gi                 
+ql-investment-app        3      500m/1536Mi            1/3Gi                 
+ql-gateway-app           4      500m/1Gi               1/2560Mi              
+ql-actuator-app          2      200m/512Mi             500m/1536Mi           
+ql-advertise-app         2      200m/512Mi             500m/1536Mi           
+ql-cs-app                2      200m/512Mi             500m/1536Mi           
+ql-flw-app               2      200m/512Mi             500m/1536Mi           
+ql-legacy-sync-app       2      200m/512Mi             500m/1536Mi           
+ql-sentinel-app          2      200m/512Mi             500m/1536Mi           
+ql-ten-app               2      200m/512Mi             500m/1536Mi           
+ql-urp-app               2      200m/512Mi             500m/1536Mi           
+ql-xxl-job-app           4      200m/512Mi             500m/1536Mi           
+ql-admin-web             2      50m/64Mi               200m/256Mi            
+ql-uniapp-front          2      50m/64Mi               200m/256Mi            
+supplier-admin-web       2      50m/64Mi               200m/256Mi            
+   remove env JAVA_TOOL_OPTIONS from ql-signin-app: ok
+[patch] ql-member-app            replicas=6 ok
+[rollout] ql-member-app          ready
+[patch] ql-order-app             replicas=6 ok
+[rollout] ql-order-app           ready
+[patch] ql-biz-app               replicas=3 ok
+[rollout] ql-biz-app             ready
+[patch] ql-web-app               replicas=6 ok
+[rollout] ql-web-app             FAIL: error: timed out waiting for the condition
+[patch] ql-signin-app            replicas=3 ok
+[rollout] ql-signin-app          ready
+[patch] ql-pay-app               replicas=4 ok
+[rollout] ql-pay-app             ready
+[patch] ql-investment-app        replicas=3 ok
+[rollout] ql-investment-app      ready
+[patch] ql-gateway-app           replicas=4 ok
+[rollout] ql-gateway-app         ready
+[patch] ql-actuator-app          replicas=2 ok
+[rollout] ql-actuator-app        ready
+[patch] ql-advertise-app         replicas=2 ok
+[rollout] ql-advertise-app       ready
+[patch] ql-cs-app                replicas=2 ok
+[rollout] ql-cs-app              ready
+[patch] ql-flw-app               replicas=2 ok
+[rollout] ql-flw-app             ready
+[patch] ql-legacy-sync-app       replicas=2 ok
+[rollout] ql-legacy-sync-app     ready
+[patch] ql-sentinel-app          replicas=2 ok
+[rollout] ql-sentinel-app        ready
+[patch] ql-ten-app               replicas=2 ok
+[rollout] ql-ten-app             ready
+[patch] ql-urp-app               replicas=2 ok
+[rollout] ql-urp-app             ready
+[patch] ql-xxl-job-app           replicas=4 ok
+[rollout] ql-xxl-job-app         ready
+[patch] ql-admin-web             replicas=2 ok
+[rollout] ql-admin-web           ready
+[patch] ql-uniapp-front          replicas=2 ok
+[rollout] ql-uniapp-front        ready
+[patch] supplier-admin-web       replicas=2 ok
+[rollout] supplier-admin-web     ready

@@ -1,0 +1,19 @@
+-- 运营分析模块 + 订单分析 MVP 菜单与权限
+DELETE FROM `SYS_RESOURCE` WHERE `ID` IN (
+    '2067130100000000001', '2067130200000000001'
+);
+
+INSERT INTO `SYS_RESOURCE` VALUES
+('2067130100000000001', '-1', NULL, '运营分析', 'operationsModule', 'operationsModule', 'MODULE', NULL, NULL, NULL, NULL, 'bar-chart-outlined', '#1677FF', NULL, NULL, NULL, 39, NULL, 'NOT_DELETE', NOW(), '1543837863788879871', NOW(), '1543837863788879871'),
+('2067130200000000001', '-1', '0', '订单分析', 'operationsOrderAnalysis', 'OpsOrderAnalysis', 'MENU', '2067130100000000001', 'MENU', '/operations/orderAnalysis', 'operations/orderAnalysis/index', 'shopping-cart-outlined', NULL, 'YES', 'YES', 'YES', 1, NULL, 'NOT_DELETE', NOW(), '1543837863788879871', NOW(), '1543837863788879871');
+
+DELETE FROM `SYS_RELATION` WHERE `ID` IN (
+    '2067130100000000099', '2067130200000000101',
+    '2067130200000000201', '2067130200000000202'
+);
+
+INSERT INTO `SYS_RELATION` VALUES
+('2067130100000000099', '-1', '1570687866138206208', '2067130100000000001', 'SYS_ROLE_HAS_RESOURCE', '{"menuId":"2067130100000000001","buttonInfo":[]}'),
+('2067130200000000101', '-1', '1570687866138206208', '2067130200000000001', 'SYS_ROLE_HAS_RESOURCE', '{"menuId":"2067130200000000001","buttonInfo":[]}'),
+('2067130200000000201', '-1', '1570687866138206208', '/operations/order/summary', 'SYS_ROLE_HAS_PERMISSION', '{"apiUrl":"/operations/order/summary","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}'),
+('2067130200000000202', '-1', '1570687866138206208', '/operations/order/page', 'SYS_ROLE_HAS_PERMISSION', '{"apiUrl":"/operations/order/page","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}');

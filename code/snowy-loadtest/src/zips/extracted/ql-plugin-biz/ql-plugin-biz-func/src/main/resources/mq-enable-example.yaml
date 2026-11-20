@@ -1,0 +1,28 @@
+# 启用 RabbitMQ 时追加到 ql-biz-app-*.yaml（或环境变量）示例
+#
+# ql:
+#   mq:
+#     enabled: true
+#   member:
+#     balance:
+#       transfer:
+#         async:
+#           delay-ms: 60000          # MQ 开启后拉长兜底扫描
+#           mq-trigger-enabled: true
+#
+# spring:
+#   rabbitmq:
+#     host: ${QL_RABBIT_HOST:127.0.0.1}
+#     port: ${QL_RABBIT_PORT:5672}
+#     username: ${QL_RABBIT_USERNAME:guest}
+#     password: ${QL_RABBIT_PASSWORD:guest}
+#     virtual-host: ${QL_RABBIT_VHOST:/}
+#     publisher-confirm-type: correlated
+#     publisher-returns: true
+#     listener:
+#       simple:
+#         acknowledge-mode: manual
+#         prefetch: 20
+#
+# SQL: _sql/update/20260727_mq_outbox_mysql.sql
+# Docker: docker run -d --name ql-rabbit -p 5672:5672 -p 15672:15672 rabbitmq:3.13-management

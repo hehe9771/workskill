@@ -1,0 +1,7 @@
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-member/ql-plugin-member-feign/src/main/java/vip/ql/member/feign/MemberCheckoutFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-member/ql-plugin-member-feign/src/main/java/vip/ql/member/feign/MemberPointsFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-member/ql-plugin-member-feign/src/main/java/vip/ql/member/feign/MemberProfileFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-member/ql-plugin-member-feign/src/main/java/vip/ql/member/feign/MemberRefundFundQueryFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-member/ql-plugin-member-feign/src/main/java/vip/ql/member/feign/MemberRoleApplyCertSyncFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-member/ql-plugin-member-feign/src/main/java/vip/ql/member/feign/MemberSubsidyQueryFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-member/ql-plugin-member-feign/src/main/java/vip/ql/member/feign/MemberWalletFeign.java

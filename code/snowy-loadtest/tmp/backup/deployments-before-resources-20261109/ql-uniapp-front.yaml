@@ -1,0 +1,127 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "12"
+    field.cattle.io/publicEndpoints: '[{"port":30182,"protocol":"TCP","serviceName":"snowy-cloud:ql-uniapp-front","allNodes":true}]'
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"ql-uniapp-front"},"name":"ql-uniapp-front","namespace":"snowy-cloud"},"spec":{"replicas":2,"revisionHistoryLimit":5,"selector":{"matchLabels":{"app":"ql-uniapp-front"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"ql-uniapp-front"}},"spec":{"automountServiceAccountToken":false,"containers":[{"env":[{"name":"TZ","value":"Asia/Shanghai"}],"image":"172.28.154.33:8088/snowy-cloud-uat/ql-uniapp-front:ql-uniapp-front-20261108001532_15-master","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":10,"timeoutSeconds":2},"name":"ql-uniapp-front","ports":[{"containerPort":8080,"name":"http","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":5,"timeoutSeconds":2},"resources":{"limits":{"cpu":"2000m","memory":"4096Mi"},"requests":{"cpu":"100m","memory":"100Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"runAsGroup":101,"runAsNonRoot":true,"runAsUser":101},"startupProbe":{"failureThreshold":30,"httpGet":{"path":"/healthz","port":"http"},"periodSeconds":10,"timeoutSeconds":2},"volumeMounts":[{"mountPath":"/etc/localtime","name":"localtime","readOnly":true}]}],"imagePullSecrets":[{"name":"harbor-pull"}],"volumes":[{"hostPath":{"path":"/etc/localtime","type":"File"},"name":"localtime"}]}}}}
+  creationTimestamp: "2026-11-06T07:37:36Z"
+  generation: 24
+  labels:
+    app: ql-uniapp-front
+  name: ql-uniapp-front
+  namespace: snowy-cloud
+  resourceVersion: "12210495230"
+  uid: 6eb90d32-553e-4783-9614-c2a0e5e527e0
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: ql-uniapp-front
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-11-07T00:53:52+08:00"
+      labels:
+        app: ql-uniapp-front
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: TZ
+          value: Asia/Shanghai
+        image: 172.28.154.33:8088/snowy-cloud-uat/ql-uniapp-front:ql-uniapp-front-20261108001532_15-master
+        imagePullPolicy: Always
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: http
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        name: ql-uniapp-front
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: http
+            scheme: HTTP
+          periodSeconds: 5
+          successThreshold: 1
+          timeoutSeconds: 2
+        resources:
+          limits:
+            cpu: "4"
+            memory: 8Gi
+          requests:
+            cpu: 100m
+            memory: 100Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsGroup: 101
+          runAsNonRoot: true
+          runAsUser: 101
+        startupProbe:
+          failureThreshold: 30
+          httpGet:
+            path: /healthz
+            port: http
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 2
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /etc/localtime
+          name: localtime
+          readOnly: true
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: harbor-pull
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: /etc/localtime
+          type: File
+        name: localtime
+status:
+  availableReplicas: 2
+  conditions:
+  - lastTransitionTime: "2026-11-06T07:37:36Z"
+    lastUpdateTime: "2026-11-07T16:45:31Z"
+    message: ReplicaSet "ql-uniapp-front-f7766dcff" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  - lastTransitionTime: "2026-11-09T00:23:08Z"
+    lastUpdateTime: "2026-11-09T00:23:08Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  observedGeneration: 24
+  readyReplicas: 2
+  replicas: 2
+  terminatingReplicas: 0
+  updatedReplicas: 2

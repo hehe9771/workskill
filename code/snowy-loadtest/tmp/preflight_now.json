@@ -1,0 +1,41 @@
+{
+ "verdict": "PREFLIGHT FAIL",
+ "checks": [
+  {
+   "check": "nodes-ready",
+   "ok": false,
+   "fatal": true,
+   "detail": "1/4 Ready, not ready: cn-hangzhou.172.28.154.37,cn-hangzhou.172.28.154.38,cn-hangzhou.172.28.154.40"
+  },
+  {
+   "check": "node-memory",
+   "ok": true,
+   "fatal": true,
+   "detail": "all <=65%: cn-hangzhou.172.28.154.39=60%"
+  },
+  {
+   "check": "pod-status",
+   "ok": true,
+   "fatal": true,
+   "detail": "all Running/Completed"
+  },
+  {
+   "check": "pod-restarts",
+   "ok": false,
+   "fatal": false,
+   "detail": "cumulative restarts=72 (confirm if historical)"
+  },
+  {
+   "check": "nacos-health",
+   "ok": true,
+   "fatal": true,
+   "detail": "readiness OK"
+  },
+  {
+   "check": "redis-health",
+   "ok": true,
+   "fatal": true,
+   "detail": "NOAUTH Authentication required."
+  }
+ ]
+}

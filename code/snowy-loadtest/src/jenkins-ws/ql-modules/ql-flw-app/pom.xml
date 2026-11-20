@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-modules</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-flw-app</artifactId>
+    <packaging>jar</packaging>
+    <description>工作流程应用启动组件</description>
+
+    <dependencies>
+
+        <!-- junit -->
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- mysql -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+        </dependency>
+
+        <!-- oracle -->
+        <!--<dependency>
+            <groupId>com.oracle.database.jdbc</groupId>
+            <artifactId>ojdbc10</artifactId>
+        </dependency>-->
+        <!--<dependency>
+            <groupId>com.oracle.database.nls</groupId>
+            <artifactId>orai18n</artifactId>
+        </dependency>-->
+
+        <!-- mssql -->
+        <!--<dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+        </dependency>-->
+
+        <!-- 达梦数据库 -->
+        <!--<dependency>
+            <groupId>com.dameng</groupId>
+            <artifactId>DmJdbcDriver18</artifactId>
+        </dependency>-->
+
+        <!-- 人大金仓数据库 -->
+        <!--<dependency>
+            <groupId>cn.com.kingbase</groupId>
+            <artifactId>kingbase8</artifactId>
+        </dependency>-->
+
+        <!-- sa-token -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-spring-boot3-starter</artifactId>
+        </dependency>
+
+        <!-- sa-token 整合 redis （使用jackson序列化方式） -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-redis-jackson</artifactId>
+        </dependency>
+
+        <!-- Sa-Token插件：权限缓存与业务缓存分离 -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-alone-redis</artifactId>
+        </dependency>
+
+        <!-- Sa-Token 插件：整合SSO -->
+        <dependency>
+            <groupId>cn.dev33</groupId>
+            <artifactId>sa-token-sso</artifactId>
+        </dependency>
+
+        <!-- ql-common -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-common</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.github.xiaoymin</groupId>
+                    <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+            <version>${knife4j.version}</version>
+        </dependency>
+
+        <!-- 登录鉴权插件-api -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-auth-api</artifactId>
+        </dependency>
+
+        <!-- 系统功能插件Feign接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-sys-feign</artifactId>
+        </dependency>
+
+        <!-- 系统功能插件Api接口context -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-sys-api-context</artifactId>
+        </dependency>
+
+        <!-- 移动端管理功能插件Feign接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-mobile-feign</artifactId>
+        </dependency>
+
+        <!-- 移动端管理功能插件Api接口context -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-mobile-api-context</artifactId>
+        </dependency>
+
+        <!-- 开发工具功能插件Feign接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dev-feign</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>sms4j-javase-plugin</artifactId>
+                    <groupId>org.dromara.sms4j</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>sms4j-oa-core</artifactId>
+                    <groupId>org.dromara.sms4j</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>x-file-storage-spring</artifactId>
+                    <groupId>org.dromara.x-file-storage</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- 开发工具功能插件Api接口context -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dev-api-context</artifactId>
+            <exclusions>
+                <exclusion>
+                    <artifactId>sms4j-javase-plugin</artifactId>
+                    <groupId>org.dromara.sms4j</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>sms4j-oa-core</artifactId>
+                    <groupId>org.dromara.sms4j</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>x-file-storage-spring</artifactId>
+                    <groupId>org.dromara.x-file-storage</groupId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- 多数据源；func 含 system 依赖时传递 api 会丢失，需显式引入 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dbs-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dbs-func</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
+        </dependency>
+
+        <!-- 工作流程插件feign接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-flw-feign</artifactId>
+        </dependency>
+
+        <!-- 工作流程插件feign接口实现 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-flw-feign-provider</artifactId>
+        </dependency>
+
+        <!-- 工作流程插件 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-flw-func</artifactId>
+        </dependency>
+
+        <!-- 动态租户；同上显式引入 ten-api -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-ten-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-ten-func</artifactId>
+        </dependency>
+
+        <!-- bootstrap 配置加载 -->
+<!--        <dependency>-->
+<!--            <groupId>org.springframework.cloud</groupId>-->
+<!--            <artifactId>spring-cloud-starter-bootstrap</artifactId>-->
+<!--        </dependency>-->
+
+        <!-- SpringCloud 负载均衡 -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!-- https://blog.csdn.net/Tuine/article/details/122153363 -->
+        <!-- caffeine缓存实现 -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
+        <!-- nacos 注册中心客户端 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.alibaba.nacos</groupId>
+                    <artifactId>nacos-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- nacos 配置中心客户端 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.alibaba.nacos</groupId>
+                    <artifactId>nacos-client</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <!-- nacos-client -->
+        <dependency>
+            <groupId>com.alibaba.nacos</groupId>
+            <artifactId>nacos-client</artifactId>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- 暴露各种指标 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- admin -->
+        <dependency>
+            <groupId>de.codecentric</groupId>
+            <artifactId>spring-boot-admin-starter-client</artifactId>
+        </dependency>
+
+        <!-- openfeign -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-openfeign</artifactId>
+        </dependency>
+
+
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.csp</groupId>
+            <artifactId>sentinel-datasource-nacos</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot-version}</version>
+                <configuration>
+                    <includeSystemScope>true</includeSystemScope>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

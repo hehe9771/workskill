@@ -1,0 +1,10 @@
+-- 资金池日汇总按天列表 / 补跑 API 权限（超管角色 1570687866138206208）
+SET NAMES utf8mb4;
+
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`)
+SELECT '2067110700000000223', '-1', '1570687866138206208', '/finance/dashboard/fundPoolIeDaily', 'SYS_ROLE_HAS_PERMISSION', '{"apiUrl":"/finance/dashboard/fundPoolIeDaily","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `SYS_RELATION` WHERE `ID` = '2067110700000000223');
+
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`)
+SELECT '2067110700000000224', '-1', '1570687866138206208', '/finance/dashboard/fundPoolDayStat/run', 'SYS_ROLE_HAS_PERMISSION', '{"apiUrl":"/finance/dashboard/fundPoolDayStat/run","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `SYS_RELATION` WHERE `ID` = '2067110700000000224');

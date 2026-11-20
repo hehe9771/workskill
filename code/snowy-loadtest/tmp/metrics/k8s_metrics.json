@@ -1,0 +1,263 @@
+{
+  "ts": "2026-11-07T18:20:42+0800",
+  "prom_url": "http://127.0.0.1:19090",
+  "namespace": "snowy-cloud",
+  "pods": {
+    "infrastructure-storage-init-20261106-jdgxx": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 0.0,
+      "mem_bytes": 0,
+      "mem_limit_bytes": 0,
+      "mem_pct": null,
+      "restarts": 0
+    },
+    "mysql-0": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 2.0,
+      "mem_bytes": 621953024,
+      "mem_limit_bytes": 3221225472,
+      "mem_pct": 19.31,
+      "restarts": 0
+    },
+    "mysql-case-directory-20261106-ntzg8": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 0.0,
+      "mem_bytes": 0,
+      "mem_limit_bytes": 0,
+      "mem_pct": null,
+      "restarts": 0
+    },
+    "nacos-0": {
+      "cpu_cores": 0.003,
+      "cpu_limit_cores": 2.0,
+      "mem_bytes": 747515904,
+      "mem_limit_bytes": 4294967296,
+      "mem_pct": 17.4,
+      "restarts": 0
+    },
+    "ql-actuator-app-5c6f989548-fx48k": {
+      "cpu_cores": 0.0036,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 473632768,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 5.51,
+      "restarts": 0
+    },
+    "ql-actuator-app-5c6f989548-rslfm": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 578244608,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 6.73,
+      "restarts": 0
+    },
+    "ql-admin-web-85dc898795-2gv4p": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 6479872,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 0.08,
+      "restarts": 0
+    },
+    "ql-admin-web-85dc898795-wgt8q": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 6479872,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 0.08,
+      "restarts": 0
+    },
+    "ql-advertise-app-d8894fd57-nxvwk": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 896385024,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 10.44,
+      "restarts": 0
+    },
+    "ql-biz-app-df78ccc9-gnpqg": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 1166635008,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 13.58,
+      "restarts": 0
+    },
+    "ql-cs-app-f4457fccd-p9hkr": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 666062848,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 7.75,
+      "restarts": 0
+    },
+    "ql-flw-app-7c88c7987f-hbtld": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 1064022016,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 12.39,
+      "restarts": 0
+    },
+    "ql-gateway-app-6fdcfddc7b-4mx5k": {
+      "cpu_cores": 0.0014,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 671440896,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 7.82,
+      "restarts": 0
+    },
+    "ql-gateway-app-6fdcfddc7b-vdtj4": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 662081536,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 7.71,
+      "restarts": 0
+    },
+    "ql-investment-app-cfb7cd8d-cfqzm": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 852942848,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 9.93,
+      "restarts": 0
+    },
+    "ql-legacy-sync-app-67df48c656-gghms": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 473608192,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 5.51,
+      "restarts": 0
+    },
+    "ql-member-app-7c68d766b4-rmdt2": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 1213669376,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 14.13,
+      "restarts": 0
+    },
+    "ql-order-app-c7b58566d-t4zkb": {
+      "cpu_cores": 0.0102,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 1172033536,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 13.64,
+      "restarts": 0
+    },
+    "ql-pay-app-5f55dfddc6-frlxk": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 1182449664,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 13.77,
+      "restarts": 0
+    },
+    "ql-sentinel-app-796ff9f45-k7557": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 341905408,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 3.98,
+      "restarts": 0
+    },
+    "ql-signin-app-65757dc7c7-2ltk4": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 770441216,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 8.97,
+      "restarts": 0
+    },
+    "ql-ten-app-7dff44c888-vwnjn": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 596799488,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 6.95,
+      "restarts": 0
+    },
+    "ql-uniapp-front-65f5c97449-v2z77": {
+      "cpu_cores": 0.0001,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 6471680,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 0.08,
+      "restarts": 0
+    },
+    "ql-uniapp-front-65f5c97449-vsrvl": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 6463488,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 0.08,
+      "restarts": 0
+    },
+    "ql-urp-app-6c98cb9fbc-whr8g": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 866734080,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 10.09,
+      "restarts": 0
+    },
+    "ql-web-app-75f5bc58f-5sfz2": {
+      "cpu_cores": 0.0017,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 1313652736,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 15.29,
+      "restarts": 0
+    },
+    "ql-xxl-job-app-67db569589-8glbt": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 390705152,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 4.55,
+      "restarts": 0
+    },
+    "rabbitmq-0": {
+      "cpu_cores": 0.0534,
+      "cpu_limit_cores": 2.0,
+      "mem_bytes": 91762688,
+      "mem_limit_bytes": 4294967296,
+      "mem_pct": 2.14,
+      "restarts": 0
+    },
+    "redis-0": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 2.0,
+      "mem_bytes": 3821568,
+      "mem_limit_bytes": 4294967296,
+      "mem_pct": 0.09,
+      "restarts": 0
+    },
+    "supplier-admin-web-6f67c94d7-6qmnn": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 6443008,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 0.08,
+      "restarts": 0
+    },
+    "supplier-admin-web-6f67c94d7-dv8l8": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 4.0,
+      "mem_bytes": 6459392,
+      "mem_limit_bytes": 8589934592,
+      "mem_pct": 0.08,
+      "restarts": 0
+    },
+    "tdengine-0": {
+      "cpu_cores": 0.0,
+      "cpu_limit_cores": 2.0,
+      "mem_bytes": 84754432,
+      "mem_limit_bytes": 4294967296,
+      "mem_pct": 1.97,
+      "restarts": 0
+    }
+  }
+}

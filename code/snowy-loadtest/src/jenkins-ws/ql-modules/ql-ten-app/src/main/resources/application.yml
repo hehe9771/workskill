@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: ql-ten-app
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import:
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml
+  main:
+    allow-circular-references: true
+  cloud:
+    nacos:
+      config:
+        server-addr: ${QL_NACOS_ADDR:127.0.0.1:8848}
+        namespace: ql-cloud-ent-${spring.profiles.active}
+        group: ${spring.profiles.active}
+        prefix: ${spring.application.name}
+        file-extension: yaml
+        encode: UTF-8
+        username: ${QL_NACOS_USERNAME:nacos}
+        password: ${QL_NACOS_PASSWORD:nacos}

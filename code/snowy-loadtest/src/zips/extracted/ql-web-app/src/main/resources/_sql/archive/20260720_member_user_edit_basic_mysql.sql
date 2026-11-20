@@ -1,0 +1,17 @@
+-- 会员列表：编辑基础信息（姓名/昵称/手机号）权限
+-- mysql -uroot -p --default-character-set=utf8mb4 ql-cloud-ent < this_file
+
+DELETE FROM `SYS_RELATION` WHERE `ID` IN ('2068072000000000001', '2068072000000000002');
+DELETE FROM `SYS_RESOURCE` WHERE `ID` = '2068072000000000001';
+
+INSERT INTO `SYS_RESOURCE` VALUES (
+    '2068072000000000001', '-1', '2067090100000000002', '编辑基础信息', 'memberUserEditBasic', NULL, 'BUTTON',
+    NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 20, NULL, 'NOT_DELETE',
+    NOW(), '1543837863788879871', NOW(), '1543837863788879871'
+);
+
+INSERT INTO `SYS_RELATION` VALUES (
+    '2068072000000000002', '-1', '1570687866138206208', '/member/user/editBasic',
+    'SYS_ROLE_HAS_PERMISSION',
+    '{"apiUrl":"/member/user/editBasic","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}'
+) ON DUPLICATE KEY UPDATE `TARGET_ID` = VALUES(`TARGET_ID`);

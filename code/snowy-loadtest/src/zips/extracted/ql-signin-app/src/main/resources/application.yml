@@ -1,0 +1,88 @@
+spring:
+  application:
+    name: ql-signin-app
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import:
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml
+  main:
+    allow-circular-references: true
+  mvc:
+    format:
+      date: yyyy-MM-dd HH:mm:ss
+      date-time: yyyy-MM-dd HH:mm:ss
+      time: HH:mm:ss
+  cloud:
+    nacos:
+      config:
+        server-addr: ${QL_NACOS_ADDR:127.0.0.1:8848}
+        namespace: ql-cloud-ent-${spring.profiles.active}
+        group: ${spring.profiles.active}
+        prefix: ${spring.application.name}
+        file-extension: yaml
+        username: ${QL_NACOS_USERNAME:nacos}
+        password: ${QL_NACOS_PASSWORD:nacos}
+      discovery:
+        server-addr: ${QL_NACOS_ADDR:127.0.0.1:8848}
+        namespace: ql-cloud-ent-${spring.profiles.active}
+        group: ${spring.profiles.active}
+        username: ${QL_NACOS_USERNAME:nacos}
+        password: ${QL_NACOS_PASSWORD:nacos}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${QL_DB_URL:jdbc:mysql://localhost:3306/ql-cloud-ent?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useInformationSchema=true&rewriteBatchedStatements=true}
+    username: ${QL_DB_USERNAME:root}
+    password: ${QL_DB_PASSWORD:123456}
+    dynamic:
+      primary: master
+      strict: true
+      datasource:
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: ${QL_DB_URL:jdbc:mysql://localhost:3306/ql-cloud-ent?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&useInformationSchema=true&rewriteBatchedStatements=true}
+          username: ${QL_DB_USERNAME:root}
+          password: ${QL_DB_PASSWORD:123456}
+  data:
+    redis:
+      database: 1
+      host: ${QL_REDIS_HOST:127.0.0.1}
+      port: 6379
+      password: ${QL_REDIS_PASSWORD:}
+      timeout: 10s
+
+server:
+  port: 9106
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    enable-sql-runner: true
+    db-config:
+      id-type: ASSIGN_ID
+      logic-delete-field: DELETE_FLAG
+      logic-delete-value: DELETED
+      logic-not-delete-value: NOT_DELETE
+  mapper-locations: classpath*:vip/ql/**/mapping/*.xml,com/bstek/**/mapping/*.xml
+  type-handlers-package: vip.ql.common.handler
+
+sa-token:
+  token-name: token
+  timeout: 28800
+  active-timeout: 1800
+  jwt-secret-key: ${QL_SA_JWT_SECRET}
+  alone-redis:
+    database: 2
+    host: ${spring.data.redis.host}
+    port: ${spring.data.redis.port}
+    password: ${spring.data.redis.password}
+    timeout: ${spring.data.redis.timeout}
+
+ql:
+  id:
+    worker-id: 5
+    datacenter-id: 1
+  client:
+    h5-origin: ${QL_H5_ORIGIN:https://h5.hnukai.cn}

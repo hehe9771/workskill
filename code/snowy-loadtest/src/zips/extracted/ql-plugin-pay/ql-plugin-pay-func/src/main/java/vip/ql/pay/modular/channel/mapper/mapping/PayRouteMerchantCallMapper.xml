@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.ql.pay.modular.channel.mapper.PayRouteMerchantCallMapper">
+
+    <select id="selectByRouteMerchantIdsAndScene" resultType="vip.ql.pay.modular.channel.entity.PayRouteMerchantCall">
+        SELECT ID, TENANT_ID, ROUTE_MERCHANT_ID, PAY_SCENE, CALL_COUNT
+        FROM PAY_ROUTE_MERCHANT_CALL
+        WHERE DELETE_FLAG = 'NOT_DELETE'
+          AND PAY_SCENE = #{payScene}
+          AND ROUTE_MERCHANT_ID IN
+          <foreach collection="ids" item="id" open="(" separator="," close=")">
+              #{id}
+          </foreach>
+    </select>
+
+    <insert id="incrementSceneCall">
+        INSERT INTO PAY_ROUTE_MERCHANT_CALL
+          (ID, TENANT_ID, ROUTE_MERCHANT_ID, PAY_SCENE, CALL_COUNT, DELETE_FLAG, CREATE_TIME)
+        VALUES
+          (#{id}, #{tenantId}, #{routeMerchantId}, #{payScene}, 1, 'NOT_DELETE', NOW())
+        ON DUPLICATE KEY UPDATE
+          CALL_COUNT = CALL_COUNT + 1,
+          DELETE_FLAG = 'NOT_DELETE',
+          UPDATE_TIME = NOW()
+    </insert>
+</mapper>

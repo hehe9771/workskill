@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-plugin-biz</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-plugin-biz-func</artifactId>
+    <packaging>jar</packaging>
+    <description>业务功能插件func实现</description>
+
+    <dependencies>
+        <!-- 每个插件都要引入自己的对外接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-biz-api</artifactId>
+        </dependency>
+
+        <!-- 每个插件都要引入自己的核心模块 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-biz-core-framework</artifactId>
+            <version>${ql.version}</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/src/main/resources/lib/ql-plugin-biz-core-framework-3.0.0.jar</systemPath>
+        </dependency>
+
+        <!-- 引入登录鉴权接口，用于获取登录用户 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-auth-api</artifactId>
+        </dependency>
+
+        <!-- 引入系统接口，用于授权角色等功能 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-sys-api</artifactId>
+        </dependency>
+
+        <!-- 引入开发工具接口，用于配置信息 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dev-api</artifactId>
+        </dependency>
+
+        <!-- 引入多数据源接口，用于提供数据源 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dbs-api</artifactId>
+        </dependency>
+
+        <!-- 支付插件 API（下单对接 PayApi） -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-pay-api</artifactId>
+        </dependency>
+
+        <!-- 订单插件 API（实体/服务接口；实现由 ql-biz-app 引入 order-func） -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-order-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-operations-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-role-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-supplier-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-shopconfig-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-logistics-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-delivery-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-marketing-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-finance-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-investment-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-shop-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-member-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-mq-api</artifactId>
+        </dependency>
+
+        <!-- 签到红包 API + func（实体/服务供财务看板等查询；订单经 SignInApi 调用） -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-signin-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 与 spring-boot-starter-test 内置 JUnit 5.12.x 对齐，避免父 POM 锁定 5.10.1 导致 surefire 发现失败 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-api</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter-engine</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.12.2</version>
+            <scope>test</scope>
+        </dependency>
+    
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-member-func</artifactId>
+            <scope>test</scope>
+        </dependency>
+    
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-role-func</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
+
+
+

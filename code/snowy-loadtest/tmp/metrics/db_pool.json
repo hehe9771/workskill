@@ -1,0 +1,89 @@
+{
+  "ts": "2026-11-07T18:19:26+0800",
+  "host": "rm-bp157202j79wzs682to.mysql.rds.aliyuncs.com",
+  "processlist": [
+    {
+      "pod_ip": "47.114.122.195",
+      "conns": 66,
+      "active_conns": 0,
+      "max_idle_sec": 19852,
+      "pod": ""
+    },
+    {
+      "pod_ip": "",
+      "conns": 9,
+      "active_conns": 9,
+      "max_idle_sec": 83006,
+      "pod": ""
+    },
+    {
+      "pod_ip": "175.0.108.239",
+      "conns": 5,
+      "active_conns": 0,
+      "max_idle_sec": 25,
+      "pod": ""
+    },
+    {
+      "pod_ip": "127.0.0.1",
+      "conns": 4,
+      "active_conns": 0,
+      "max_idle_sec": 266,
+      "pod": ""
+    },
+    {
+      "pod_ip": "26.12.91.139",
+      "conns": 2,
+      "active_conns": 0,
+      "max_idle_sec": 31511,
+      "pod": ""
+    },
+    {
+      "pod_ip": "100.104.163.217",
+      "conns": 1,
+      "active_conns": 0,
+      "max_idle_sec": 5,
+      "pod": ""
+    },
+    {
+      "pod_ip": "localhost",
+      "conns": 1,
+      "active_conns": 1,
+      "max_idle_sec": 83006,
+      "pod": ""
+    },
+    {
+      "pod_ip": "120.227.48.233",
+      "conns": 1,
+      "active_conns": 0,
+      "max_idle_sec": 6657,
+      "pod": ""
+    },
+    {
+      "pod_ip": "connecting host",
+      "conns": 1,
+      "active_conns": 1,
+      "max_idle_sec": 83006,
+      "pod": ""
+    },
+    {
+      "pod_ip": "26.54.120.9",
+      "conns": 1,
+      "active_conns": 1,
+      "max_idle_sec": 83005,
+      "pod": ""
+    }
+  ],
+  "global_status": {
+    "Aborted_connects": "421",
+    "Com_delete": "17638",
+    "Com_insert": "71781",
+    "Com_select": "1120202",
+    "Com_update": "371143",
+    "Innodb_row_lock_waits": "378",
+    "Max_used_connections": "152",
+    "Questions": "2382200",
+    "Threads_connected": "73",
+    "Threads_running": "3"
+  },
+  "slow_sql": []
+}

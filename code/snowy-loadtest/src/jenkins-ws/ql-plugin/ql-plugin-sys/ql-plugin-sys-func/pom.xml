@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-plugin-sys</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-plugin-sys-func</artifactId>
+    <packaging>jar</packaging>
+    <description>系统功能插件func实现</description>
+
+    <dependencies>
+        <!-- 每个插件都要引入自己的对外接口 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-sys-api</artifactId>
+        </dependency>
+
+        <!-- 每个插件都要引入自己的核心模块 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-sys-core-framework</artifactId>
+            <version>${ql.version}</version>
+            <scope>system</scope>
+            <systemPath>${pom.basedir}/src/main/resources/lib/ql-plugin-sys-core-framework-3.0.0.jar</systemPath>
+        </dependency>
+
+        <!-- 引入登录鉴权接口，用于实现其登录所需逻辑 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-auth-api</artifactId>
+        </dependency>
+
+        <!-- 引入开发工具接口，用于配置信息 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dev-api</artifactId>
+        </dependency>
+
+        <!-- 引入租户接口，用于初始化数据源信息 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-dbs-api</artifactId>
+            <version>${ql.version}</version>
+        </dependency>
+
+        <!-- 引入租户接口，用于初始化租户信息 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-ten-api</artifactId>
+            <version>${ql.version}</version>
+        </dependency>
+
+        <!-- 引入移动端接口，用于移动端菜单信息 -->
+        <dependency>
+            <groupId>vip.ql</groupId>
+            <artifactId>ql-plugin-mobile-api</artifactId>
+        </dependency>
+    </dependencies>
+</project>

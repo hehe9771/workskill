@@ -41,6 +41,16 @@
         { "refId": "A", "rawQuery": true, "query": "SELECT sum(\"count\") FROM \"jmeter\" WHERE $timeFilter AND \"statut\"='all' GROUP BY time($__interval), \"transaction\" fill(0)", "resultFormat": "time_series" }
       ],
       "fieldConfig": { "defaults": {}, "overrides": [] }
+    },
+    {
+      "type": "timeseries",
+      "title": "在线线程数 (activeThreads)",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "datasource": { "type": "influxdb", "uid": "jmeterinflux" },
+      "targets": [
+        { "refId": "A", "rawQuery": true, "query": "SELECT sum(\"value\") FROM \"active_threads\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "resultFormat": "time_series" }
+      ],
+      "fieldConfig": { "defaults": {}, "overrides": [] }
     }
   ],
   "schemaVersion": 38,

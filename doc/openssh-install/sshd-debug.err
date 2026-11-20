@@ -1,0 +1,11 @@
+debug1: sshd version OpenSSH_for_Windows_9.5, LibreSSL 3.8.2
+debug1: get_passwd: lookup_sid() failed: 1332.
+debug1: private host key #0: ssh-rsa SHA256:IQ3MKohrYquc0Yg5A8nEGugT5u5KUrCHV/aBFwWuTDM
+debug1: private host key #1: ecdsa-sha2-nistp256 SHA256:KUv0VWv24aFoqfq6TeGYeg8suy06OhpRRn0URb2MycM
+debug1: private host key #2: ssh-ed25519 SHA256:RI6Dffl7P0wNsz+V9Id5x2aTE97XXWrtQY1+M/HrMRo
+debug1: rexec_argv[0]='C:\\Windows\\System32\\OpenSSH\\sshd.exe'
+debug1: rexec_argv[1]='-d'
+debug1: Bind to port 22 on ::.
+Server listening on :: port 22.
+debug1: Bind to port 22 on 0.0.0.0.
+Server listening on 0.0.0.0 port 22.

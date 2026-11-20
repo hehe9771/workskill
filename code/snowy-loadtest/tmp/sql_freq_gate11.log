@@ -1,0 +1,25 @@
+=== samples done, distinct=8
+n=12808 max=163s {'Sending to client': 12787, 'executing': 21}
+   SELECT id, tenant_id, user_id, client_ip, device_id, risk_flag, risk_reason, role_id, payee_id, payee_type, payee_bank_name, payee_account_no, payee_account_name, cash_no, asset_type, money, service_fee, actual_money, de
+
+n= 164 max=  0s {'executing': 164}
+   select INFO, TIME, STATE from information_schema.processlist where COMMAND<>'?' and DB is not null and INFO is not null
+
+n=  65 max= 13s {'updating': 65}
+   UPDATE biz_identity_perf_event SET status='?',update_time='?' WHERE (id = ? AND delete_flag = '?')
+
+n=  18 max=  1s {'executing': 18}
+   SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+
+n=  15 max=  4s {'executing': 13, 'Sending to client': 2}
+   SELECT id,tenant_id,user_id,order_id,product_id,total_sign_times,signed_times,total_balance_amount,granted_balance,unsettle_price,settle_price,total_voucher_amount,granted_voucher,status,experience_seq,sign_times_snapsho
+
+n=   5 max=  0s {'Opening tables': 2, 'executing': 3}
+   SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+
+n=   3 max=  0s {'statistics': 3}
+   select * from xxl_job_lock where lock_name = '?' for update
+
+n=   1 max=  0s {'statistics': 1}
+   SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,next_retry_time,settle_at,alloc_rule_id,alloc_rule_name,alloc_order_ty
+

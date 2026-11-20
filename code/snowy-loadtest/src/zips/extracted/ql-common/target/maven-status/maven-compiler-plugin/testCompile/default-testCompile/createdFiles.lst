@@ -1,0 +1,8 @@
+vip/ql/common/degrade/UserActionRatePolicyTest.class
+vip/ql/common/tdengine/TdengineLogClientTest$1.class
+vip/ql/common/tdengine/TdengineLogClientTest$RecordingJdbc.class
+vip/ql/common/util/HtmlSanitizeSupportTest.class
+vip/ql/common/auth/InnerFeignAuthSupportTest.class
+vip/ql/common/tdengine/TdengineLogClientTest.class
+vip/ql/common/degrade/HotspotAdmissionTest.class
+vip/ql/common/id/QlIdentifierGeneratorConfigTest.class

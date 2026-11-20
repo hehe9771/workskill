@@ -23,7 +23,7 @@
           </elementProp>
           <elementProp name="withdraw_money" elementType="Argument">
             <stringProp name="Argument.name">withdraw_money</stringProp>
-            <stringProp name="Argument.value">${__P(withdraw_money,100.00)}</stringProp>
+            <stringProp name="Argument.value">${__P(withdraw_money,30.00)}</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
           <elementProp name="detail_id" elementType="Argument">
@@ -56,6 +56,11 @@
             <stringProp name="Argument.value">true</stringProp>
             <stringProp name="Argument.metadata">=</stringProp>
           </elementProp>
+          <elementProp name="loginBlockedUntil" elementType="Argument">
+            <stringProp name="Argument.name">loginBlockedUntil</stringProp>
+            <stringProp name="Argument.value">0</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
         </collectionProp>
       </elementProp>
       <stringProp name="TestPlan.user_define_classpath" />
@@ -83,6 +88,14 @@
           <elementProp name="" elementType="Header">
             <stringProp name="Header.name">token</stringProp>
             <stringProp name="Header.value">${token}</stringProp>
+          </elementProp>
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">X-Forwarded-For</stringProp>
+            <stringProp name="Header.value">${__P(client_ip,47.93.113.97)}</stringProp>
+          </elementProp>
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">X-Real-IP</stringProp>
+            <stringProp name="Header.value">${__P(client_ip,47.93.113.97)}</stringProp>
           </elementProp>
         </collectionProp>
       </HeaderManager>
@@ -115,9 +128,13 @@ def perEngine = ctx.getThreadGroup().getNumThreads()
 def idx = ((engine - 1) * perEngine) + ctx.getThreadNum()
 if (idx &lt; 0) { throw new IllegalStateException('negative account index: ' + idx) }
 idx = idx % lines.size()
-def parts = lines[idx].split(',', 2)
+def parts = lines[idx].split(',', 3)
+if (parts.length &lt; 3 || parts[2].trim().length() == 0) {
+    throw new IllegalStateException('payeeId missing for account: ' + parts[0])
+}
 vars.put('account', parts[0].trim())
 vars.put('password', parts[1].trim())
+vars.put('payee_id', parts[2].trim())
 vars.put('acctIndex', String.valueOf(idx))</stringProp>
             <stringProp name="parameters" />
             <stringProp name="filename" />
@@ -136,15 +153,30 @@ vars.put('acctIndex', String.valueOf(idx))</stringProp>
           <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="pickAction" enabled="true">
             <stringProp name="scriptLanguage">groovy</stringProp>
             <stringProp name="script">def r = Math.random() * 100
+def now = System.currentTimeMillis()
+def blockedUntil = 0L
+try { blockedUntil = Long.parseLong(vars.get('loginBlockedUntil') ?: '0') } catch (Exception e) { blockedUntil = 0L }
+def canLogin = now &gt;= blockedUntil
 def token = vars.get('token')
 def need = vars.get('needRelogin')
+def wLogin = ((props.get('w_login') ?: '10') as int)
+def wBrowse = ((props.get('w_browse') ?: '35') as int)
+def wSignin = ((props.get('w_signin') ?: '35') as int)
 if (token == null || token.length() == 0 || 'true'.equals(need)) {
+    if (canLogin) {
+        vars.put('action', 'login')
+    } else if (r &lt; wBrowse) {
+        vars.put('action', 'browse')
+    } else if (r &lt; wBrowse + wSignin) {
+        vars.put('action', 'signin')
+    } else {
+        vars.put('action', 'withdraw')
+    }
+} else if (r &lt; wLogin &amp;&amp; canLogin) {
     vars.put('action', 'login')
-} else if (r &lt; 10) {
-    vars.put('action', 'login')
-} else if (r &lt; 45) {
+} else if (r &lt; wLogin + wBrowse) {
     vars.put('action', 'browse')
-} else if (r &lt; 80) {
+} else if (r &lt; wLogin + wBrowse + wSignin) {
     vars.put('action', 'signin')
 } else {
     vars.put('action', 'withdraw')
@@ -305,7 +337,7 @@ vars.put('detailId', did)</stringProp>
               <hashTree />
             </hashTree>
             <IfController guiclass="IfControllerPanel" testclass="IfController" testname="ifTrialOk" enabled="true">
-              <stringProp name="IfController.condition">${__jexl3("${requestNo}" != "EMPTY" &amp;&amp; "${requestNo}" != "",)}</stringProp>
+              <stringProp name="IfController.condition">${__jexl3("${requestNo}" != "EMPTY" &amp;&amp; "${requestNo}" != "")}</stringProp>
               <boolProp name="IfController.evaluateAll">false</boolProp>
             </IfController>
             <hashTree>
@@ -338,9 +370,15 @@ if (m.find()) { code = m.group(1) }
 if (code == '401') { vars.put('needRelogin', 'true') }
 if (prev.getSampleLabel() == 'login') {
     def tok = vars.get('token')
-    if (code == '200' &amp;&amp; tok != null &amp;&amp; tok != 'TOKEN_MISSING') { vars.put('needRelogin', 'false') }
+    if (code == '200' &amp;&amp; tok != null &amp;&amp; tok != 'TOKEN_MISSING') {
+        vars.put('needRelogin', 'false')
+        vars.put('loginBlockedUntil', '0')
+    } else {
+        vars.put('needRelogin', 'false')
+        vars.put('loginBlockedUntil', String.valueOf(System.currentTimeMillis() + 95000))
+    }
 }
-def bizKeys = ['今日签到次数已用完','暂无可用签到机会','签到次数已用完','奖池已抽完','请选择抽奖账户','请先绑定手机号','余额提现未开启','余额不足','提现金额不能低于最低限额','提现频次限制','请选择提现账户','提现账户不存在','请求过于频繁','业务繁忙','请90秒后再试','签到未开启']
+def bizKeys = ['今日签到次数已用完','暂无可用签到机会','签到次数已用完','奖池已抽完','请选择抽奖账户','请先绑定手机号','余额提现未开启','余额不足','提现金额不能低于最低限额','提现频次限制','请选择提现账户','提现账户不存在','请求过于频繁','业务繁忙','请90秒后再试','签到未开启','今日额度已用完','同一收款账户已有未完结的提现申请','同一IP','超过单笔支付宝最高提现金额','当前账号无法提现','当前身份暂不可提现','不在提现时间','超过每日提现金额上限','当前访问人数较多','该银行卡已绑定其他用户']
 def isBiz = bizKeys.any { resp.contains(it) }
 if (isBiz) {
     prev.setSuccessful(true)
@@ -360,6 +398,51 @@ vars.put('lastRespMsg', resp.length() &gt; 200 ? resp.substring(0, 200) : resp)<
           <stringProp name="cacheKey" />
           <boolProp name="cacheKey_1">true</boolProp>
         </JSR223PostProcessor>
+        <hashTree />
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="TG_Monitor" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">true</boolProp>
+          <stringProp name="LoopController.loops">-1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <boolProp name="ThreadGroup.scheduler">true</boolProp>
+        <stringProp name="ThreadGroup.duration">${__P(duration,600)}</stringProp>
+        <stringProp name="ThreadGroup.delay" />
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">false</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="MonitorEvery5s" enabled="true">
+          <stringProp name="ConstantTimer.delay">5000</stringProp>
+        </ConstantTimer>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="monitor_activeThreads" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="script">try {
+    def raw = org.apache.jmeter.threads.JMeterContextService.getNumberOfThreads()
+    def n = raw &gt; 0 ? raw - 1 : 0
+    def engine = System.getProperty('engine_id') ?: '1'
+    def url = props.get('influxdb_url') ?: 'http://127.0.0.1:8086/write?db=jmeter'
+    def conn = new URL(url).openConnection()
+    conn.requestMethod = 'POST'
+    conn.doOutput = true
+    conn.setConnectTimeout(2000)
+    conn.setReadTimeout(2000)
+    conn.setRequestProperty('Content-Type', 'text/plain')
+    conn.outputStream.withWriter('UTF-8') { w -&gt;
+        w.write("active_threads,application=snowy-loadtest,engine=${engine} value=${n}i\n")
+    }
+    conn.responseCode
+} catch (Exception e) {
+    log.warn('activeThreads write failed: ' + e.message)
+}</stringProp>
+          <stringProp name="parameters" />
+          <stringProp name="filename" />
+          <stringProp name="cacheKey" />
+          <boolProp name="cacheKey_1">true</boolProp>
+        </JSR223Sampler>
         <hashTree />
       </hashTree>
       <BackendListener guiclass="BackendListenerGui" testclass="BackendListener" testname="InfluxDB" enabled="true">

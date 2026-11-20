@@ -1,0 +1,850 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: node-record-rules
+  namespace: cattle-monitoring-system
+  labels:
+    app: rancher-monitoring
+    release: rancher-monitoring
+spec:
+  groups:
+    - name: node-rules
+      rules:
+        # ============ 记录规则 ============
+        - record: node:up
+          expr: up{job="node-exporter"}
+          labels:
+            desc: 节点是否在线，在线1，不在线0
+            job: node-exporter
+            team: nodealert
+        - record: node:name
+          expr: count by (nodename) (node_uname_info)
+          labels:
+            desc: 节点的主机名
+            job: node-exporter
+            team: nodealert
+        - record: node:uptime
+          expr: time() - node_boot_time_seconds{}
+          labels:
+            desc: 节点的运行时间
+            job: node-exporter
+            team: nodealert
+            unit: s
+        - record: node:cpu:num
+          expr: count by (instance) (node_cpu_seconds_total{job="node-exporter",mode='system'})
+          labels:
+            desc: 节点的cpu 核数
+            job: node-exporter
+            team: nodealert
+            unit: v
+        - record: node:cpu:idle:percent
+          expr: avg by (instance) (irate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m])) * 100
+          labels:
+            desc: 5m的cpu 空闲百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:cpu:used:percent
+          expr: (1 - avg by (instance) (irate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m]))) * 100
+          labels:
+            desc: 5m的cpu 总使用百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:cpu:system:percent
+          expr: avg by (instance) (irate(node_cpu_seconds_total{job="node-exporter",mode="system"}[5m])) * 100
+          labels:
+            desc: 节点的cpu system使用百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:cpu:user:percent
+          expr: avg by (instance) (irate(node_cpu_seconds_total{job="node-exporter",mode="user"}[5m])) * 100
+          labels:
+            desc: 节点的cpu user使用百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:cpu:iowait:percent
+          expr: avg by (instance) (irate(node_cpu_seconds_total{job="node-exporter",mode="iowait"}[5m])) * 100
+          labels:
+            desc: 节点的cpu iowait使用百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:cpu:other:percent
+          expr: avg by (instance) (irate(node_cpu_seconds_total{job="node-exporter",mode=~"softirq|nice|irq|steal"}[5m])) * 100
+          labels:
+            desc: 节点的cpu other使用百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:memory:total
+          expr: node_memory_MemTotal_bytes{job="node-exporter"}
+          labels:
+            desc: 节点的mem 总大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:memory:avail
+          expr: node_memory_MemAvailable_bytes{job="node-exporter"}
+          labels:
+            desc: 节点的mem avail大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:memory:free
+          expr: node_memory_MemFree_bytes{job="node-exporter"}
+          labels:
+            desc: 节点的mem free大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:memory:used
+          expr: node_memory_MemTotal_bytes{job="node-exporter"} - node_memory_MemFree_bytes{job="node-exporter"}
+          labels:
+            desc: 节点的mem used总大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:memory:actuallyused
+          expr: node_memory_MemTotal_bytes{job="node-exporter"} - node_memory_MemAvailable_bytes{job="node-exporter"}
+          labels:
+            desc: 节点的mem used实际大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:memory:avail:percent
+          expr: node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"} * 100
+          labels:
+            desc: 节点的mem avail百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:memory:free:percent
+          expr: node_memory_MemFree_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"} * 100
+          labels:
+            desc: 节点的mem free百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:memory:used:percent
+          expr: (1 - node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"}) * 100
+          labels:
+            desc: 节点的mem used百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:load:load1
+          expr: node_load1
+          labels:
+            desc: 节点1m load
+            job: node-exporter
+            team: nodealert
+        - record: node:load:load5
+          expr: node_load5
+          labels:
+            desc: 节点5m load
+            job: node-exporter
+            team: nodealert
+        - record: node:load:load15
+          expr: node_load15
+          labels:
+            desc: 节点15m load
+            job: node-exporter
+            team: nodealert
+        - record: node:load:load1:sum
+          expr: sum by (job) (node_load1)
+          labels:
+            desc: 节点1m 整体load
+            job: node-exporter
+            team: nodealert
+        - record: node:load:load5:sum
+          expr: sum by (job) (node_load5)
+          labels:
+            desc: 节点5m 整体load
+            job: node-exporter
+            team: nodealert
+        - record: node:load:load15:sum
+          expr: sum by (job) (node_load15)
+          labels:
+            desc: 节点15m 整体load
+            job: node-exporter
+            team: nodealert
+        - record: node:disk:root:total
+          expr: node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"}
+          labels:
+            desc: 节点 / 分区 disk总大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:disk:boot:total
+          expr: node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"}
+          labels:
+            desc: 节点 /boot 分区 disk总大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:disk:root:avail
+          expr: node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"}
+          labels:
+            desc: 节点 / 分区 disk avail大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:disk:boot:avail
+          expr: node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"}
+          labels:
+            desc: 节点 /boot 分区 disk avail大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:disk:root:used
+          expr: node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"} - node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"}
+          labels:
+            desc: 节点 / 分区 disk used大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:disk:boot:used
+          expr: node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"} - node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"}
+          labels:
+            desc: 节点 /boot 分区 disk used大小
+            job: node-exporter
+            team: nodealert
+            unit: bytes
+        - record: node:disk:root:avail:percent
+          expr: node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"} / node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"} * 100
+          labels:
+            desc: 节点 / 分区 disk avail百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:disk:boot:avail:percent
+          expr: node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"} / node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"} * 100
+          labels:
+            desc: 节点 /boot 分区 disk avail百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:disk:root:used:percent
+          expr: (1 - node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"} / node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"}) * 100
+          labels:
+            desc: 节点 / 分区 disk used百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:disk:boot:used:percent
+          expr: (1 - node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"} / node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"}) * 100
+          labels:
+            desc: 节点 /boot 分区 disk used百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:disk:read:rate
+          expr: irate(node_disk_read_bytes_total{job="node-exporter"}[5m])
+          labels:
+            desc: 节点的磁盘设备5m read速率
+            job: node-exporter
+            team: nodealert
+            unit: bytes/s
+        - record: node:disk:write:rate
+          expr: irate(node_disk_written_bytes_total{job="node-exporter"}[5m])
+          labels:
+            desc: 节点的磁盘设备5m write速率
+            job: node-exporter
+            team: nodealert
+            unit: bytes/s
+        - record: node:disk:read:rate:count
+          expr: irate(node_disk_reads_completed_total{job="node-exporter"}[5m])
+          labels:
+            desc: 节点的磁盘5m read速率
+            job: node-exporter
+            team: nodealert
+            unit: iops
+        - record: node:disk:write:rate:count
+          expr: irate(node_disk_writes_completed_total{job="node-exporter"}[5m])
+          labels:
+            desc: 节点的磁盘5m write速率
+            job: node-exporter
+            team: nodealert
+            unit: iops
+        - record: node:inode:root:total
+          expr: node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"}
+          labels:
+            desc: 节点 / 分区 inode总数
+            job: node-exporter
+            team: nodealert
+        - record: node:inode:boot:total
+          expr: node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"}
+          labels:
+            desc: 节点 /boot 分区 inode总数
+            job: node-exporter
+            team: nodealert
+        - record: node:inode:root:free
+          expr: node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"}
+          labels:
+            desc: 节点 / 分区 inode free数
+            job: node-exporter
+            team: nodealert
+        - record: node:inode:boot:free
+          expr: node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"}
+          labels:
+            desc: 节点 /boot 分区 inode free数
+            job: node-exporter
+            team: nodealert
+        - record: node:inode:root:used
+          expr: node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"} - node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"}
+          labels:
+            desc: 节点 / 分区 inode used数
+            job: node-exporter
+            team: nodealert
+        - record: node:inode:boot:used
+          expr: node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"} - node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"}
+          labels:
+            desc: 节点 /boot 分区 inode used数
+            job: node-exporter
+            team: nodealert
+        - record: node:inode:root:free:percent
+          expr: node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"} / node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"} * 100
+          labels:
+            desc: 节点 / 分区 inode free百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:inode:boot:free:percent
+          expr: node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"} / node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"} * 100
+          labels:
+            desc: 节点 /boot 分区 inode free百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:inode:root:used:percent
+          expr: (1 - node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"} / node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"}) * 100
+          labels:
+            desc: 节点 / 分区 inode used百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:inode:boot:used:percent
+          expr: (1 - node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"} / node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"}) * 100
+          labels:
+            desc: 节点 /boot 分区 inode used百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:filefd:total
+          expr: node_filefd_maximum{job="node-exporter"}
+          labels:
+            desc: 节点的最大文件描述符
+            job: node-exporter
+            team: nodealert
+        - record: node:filefd:allocated
+          expr: node_filefd_allocated{job="node-exporter"}
+          labels:
+            desc: 节点的文件描述符打开个数
+            job: node-exporter
+            team: nodealert
+        - record: node:filefd:allocated:percent
+          expr: node_filefd_allocated{job="node-exporter"} / node_filefd_maximum{job="node-exporter"} * 100
+          labels:
+            desc: 节点的文件描述符打开百分比
+            job: node-exporter
+            team: nodealert
+            unit: '%'
+        - record: node:network:device:name
+          expr: node_network_device_id{device!~"lo|docker.|cali.*"}
+          labels:
+            desc: 节点的网卡名
+            job: node-exporter
+            team: nodealert
+        - record: node:network:netin:bit:rate
+          expr: avg by (instance) (irate(node_network_receive_bytes_total{device=~"eth0|eth1|ens33|ens37"}[1m]) * 8)
+          labels:
+            desc: 节点网卡1m内 每秒接收的比特数
+            job: node-exporter
+            team: nodealert
+            unit: bits/s
+        - record: node:network:netout:bit:rate
+          expr: avg by (instance) (irate(node_network_transmit_bytes_total{device=~"eth0|eth1|ens33|ens37"}[1m]) * 8)
+          labels:
+            desc: 节点网卡1m内 每秒发送的比特数
+            job: node-exporter
+            team: nodealert
+            unit: bits/s
+        - record: node:network:netin:packet:rate
+          expr: avg by (instance) (irate(node_network_receive_packets_total{device=~"eth0|eth1|ens33|ens37"}[1m]))
+          labels:
+            desc: 节点网卡1m内 每秒接收的数据包个数
+            job: node-exporter
+            team: nodealert
+            unit: 个/秒
+        - record: node:network:netout:packet:rate
+          expr: avg by (instance) (irate(node_network_transmit_packets_total{device=~"eth0|eth1|ens33|ens37"}[1m]))
+          labels:
+            desc: 节点网卡1m内 每秒发送的数据包个数
+            job: node-exporter
+            team: nodealert
+            unit: 个/秒
+        - record: node:network:netin:packet:error:rate
+          expr: avg by (instance) (irate(node_network_receive_errs_total{device=~"eth0|eth1|ens33|ens37"}[1m]))
+          labels:
+            desc: 节点设备驱动器1m内 检测到的接收错误包的数量
+            job: node-exporter
+            team: nodealert
+            unit: 个/秒
+        - record: node:network:netout:packet:error:rate
+          expr: avg by (instance) (irate(node_network_transmit_errs_total{device=~"eth0|eth1|ens33|ens37"}[1m]))
+          labels:
+            desc: 节点设备驱动器1m内 检测到的发送错误包的数量
+            job: node-exporter
+            team: nodealert
+            unit: 个/秒
+        - record: node:tcp:established
+          expr: node_netstat_Tcp_CurrEstab{job="node-exporter"}
+          labels:
+            desc: 节点当前状态为 ESTABLISHED 或 CLOSE-WAIT 的 tcp 连接数
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:active
+          expr: node_netstat_Tcp_ActiveOpens{job="node-exporter"}
+          labels:
+            desc: 节点从 CLOSED 状态直接转换到 SYN-SENT 状态的 tcp 连接数
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:passive
+          expr: node_netstat_Tcp_PassiveOpens{job="node-exporter"}
+          labels:
+            desc: 节点从 LISTEN 状态直接转换到 SYN-RCVD 状态的 tcp 连接数
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:in
+          expr: node_netstat_Tcp_InSegs{job="node-exporter"}
+          labels:
+            desc: 节点tcp 接收的报文数
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:out
+          expr: node_netstat_Tcp_OutSegs{job="node-exporter"}
+          labels:
+            desc: 节点tcp 发送的报文数
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:inerrs
+          expr: node_netstat_Tcp_InErrs{job="node-exporter"}
+          labels:
+            desc: 节点tcp 接收的错误报文数
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:retrans
+          expr: node_netstat_Tcp_RetransSegs{job="node-exporter"}
+          labels:
+            desc: 节点tcp 重传的报文数
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:timewait
+          expr: node_sockstat_TCP_tw{job="node-exporter"}
+          labels:
+            desc: 节点tcp 等待关闭的连接数
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:used
+          expr: node_sockstat_sockets_used{job="node-exporter"}
+          labels:
+            desc: 节点已使用的所有协议套接字总量
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:tcp:alloc
+          expr: node_sockstat_TCP_alloc{job="node-exporter"}
+          labels:
+            desc: 节点已分配的tcp套接字数量
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:process:running
+          expr: node_procs_running{job="node-exporter"}
+          labels:
+            desc: 节点当前运行队列的任务的数量
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:process:blocked
+          expr: node_procs_blocked{job="node-exporter"}
+          labels:
+            desc: 节点当前被阻塞的任务的数量
+            job: node-exporter
+            team: nodealert
+            unit: 个
+        - record: node:time:offset
+          expr: abs(node_timex_offset_seconds{job="node-exporter"})
+          labels:
+            desc: 节点的时间偏差
+            job: node-exporter
+            team: nodealert
+            unit: s
+
+        # ============ 告警规则 ============
+        - alert: NodeDown
+          expr: up{job="node-exporter"} == 0
+          for: 5m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: 'Instance: {{ $labels.instance }} 已经宕机 5分钟'
+            summary: 'instance: {{ $labels.instance }} down'
+            value: '{{ $value }}'
+        - alert: NodeCpuHigh
+          expr: (1 - avg by (instance) (irate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m]))) * 100 > 70
+          for: 5m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: CPU 使用率超过 70%
+            summary: 'instance: {{ $labels.instance }} cpu使用率过高'
+            value: '{{ $value }}'
+        - alert: NodeCpuIowaitHigh
+          expr: avg by (instance) (irate(node_cpu_seconds_total{job="node-exporter",mode="iowait"}[5m])) * 100 > 50
+          for: 5m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: CPU iowait 使用率超过 50%
+            summary: 'instance: {{ $labels.instance }} cpu iowait 使用率过高'
+            value: '{{ $value }}'
+        - alert: NodeLoad5High
+          expr: node_load5 > (node:cpu:num) * 1.0
+          for: 5m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Load(5m) 过高，超出cpu核数 1.0倍
+            summary: 'instance: {{ $labels.instance }} load(5m) 过高'
+            value: '{{ $value }}'
+        - alert: NodeMemoryHigh
+          expr: (1 - node_memory_MemAvailable_bytes{job="node-exporter"} / node_memory_MemTotal_bytes{job="node-exporter"}) * 100 > 80
+          for: 5m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Memory 使用率超过 80%
+            summary: 'instance: {{ $labels.instance }} memory 使用率过高'
+            value: '{{ $value }}'
+        - alert: NodeDiskRootHigh
+          expr: (1 - node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"} / node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/"}) * 100 > 70
+          for: 10m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Disk(/ 分区) 使用率超过 70%
+            summary: 'instance: {{ $labels.instance }} disk(/ 分区) 使用率过高'
+            value: '{{ $value }}'
+        - alert: NodeDiskBootHigh
+          expr: (1 - node_filesystem_avail_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"} / node_filesystem_size_bytes{job="node-exporter",fstype=~"ext.*|xfs",mountpoint="/boot"}) * 100 > 70
+          for: 10m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Disk(/boot 分区) 使用率超过 70%
+            summary: 'instance: {{ $labels.instance }} disk(/boot 分区) 使用率过高'
+            value: '{{ $value }}'
+        - alert: NodeDiskReadHigh
+          expr: irate(node_disk_read_bytes_total{job="node-exporter"}[5m]) > 20 * (1024 ^ 2)
+          for: 5m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Disk 读取字节数 速率超过 20 MB/s
+            summary: 'instance: {{ $labels.instance }} disk 读取字节数 速率过高'
+            value: '{{ $value }}'
+        - alert: NodeDiskWriteHigh
+          expr: irate(node_disk_written_bytes_total{job="node-exporter"}[5m]) > 20 * (1024 ^ 2)
+          for: 5m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Disk 写入字节数 速率超过 20 MB/s
+            summary: 'instance: {{ $labels.instance }} disk 写入字节数 速率过高'
+            value: '{{ $value }}'
+        - alert: NodeDiskReadRateCountHigh
+          expr: irate(node_disk_reads_completed_total{job="node-exporter"}[5m]) > 3000
+          for: 5m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Disk iops 每秒读取速率超过 3000 iops
+            summary: 'instance: {{ $labels.instance }} disk iops 每秒读取速率过高'
+            value: '{{ $value }}'
+        - alert: NodeDiskWriteRateCountHigh
+          expr: irate(node_disk_writes_completed_total{job="node-exporter"}[5m]) > 3000
+          for: 5m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Disk iops 每秒写入速率超过 3000 iops
+            summary: 'instance: {{ $labels.instance }} disk iops 每秒写入速率过高'
+            value: '{{ $value }}'
+        - alert: NodeInodeRootUsedPercentHigh
+          expr: (1 - node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"} / node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/"}) * 100 > 70
+          for: 10m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Disk (/ 分区) inode 使用率超过 70%
+            summary: 'instance: {{ $labels.instance }} disk(/ 分区) inode 使用率过高'
+            value: '{{ $value }}'
+        - alert: NodeInodeBootUsedPercentHigh
+          expr: (1 - node_filesystem_files_free{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"} / node_filesystem_files{job="node-exporter",fstype=~"ext4|xfs",mountpoint="/boot"}) * 100 > 70
+          for: 10m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Disk (/boot 分区) inode 使用率超过 70%
+            summary: 'instance: {{ $labels.instance }} disk(/boot 分区) inode 使用率过高'
+            value: '{{ $value }}'
+        - alert: NodeFilefdAllocatedPercentHigh
+          expr: node_filefd_allocated{job="node-exporter"} / node_filefd_maximum{job="node-exporter"} * 100 > 70
+          for: 10m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Filefd 打开百分比 超过 70%
+            summary: 'instance: {{ $labels.instance }} filefd 打开百分比过高'
+            value: '{{ $value }}'
+        - alert: NodeNetworkNetinBitRateHigh
+          expr: avg by (instance) (irate(node_network_receive_bytes_total{device=~"eth0|eth1|ens33|ens37"}[1m]) * 8) > 20 * (1024 ^ 2) * 8
+          for: 3m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Network 接收比特数 速率超过 20MB/s
+            summary: 'instance: {{ $labels.instance }} network 接收比特数 速率过高'
+            value: '{{ $value }}'
+        - alert: NodeNetworkNetoutBitRateHigh
+          expr: avg by (instance) (irate(node_network_transmit_bytes_total{device=~"eth0|eth1|ens33|ens37"}[1m]) * 8) > 20 * (1024 ^ 2) * 8
+          for: 3m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Network 发送比特数 速率超过 20MB/s
+            summary: 'instance: {{ $labels.instance }} network 发送比特数 速率过高'
+            value: '{{ $value }}'
+        - alert: NodeNetworkNetinPacketErrorRateHigh
+          expr: avg by (instance) (irate(node_network_receive_errs_total{device=~"eth0|eth1|ens33|ens37"}[1m])) > 15
+          for: 3m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Network 接收错误包 速率超过 15个/秒
+            summary: 'instance: {{ $labels.instance }} 接收错误包 速率过高'
+            value: '{{ $value }}'
+        - alert: NodeNetworkNetoutPacketErrorRateHigh
+          expr: avg by (instance) (irate(node_network_transmit_errs_total{device=~"eth0|eth1|ens33|ens37"}[1m])) > 15
+          for: 3m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Network 发送错误包 速率超过 15个/秒
+            summary: 'instance: {{ $labels.instance }} 发送错误包 速率过高'
+            value: '{{ $value }}'
+        - alert: NodeProcessBlockedHigh
+          expr: node_procs_blocked{job="node-exporter"} > 10
+          for: 10m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Process 当前被阻塞的任务的数量超过 10个
+            summary: 'instance: {{ $labels.instance }} 当前被阻塞的任务的数量过多'
+            value: '{{ $value }}'
+        - alert: NodeTimeOffsetHigh
+          expr: abs(node_timex_offset_seconds{job="node-exporter"}) > 3 * 60
+          for: 2m
+          labels:
+            severity: info
+            level: info
+            team: nodealert
+          annotations:
+            description: Time 节点的时间偏差超过 3m
+            summary: 'instance: {{ $labels.instance }} 时间偏差过大'
+            value: '{{ $value }}'
+        - alert: HttpRequestsAvg
+          expr: sum(rate(rest_client_requests_total{job=~"node-exporter|kubernetes-kubelet|rancher-monitoring-prometheus|kubernetes-control-manager|apiservers"}[1m])) > 1000
+          for: 2m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: '组件{{$labels.job}}({{$labels.instance}}): TPS超过1000'
+            threshold: "1000"
+            value: '{{ $value }}'
+        - alert: Pod_restarts_new
+          expr: changes(kube_pod_container_status_restarts_total{job="kube-state-metrics"}[1h:]) > 0
+          for: 2m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: Pod_restarts_new在{{$labels.namespace}}名称空间下发现{{$labels.pod}}这个pod下的容器{{$labels.container}}被重启,这个监控指标是由{{$labels.instance}}采集的
+            threshold: "0"
+            value: '{{ $value }}'
+        - alert: Pod_waiting
+          expr: kube_pod_container_status_waiting_reason == 1
+          for: 2m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: '空间{{$labels.namespace}}({{$labels.instance}}): 发现{{$labels.pod}}下的{{$labels.container}}启动异常等待中'
+            threshold: "1"
+            value: '{{ $value }}'
+        - alert: Pod_terminated
+          expr: kube_pod_container_status_terminated_reason{reason!="Completed"} == 1
+          for: 2m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: '空间{{$labels.namespace}}({{$labels.instance}}): 发现{{$labels.pod}}下的{{$labels.container}}被删除'
+            threshold: "1"
+            value: '{{ $value }}'
+        - alert: Endpoint_ready
+          expr: kube_endpoint_address_not_ready == 1
+          for: 2m
+          labels:
+            severity: warning
+            level: warning
+            team: nodealert
+          annotations:
+            description: '空间{{$labels.namespace}}({{$labels.instance}}): 发现{{$labels.endpoint}}不可用'
+            threshold: "1"
+            value: '{{ $value }}'
+        - alert: 物理节点cpu使用率
+          expr: 100 - avg(irate(node_cpu_seconds_total{mode="idle"}[5m])) by(instance) * 100 > 80
+          for: 2m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: '{{ $labels.instance }}的cpu使用率超过80%,当前使用率[{{ $value }}],需要排查处理'
+            summary: '{{ $labels.instance }}cpu使用率过高'
+        - alert: 物理节点内存使用率
+          expr: (node_memory_MemTotal_bytes - (node_memory_MemFree_bytes + node_memory_Buffers_bytes + node_memory_Cached_bytes)) / node_memory_MemTotal_bytes * 100 > 80
+          for: 2m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: '{{ $labels.instance }}的内存使用率超过80%,当前使用率[{{ $value }}],需要排查处理'
+            summary: '{{ $labels.instance }}内存使用率过高'
+        - alert: InstanceDown
+          expr: up == 0
+          for: 2m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: '{{ $labels.instance }}: 服务器延时超过2分钟'
+            summary: '{{ $labels.instance }}: 服务器宕机'
+        - alert: 物理节点磁盘的IO性能
+          expr: 100 - (avg(irate(node_disk_io_time_seconds_total[1m])) by(instance) * 100) < 60
+          for: 2m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: '{{$labels.mountpoint }} 流入磁盘IO大于60%(目前使用:{{$value}})'
+            summary: '{{$labels.mountpoint}} 流入磁盘IO使用率过高！'
+        - alert: 入网流量带宽
+          expr: ((sum(rate(node_network_receive_bytes_total{device!~'tap.*|veth.*|br.*|docker.*|virbr*|lo*'}[5m])) by (instance)) / 100) > 102400
+          for: 2m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: '{{$labels.mountpoint }}流入网络带宽持续5分钟高于100M. RX带宽使用率{{$value}}'
+            summary: '{{$labels.mountpoint}} 流入网络带宽过高！'
+        - alert: 出网流量带宽
+          expr: ((sum(rate(node_network_transmit_bytes_total{device!~'tap.*|veth.*|br.*|docker.*|virbr*|lo*'}[5m])) by (instance)) / 100) > 102400
+          for: 2m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: '{{$labels.mountpoint }}流出网络带宽持续5分钟高于100M. RX带宽使用率{{$value}}'
+            summary: '{{$labels.mountpoint}} 流出网络带宽过高！'
+        - alert: TCP会话
+          expr: node_netstat_Tcp_CurrEstab > 1000
+          for: 2m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: '{{$labels.mountpoint }} TCP_ESTABLISHED大于1000%(目前使用:{{$value}}%)'
+            summary: '{{$labels.mountpoint}} TCP_ESTABLISHED过高！'
+        - alert: 磁盘容量
+          expr: 100 - (node_filesystem_free_bytes{fstype=~"ext4|xfs"} / node_filesystem_size_bytes{fstype=~"ext4|xfs"} * 100) > 65
+          for: 2m
+          labels:
+            severity: critical
+            level: critical
+            team: nodealert
+          annotations:
+            description: '{{$labels.mountpoint }} 磁盘分区使用大于65%(目前使用:{{$value}}%)'
+            summary: '{{$labels.mountpoint}} 磁盘分区使用率过高！'

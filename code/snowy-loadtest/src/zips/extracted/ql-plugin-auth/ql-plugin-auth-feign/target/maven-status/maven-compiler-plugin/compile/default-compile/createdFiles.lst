@@ -1,0 +1,4 @@
+vip/ql/auth/feign/SysLoginUserFeign.class
+vip/ql/auth/feign/ClientLoginUserFeign.class
+vip/ql/auth/feign/AuthInnerFeign.class
+vip/ql/auth/feign/AuthFeign.class

@@ -1,0 +1,30 @@
+[INFO] SQLite 快照: C:\Users\wuyan\AppData\Local\waveterm\Data\db\waveterm.db -> C:\Users\wuyan\AppData\Local\Temp\bfdata-snap-enwiaz53\wave-workspace\waveterm.db
+[INFO] 创建归档: bfdata-backup-20261119_071320.7z
+[INFO] 压缩工具: 7z
+[INFO] 源数量: 4
+[INFO] 排除目录: .cache, .git, .idea, .mypy_cache, .next, .nuxt, .pytest_cache, .tmp, .tox, .venv, .vscode, __pycache__, build, dist, node_modules, venv
+[OK] 归档已创建: E:/backup/bfdata\bfdata-backup-20261119_071320.7z
+[INFO] 上传到 OSS: 1024/bfdata-backup-20261119_071320.7z (1201.0 MB)
+[INFO] OSS 上传进度: 4% (50/1201 MB)
+[INFO] OSS 上传进度: 9% (110/1201 MB)
+[INFO] OSS 上传进度: 14% (170/1201 MB)
+[INFO] OSS 上传进度: 19% (230/1201 MB)
+[INFO] OSS 上传进度: 24% (290/1201 MB)
+[INFO] OSS 上传进度: 29% (350/1201 MB)
+[INFO] OSS 上传进度: 34% (410/1201 MB)
+[INFO] OSS 上传进度: 39% (470/1201 MB)
+[INFO] OSS 上传进度: 44% (530/1201 MB)
+[INFO] OSS 上传进度: 49% (590/1201 MB)
+[INFO] OSS 上传进度: 54% (650/1201 MB)
+[INFO] OSS 上传进度: 59% (710/1201 MB)
+[INFO] OSS 上传进度: 64% (770/1201 MB)
+[INFO] OSS 上传进度: 69% (830/1201 MB)
+[INFO] OSS 上传进度: 74% (890/1201 MB)
+[INFO] OSS 上传进度: 79% (950/1201 MB)
+[INFO] OSS 上传进度: 84% (1010/1201 MB)
+[INFO] OSS 上传进度: 89% (1070/1201 MB)
+[INFO] OSS 上传进度: 94% (1130/1201 MB)
+[INFO] OSS 上传进度: 99% (1190/1201 MB)
+[OK] OSS 上传成功: 1024/bfdata-backup-20261119_071320.7z
+[OK] 备份完成: E:/backup/bfdata\bfdata-backup-20261119_071320.7z
+EXIT=0

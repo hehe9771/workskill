@@ -1,0 +1,42 @@
+apiVersion: v1
+data:
+  QL_DB_URL: jdbc:mysql://rm-bp1l6wnjv12sxio0aso.mysql.rds.aliyuncs.com:3306/ql-cloud-ent?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true&useInformationSchema=true&rewriteBatchedStatements=true
+  QL_GATEWAY_CORS_ALLOWED_ORIGIN_PATTERNS: ""
+  QL_LEGACY_SYNC_CONSUMER_ENABLED: "false"
+  QL_LEGACY_SYNC_ENQUEUE_ENABLED: "false"
+  QL_LEGACY_SYNC_PUBLISH_ENABLED: "false"
+  QL_MQ_MANAGEMENT_BASE_URL: http://rabbitmq-headless:15672
+  QL_NACOS_ADDR: nacos:8848
+  QL_REDIS_HOST: redis
+  QL_SENTINEL_DASHBOARD: ql-sentinel-app:9002
+  QL_TDENGINE_APP_ID: "10021"
+  QL_TDENGINE_DATABASE: xrshop_log
+  QL_TDENGINE_ENABLED: "true"
+  QL_TDENGINE_HOST: tdengine
+  QL_TDENGINE_PORT: "6041"
+  QL_TDENGINE_USER: snowy_app
+  SPRING_BOOT_ADMIN_CLIENT_URL: http://ql-actuator-app:9001
+  SPRING_CLOUD_NACOS_CONFIG_GROUP: prod
+  SPRING_CLOUD_NACOS_CONFIG_NAMESPACE: ql-cloud-ent-prod
+  SPRING_CLOUD_NACOS_CONFIG_SERVER_ADDR: nacos:8848
+  SPRING_CLOUD_NACOS_DISCOVERY_GROUP: prod
+  SPRING_CLOUD_NACOS_DISCOVERY_NAMESPACE: ql-cloud-ent-prod
+  SPRING_CLOUD_NACOS_DISCOVERY_SERVER_ADDR: nacos:8848
+  SPRING_CLOUD_SENTINEL_TRANSPORT_DASHBOARD: ql-sentinel-app:9002
+  SPRING_PROFILES_ACTIVE: prod
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_PORT: "5672"
+  SPRING_RABBITMQ_VIRTUAL_HOST: /
+  SUPPLIER_PORTAL_URL: https://supplier.juqinglan.com
+  TZ: Asia/Shanghai
+  XXL_JOB_DB_URL: jdbc:mysql://rm-bp1l6wnjv12sxio0aso.mysql.rds.aliyuncs.com:3306/ql-cloud-job?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true&useInformationSchema=true&rewriteBatchedStatements=true
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"QL_DB_URL":"jdbc:mysql://mysql:3306/ql-cloud-ent?useUnicode=true\u0026characterEncoding=utf-8\u0026useSSL=false\u0026allowPublicKeyRetrieval=true\u0026serverTimezone=Asia/Shanghai\u0026nullCatalogMeansCurrent=true\u0026useInformationSchema=true\u0026rewriteBatchedStatements=true","QL_GATEWAY_CORS_ALLOWED_ORIGIN_PATTERNS":"","QL_LEGACY_SYNC_CONSUMER_ENABLED":"false","QL_LEGACY_SYNC_ENQUEUE_ENABLED":"false","QL_LEGACY_SYNC_PUBLISH_ENABLED":"false","QL_NACOS_ADDR":"nacos:8848","QL_REDIS_HOST":"redis","SPRING_PROFILES_ACTIVE":"prod","TZ":"Asia/Shanghai","XXL_JOB_DB_URL":"jdbc:mysql://mysql:3306/ql-cloud-job?useUnicode=true\u0026characterEncoding=utf-8\u0026useSSL=false\u0026allowPublicKeyRetrieval=true\u0026serverTimezone=Asia/Shanghai\u0026nullCatalogMeansCurrent=true\u0026useInformationSchema=true\u0026rewriteBatchedStatements=true"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"snowy-cloud-runtime","namespace":"snowy-cloud"}}
+  creationTimestamp: "2026-11-06T03:54:18Z"
+  name: snowy-cloud-runtime
+  namespace: snowy-cloud
+  resourceVersion: "12182663170"
+  uid: 377d11b8-dddd-427b-a8e0-b5735a3906db

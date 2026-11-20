@@ -1,0 +1,15 @@
+# APISIX PodDisruptionBudget
+# 用途：节点维护 / drain / 集群升级时，保证至少 3 个 APISIX 副本可用
+# 应用时机：真实 IP 改造阶段 5（验证通过后）
+# 应用命令：kubectl -n ingress-apisix apply -f D:/mydoc/workskill/code/apisix-realip/pdb-apisix.yaml
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: apisix-pdb
+  namespace: ingress-apisix
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: apisix

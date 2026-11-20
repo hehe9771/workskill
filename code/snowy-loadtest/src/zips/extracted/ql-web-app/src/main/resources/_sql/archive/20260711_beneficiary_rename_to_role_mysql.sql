@@ -1,0 +1,10 @@
+-- 受益方 → 角色：菜单与按钮文案（幂等）
+SET NAMES utf8mb4;
+
+UPDATE `SYS_RESOURCE`
+SET `TITLE` = '角色管理', `UPDATE_TIME` = NOW()
+WHERE `TITLE` = '受益方管理' AND `DELETE_FLAG` = 'NOT_DELETE';
+
+UPDATE `SYS_RESOURCE`
+SET `TITLE` = REPLACE(`TITLE`, '受益方', '角色'), `UPDATE_TIME` = NOW()
+WHERE `TITLE` LIKE '%受益方%' AND `DELETE_FLAG` = 'NOT_DELETE';

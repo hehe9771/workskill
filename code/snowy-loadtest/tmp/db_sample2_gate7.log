@@ -1,0 +1,219 @@
+=== t=0s active=0 distinct=0
+=== t=5s active=0 distinct=0
+=== t=10s active=0 distinct=0
+=== t=15s active=0 distinct=0
+=== t=20s active=3 distinct=2
+  n=  2 max=   1s {'executing': 2} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  1 max=   0s {'starting': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+=== t=25s active=2 distinct=1
+  n=  2 max=   0s {'executing': 2} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+=== t=30s active=1 distinct=1
+  n=  1 max=   0s {'executing': 1} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+=== t=35s active=7 distinct=2
+  n=  6 max=   1s {'executing': 6} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+=== t=40s active=7 distinct=1
+  n=  7 max=   1s {'executing': 7} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+=== t=45s active=4 distinct=2
+  n=  3 max=   0s {'executing': 3} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  1 max=   0s {'Sending to client': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+=== t=50s active=16 distinct=3
+  n= 11 max=   1s {'executing': 11} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  4 max=   0s {'executing': 2, 'freeing items': 2} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=   0s {'waiting for handler commit': 1} | UPDATE CLIENT_USER SET cid=?, tenant_id='?', avatar='?', signature=null, account='?', password='?', name='?', nickname='?', gender='?', age=null, birt
+=== t=55s active=9 distinct=2
+  n=  8 max=   1s {'executing': 8} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  1 max=   0s {'executing': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+=== t=61s active=7 distinct=2
+  n=  6 max=   0s {'executing': 6} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  1 max=   0s {'Opening tables': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+=== t=66s active=31 distinct=4
+  n= 27 max=   2s {'executing': 27} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  2 max=   0s {'executing': 2} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  1 max=   0s {'Waiting for semi-sync ACK from slave': 1} | commit
+=== t=71s active=142 distinct=9
+  n=121 max=   6s {'executing': 121} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  8 max=   0s {'executing': 7, 'checking permissions': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  5 max=   0s {'statistics': 5} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  2 max=   0s {'System lock': 2} | UPDATE CLIENT_USER SET cid=?, tenant_id='?', avatar='?', signature=null, account='?', password='?', name='?', nickname='?', gender='?', age=null, birt
+  n=  2 max=   0s {'waiting for handler commit': 1, 'Waiting for semi-sync ACK from slave': 1} | commit
+  n=  1 max=   1s {'executing': 1} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, image_url, image_type, sort_code, delete_flag, create_time, create_user, update_time, update_user FROM shop_product_
+  n=  1 max=   0s {'statistics': 1} | SELECT id,cid,tenant_id,avatar,signature,account,password,name,nickname,gender,age,birthday,nation,native_place,home_address,mailing_address,id_card_t
+  n=  1 max=   0s {'waiting for handler commit': 1} | CREATE TABLE IF NOT EXISTS member_balance_log_202611 LIKE member_balance_log
+=== t=76s active=194 distinct=5
+  n=187 max=  10s {'executing': 187} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  4 max=   6s {'executing': 4} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, user_id, client_ip, device_id, risk_flag, risk_reason, role_id, payee_id, payee_type, payee_bank_name, payee_account_no, payee_a
+  n=  1 max=   0s {'checking permissions': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=   0s {'Waiting for semi-sync ACK from slave': 1} | UPDATE tdengine_outbox SET status='?', retry_count=?, last_error='?', next_retry_time=DATE_ADD(NOW(), INTERVAL ? MINUTE), update_time=NOW() WHERE id=?
+=== t=81s active=239 distinct=4
+  n=231 max=  16s {'executing': 231} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  4 max=  11s {'executing': 4} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  3 max=   0s {'statistics': 3} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  1 max=   0s {'closing tables': 1} | SELECT id,tenant_id,user_id,parent_user_id,level,status,root_user_id,depth,relation_version,closure_status,delete_flag,create_time,create_user,update_
+=== t=86s active=275 distinct=4
+  n=269 max=  20s {'executing': 269} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  4 max=  14s {'executing': 4} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, image_url, image_type, sort_code, delete_flag, create_time, create_user, update_time, update_user FROM shop_product_
+  n=  1 max=   0s {'checking permissions': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+=== t=91s active=264 distinct=3
+  n=258 max=  25s {'executing': 258} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  5 max=  19s {'executing': 5} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'System lock': 1} | UPDATE CLIENT_USER SET cid=?, tenant_id='?', avatar='?', signature=null, account='?', password='?', name='?', nickname='?', gender='?', age=null, birt
+=== t=96s active=253 distinct=9
+  n=237 max=  28s {'executing': 237} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  5 max=  24s {'executing': 5} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  4 max=   0s {'statistics': 4} | SELECT id, sign_package_id AS k FROM member_subsidy_log_202611 WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND 
+  n=  2 max=   0s {'statistics': 2} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  1 max=   0s {'Waiting for semi-sync ACK from slave': 1} | UPDATE CLIENT_USER SET cid=?, tenant_id='?', avatar='?', signature=null, account='?', password='?', name='?', nickname='?', gender='?', age=null, birt
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,user_id,order_id,product_id,total_sign_times,signed_times,total_balance_amount,granted_balance,unsettle_price,settle_price,total_v
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log_202611 WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND 
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,order_no,pay_trade_no,pay_group_id,user_id,user_name,proxy_payer_id,proxy_pay_token,proxy_pay_lottery,stage_pay_status,stage_amoun
+=== t=102s active=261 distinct=5
+  n=252 max=  33s {'executing': 252} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  4 max=   0s {'statistics': 4} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  3 max=  26s {'executing': 3} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,user_id,parent_user_id,level,status,root_user_id,depth,relation_version,closure_status,delete_flag,create_time,create_user,update_
+  n=  1 max=   0s {'statistics': 1} | SELECT ID,CID,ACCOUNT,PASSWORD,NAME,NICKNAME,PHONE,ID_CARD_NUMBER,ID_CARD_TYPE,EMAIL,AVATAR,USER_STATUS,CREATE_TIME,LATEST_LOGIN_TIME,DELETE_FLAG FROM
+=== t=107s active=263 distinct=6
+  n=255 max=  35s {'executing': 255} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  2 max=  23s {'executing': 2} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  2 max=   0s {'executing': 1, 'statistics': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  2 max=   0s {'statistics': 2} | SELECT id,tenant_id,user_id,parent_user_id,level,status,root_user_id,depth,relation_version,closure_status,delete_flag,create_time,create_user,update_
+  n=  1 max=   0s {'Opening tables': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+=== t=112s active=253 distinct=5
+  n=248 max=  40s {'executing': 248} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  2 max=   0s {'Opening tables': 2} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=   1s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, experience_seq, sign_times, daily_sign_times, subsidy_ratio, voucher_ratio, lottery_account, lottery_account_provide
+  n=  1 max=  22s {'executing': 1} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+=== t=117s active=276 distinct=8
+  n=266 max=  41s {'executing': 266} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  3 max=   0s {'statistics': 3} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  2 max=   0s {'statistics': 2} | select * from xxl_job_lock where lock_name = '?' for update
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, user_id, client_ip, device_id, risk_flag, risk_reason, role_id, payee_id, payee_type, payee_bank_name, payee_account_no, payee_a
+  n=  1 max=   0s {'executing': 1} | SELECT id, sign_package_id AS k FROM member_balance_log_202611 WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND 
+  n=  1 max=   0s {'checking permissions': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=   1s {'executing': 1} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+=== t=122s active=291 distinct=9
+  n=279 max=  39s {'executing': 279} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  2 max=   0s {'statistics': 2} | SELECT id,tenant_id,order_no,pay_trade_no,pay_group_id,user_id,user_name,proxy_payer_id,proxy_pay_token,proxy_pay_lottery,stage_pay_status,stage_amoun
+  n=  2 max=   0s {'statistics': 2} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  2 max=   0s {'statistics': 2} | SELECT id,tenant_id,exchange,routing_key,user_id,payload,status,retry_count,next_retry_at,sent_time,last_error,create_time,update_time FROM ql_mq_outb
+  n=  2 max=   0s {'statistics': 2} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+  n=  1 max=   0s {'preparing': 1} | SELECT id, tenant_id, image_url, title, weight, status, link_type, page_path, mini_app_id, mini_path, h5_url, delete_flag, create_time, create_user, u
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,user_id,parent_user_id,level,status,root_user_id,depth,relation_version,closure_status,delete_flag,create_time,create_user,update_
+  n=  1 max=   6s {'executing': 1} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   4s {'executing': 1} | SELECT id,tenant_id,user_id,order_id,product_id,total_sign_times,signed_times,total_balance_amount,granted_balance,unsettle_price,settle_price,total_v
+=== t=127s active=258 distinct=6
+  n=250 max=  40s {'executing': 250} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  2 max=   0s {'statistics': 2} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  2 max=  11s {'executing': 2} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  2 max=   9s {'executing': 2} | SELECT id,tenant_id,user_id,order_id,product_id,total_sign_times,signed_times,total_balance_amount,granted_balance,unsettle_price,settle_price,total_v
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, image_url, image_type, sort_code, delete_flag, create_time, create_user, update_time, update_user FROM shop_product_
+=== t=133s active=268 distinct=7
+  n=257 max=  45s {'executing': 257} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  3 max=  16s {'executing': 3} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  3 max=   0s {'statistics': 3} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  2 max=   6s {'executing': 2} | SELECT id,tenant_id,user_id,order_id,product_id,total_sign_times,signed_times,total_balance_amount,granted_balance,unsettle_price,settle_price,total_v
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, experience_seq, sign_times, daily_sign_times, subsidy_ratio, voucher_ratio, lottery_account, lottery_account_provide
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,order_no,pay_trade_no,pay_group_id,user_id,user_name,proxy_payer_id,proxy_pay_token,proxy_pay_lottery,stage_pay_status,stage_amoun
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_subsidy_log_202611 WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND 
+=== t=138s active=260 distinct=10
+  n=244 max=  41s {'executing': 244} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  4 max=  21s {'executing': 4} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  4 max=   0s {'executing': 2, 'checking permissions': 1, 'Opening tables': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  2 max=   0s {'statistics': 2} | SELECT id,cid,tenant_id,avatar,signature,account,password,name,nickname,gender,age,birthday,nation,native_place,home_address,mailing_address,id_card_t
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  1 max=   0s {'executing': 1} | SELECT COUNT(*) AS total FROM shop_product WHERE delete_flag = '?' AND (status = '?' AND id NOT IN (?, ?, ?)) AND TENANT_ID = '?'
+  n=  1 max=   6s {'executing': 1} | SELECT id,tenant_id,user_id,order_id,product_id,total_sign_times,signed_times,total_balance_amount,granted_balance,unsettle_price,settle_price,total_v
+  n=  1 max=   0s {'statistics': 1} | SELECT name, id FROM SYS_USER WHERE delete_flag = '?' AND (id IN ('?')) AND TENANT_ID = '?'
+  n=  1 max=   4s {'executing': 1} | select count(*) from client_user_ext
+  n=  1 max=   0s {'System lock': 1} | UPDATE CLIENT_USER SET cid=?, tenant_id='?', avatar='?', signature=null, account='?', password='?', name='?', nickname='?', gender='?', age=null, birt
+=== t=143s active=255 distinct=8
+  n=243 max=  46s {'executing': 241, 'Waiting for table level lock': 2} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  4 max=  16s {'executing': 4} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  3 max=   0s {'executing': 3} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=  12s {'executing': 1} | SELECT id,tenant_id,user_id,order_id,product_id,total_sign_times,signed_times,total_balance_amount,granted_balance,unsettle_price,settle_price,total_v
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, experience_seq, sign_times, daily_sign_times, subsidy_ratio, voucher_ratio, lottery_account, lottery_account_provide
+  n=  1 max=  10s {'executing': 1} | select count(*) from client_user_ext
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+=== t=148s active=252 distinct=13
+  n=218 max=  44s {'executing': 218} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n= 15 max=   1s {'statistics': 14, 'executing': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  5 max=  21s {'executing': 5} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  3 max=   0s {'executing': 1, 'checking permissions': 1, 'Opening tables': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  2 max=   1s {'statistics': 2} | SELECT id, sign_package_id AS k FROM member_subsidy_log_202611 WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND 
+  n=  2 max=   1s {'statistics': 1, 'executing': 1} | SELECT id,tenant_id,order_no,pay_trade_no,pay_group_id,user_id,user_name,proxy_payer_id,proxy_pay_token,proxy_pay_lottery,stage_pay_status,stage_amoun
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+  n=  1 max=   0s {'statistics': 1} | SELECT id, category_id, product_name, summary, main_image, popup_bg_image, popup_desc, repurchase_popup_desc, first_price, repurchase_price, standard_
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, experience_seq, sign_times, daily_sign_times, subsidy_ratio, voucher_ratio, lottery_account, lottery_account_provide
+  n=  1 max=   0s {'executing': 1} | SELECT IFNULL(SUM(b.change_money), ?) FROM ims_yz_balance b INNER JOIN CLIENT_USER u ON u.CID = b.member_id WHERE u.ID = ? AND u.DELETE_FLAG = '?' AND
+=== t=153s active=280 distinct=12
+  n=224 max=  42s {'executing': 224} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n= 17 max=   0s {'statistics': 17} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n= 13 max=   0s {'statistics': 13} | SELECT id, sign_package_id AS k FROM member_balance_log_202611 WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND 
+  n=  7 max=   0s {'statistics': 7} | SELECT id, sign_package_id AS k FROM member_balance_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+  n=  6 max=   0s {'Opening tables': 1, 'checking permissions': 2, 'executing': 2, 'freeing items': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  4 max=  24s {'executing': 4} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  3 max=   1s {'statistics': 3} | SELECT id,tenant_id,order_no,pay_trade_no,pay_group_id,user_id,user_name,proxy_payer_id,proxy_pay_token,proxy_pay_lottery,stage_pay_status,stage_amoun
+  n=  2 max=   0s {'waiting for handler commit': 1, 'Waiting for semi-sync ACK from slave': 1} | UPDATE CLIENT_USER SET cid=?, tenant_id='?', avatar='?', signature=null, account='?', password='?', name='?', nickname='?', gender='?', age=null, birt
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, experience_seq, sign_times, daily_sign_times, subsidy_ratio, voucher_ratio, lottery_account, lottery_account_provide
+  n=  1 max=   0s {'statistics': 1} | SELECT id, sign_package_id AS k FROM member_subsidy_log_202611 WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND 
+=== t=158s active=242 distinct=7
+  n=232 max=  37s {'executing': 232} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  4 max=   0s {'Opening tables': 1, 'executing': 3} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  2 max=  16s {'executing': 2} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'waiting for handler commit': 1} | UPDATE CLIENT_USER SET cid=?, tenant_id='?', avatar='?', signature=null, account='?', password='?', name='?', nickname='?', gender='?', age=null, birt
+  n=  1 max=   0s {'freeing items': 1} | SELECT id, sign_package_id AS k FROM member_subsidy_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+  n=  1 max=   0s {'statistics': 1} | SELECT id, tenant_id, product_id, tag_id, delete_flag, create_time, create_user, update_time, update_user FROM shop_product_tag_rel WHERE delete_flag 
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+=== t=164s active=244 distinct=5
+  n=238 max=  41s {'executing': 237, 'Waiting for table level lock': 1} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  2 max=  21s {'executing': 2} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  2 max=   0s {'statistics': 2} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  1 max=   0s {'update': 1} | INSERT IGNORE INTO tdengine_outbox(id, stable_name, child_table, source_table, source_id, payload_json, status, retry_count, create_time, update_time)
+  n=  1 max=   0s {'waiting for handler commit': 1} | CREATE TABLE IF NOT EXISTS member_balance_log_202611 LIKE member_balance_log
+=== t=169s active=249 distinct=3
+  n=243 max=  41s {'executing': 243} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  5 max=   0s {'executing': 4, 'checking permissions': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=  22s {'executing': 1} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+=== t=174s active=273 distinct=12
+  n=254 max=  35s {'executing': 254} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  6 max=   0s {'statistics': 5, 'Opening tables': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  3 max=   0s {'statistics': 2, 'executing': 1} | SELECT id,tenant_id,order_no,pay_trade_no,pay_group_id,user_id,user_name,proxy_payer_id,proxy_pay_token,proxy_pay_lottery,stage_pay_status,stage_amoun
+  n=  2 max=  28s {'executing': 2} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, user_id, client_ip, device_id, risk_flag, risk_reason, role_id, payee_id, payee_type, payee_bank_name, payee_account_no, payee_a
+  n=  1 max=   0s {'executing': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=   0s {'executing': 1} | SELECT id, tenant_id, product_id, image_url, image_type, sort_code, delete_flag, create_time, create_user, update_time, update_user FROM shop_product_
+  n=  1 max=   0s {'statistics': 1} | SELECT id, tenant_id, product_id, experience_seq, sign_times, daily_sign_times, subsidy_ratio, voucher_ratio, lottery_account, lottery_account_provide
+  n=  1 max=   0s {'executing': 1} | SELECT id, sign_package_id AS k FROM member_balance_log_202611 WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND 
+  n=  1 max=   0s {'Sending to client': 1} | SELECT id, sign_package_id AS k FROM member_subsidy_log WHERE user_id = ? AND scene = '?' AND sign_package_id IN (?) AND delete_flag = '?' AND create_
+=== t=179s active=259 distinct=4
+  n=254 max=  38s {'executing': 252, 'freeing items': 1, 'Opening tables': 1} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  2 max=   0s {'statistics': 2} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  2 max=   0s {'freeing items': 1, 'Opening tables': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+  n=  1 max=   7s {'executing': 1} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+=== t=184s active=259 distinct=3
+  n=256 max=  41s {'executing': 255, 'freeing items': 1} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  2 max=  12s {'executing': 2} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'statistics': 1} | SELECT id,cid,tenant_id,avatar,signature,account,password,name,nickname,gender,age,birthday,nation,native_place,home_address,mailing_address,id_card_t
+=== t=190s active=227 distinct=5
+  n=215 max=  41s {'executing': 215} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  6 max=   0s {'statistics': 6} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  4 max=  17s {'executing': 4} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,user_id,parent_user_id,level,status,root_user_id,depth,relation_version,closure_status,delete_flag,create_time,create_user,update_
+  n=  1 max=   0s {'checking permissions': 1} | SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME LIKE '?'
+=== t=195s active=133 distinct=4
+  n=128 max=  41s {'executing': 128} | SELECT id,USER_ID,SOURCE_FROM_TYPE,REALNAME_STATUS,REALNAME_REJECT_REASON,ID_CARD_FRONT_URL,ID_CARD_BACK_URL,REALNAME_SUBMIT_TIME,REALNAME_AUDIT_TIME,
+  n=  3 max=  12s {'executing': 3} | SELECT id,pay_time FROM shop_order WHERE delete_flag='?' AND (pay_status = '?' AND pay_time >= '?') ORDER BY pay_time ASC LIMIT ?
+  n=  1 max=   0s {'statistics': 1} | SELECT id,tenant_id,order_id,order_no,product_id,beneficiary_user_id,role_code,revenue_type,alloc_amount,settle_status,remark,fail_reason,retry_count,
+  n=  1 max=   0s {'Waiting for semi-sync ACK from slave': 1} | CREATE TABLE IF NOT EXISTS member_balance_log_202611 LIKE member_balance_log
+=== t=200s active=0 distinct=0

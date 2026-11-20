@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-cloud</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-plugin</artifactId>
+    <packaging>pom</packaging>
+    <description>业务插件模块</description>
+
+    <modules>
+        <module>ql-plugin-advertise</module>
+        <!-- 登录鉴权插件 -->
+        <module>ql-plugin-auth</module>
+
+        <!-- 业务功能插件 -->
+        <module>ql-plugin-biz</module>
+
+        <!-- 内容功能插件 -->
+        <module>ql-plugin-content</module>
+
+        <!-- C端功能插件 -->
+        <module>ql-plugin-client</module>
+
+        <!-- 多数据源插件 -->
+        <module>ql-plugin-dbs</module>
+
+        <!-- 开发工具插件 -->
+        <module>ql-plugin-dev</module>
+
+        <!-- 功能案例插件 -->
+        <module>ql-plugin-exm</module>
+
+        <!-- 工作流程插件（包名保持 vip.xiaonuo.flw，与 closed core JAR 一致） -->
+        <module>ql-plugin-flw</module>
+
+        <!-- 代码生成插件 -->
+        <module>ql-plugin-gen</module>
+
+        <!-- 移动端管理插件 -->
+        <module>ql-plugin-mobile</module>
+
+        <!-- 支付功能插件 -->
+        <module>ql-plugin-pay</module>
+
+        <!-- MQ Outbox / RabbitMQ 基础设施插件 -->
+        <module>ql-plugin-mq</module>
+
+        <!-- 3.0 资金回写 2.0 -->
+        <module>ql-plugin-legacy-sync</module>
+
+        <!-- 门店合伙人功能插件 -->
+        <module>ql-plugin-storepartner</module>
+
+        <!-- 签到红包功能插件 -->
+        <module>ql-plugin-signin</module>
+
+        <!-- 客服功能插件 -->
+        <module>ql-plugin-cs</module>
+
+        <!-- 订单功能插件 -->
+        <module>ql-plugin-order</module>
+        <module>ql-plugin-operations</module>
+        <module>ql-plugin-role</module>
+        <module>ql-plugin-supplier</module>
+        <module>ql-plugin-shopconfig</module>
+        <module>ql-plugin-logistics</module>
+        <module>ql-plugin-delivery</module>
+        <module>ql-plugin-marketing</module>
+        <module>ql-plugin-finance</module>
+        <module>ql-plugin-investment</module>
+        <module>ql-plugin-shop</module>
+        <module>ql-plugin-member</module>
+        <module>ql-plugin-actionlog</module>
+
+        <!-- 系统功能插件 -->
+        <module>ql-plugin-sys</module>
+
+        <!-- 动态租户插件 -->
+        <module>ql-plugin-ten</module>
+
+        <!-- 报表设计插件 -->
+        <module>ql-plugin-urp</module>
+
+        <!-- 模拟器插件 -->
+        <module>ql-plugin-mocker</module>
+    </modules>
+
+</project>

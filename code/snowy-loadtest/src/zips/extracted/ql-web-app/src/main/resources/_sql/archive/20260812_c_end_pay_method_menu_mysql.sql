@@ -1,0 +1,38 @@
+-- C-end pay method matrix menu and superadmin permissions
+-- Run with the target database selected, for example ql-cloud-ent.
+SET NAMES utf8mb4;
+
+DELETE FROM `SYS_RELATION` WHERE `ID` IN (
+    '2068121300000000201',
+    '2068121300000000202',
+    '2068121300000000203'
+);
+DELETE FROM `SYS_RESOURCE` WHERE `ID` IN (
+    '2068121300000000001',
+    '2068121300000000011',
+    '2068121300000000012'
+);
+
+INSERT INTO `SYS_RESOURCE` (
+    `ID`, `TENANT_ID`, `PARENT_ID`, `TITLE`, `NAME`, `CODE`, `CATEGORY`, `MODULE`,
+    `MENU_TYPE`, `PATH`, `COMPONENT`, `ICON`, `COLOR`, `VISIBLE`, `DISPLAY_LAYOUT`,
+    `KEEP_LIVE`, `SORT_CODE`, `DELETE_FLAG`, `CREATE_TIME`, `CREATE_USER`, `UPDATE_TIME`, `UPDATE_USER`
+) VALUES
+('2068121300000000001', '-1', '2067120700000000002', 'C端支付方式', 'payClientMethod', 'CfgPayClientMethod',
+ 'MENU', '2067120100000000001', 'MENU', '/shopconfig/payClientMethod', 'pay/clientMethod/index',
+ 'pay-circle-outlined', NULL, 'YES', 'YES', 'YES', 31, 'NOT_DELETE', NOW(),
+ '1543837863788879871', NOW(), '1543837863788879871'),
+('2068121300000000011', '-1', '2068121300000000001', '矩阵列表', 'payClientMethodMatrix', 'CfgPayClientMethodMatrix',
+ 'BUTTON', '2067120100000000001', NULL, '/pay/clientMethod/matrix', NULL, NULL, NULL, 'YES', 'YES', 'YES', 1,
+ 'NOT_DELETE', NOW(), '1543837863788879871', NOW(), '1543837863788879871'),
+('2068121300000000012', '-1', '2068121300000000001', '保存矩阵', 'payClientMethodSave', 'CfgPayClientMethodSave',
+ 'BUTTON', '2067120100000000001', NULL, '/pay/clientMethod/save', NULL, NULL, NULL, 'YES', 'YES', 'YES', 2,
+ 'NOT_DELETE', NOW(), '1543837863788879871', NOW(), '1543837863788879871');
+
+INSERT INTO `SYS_RELATION` (`ID`, `TENANT_ID`, `OBJECT_ID`, `TARGET_ID`, `CATEGORY`, `EXT_JSON`) VALUES
+('2068121300000000201', '-1', '1570687866138206208', '2068121300000000001', 'SYS_ROLE_HAS_RESOURCE',
+ '{"menuId":"2068121300000000001","buttonInfo":["2068121300000000011","2068121300000000012"]}'),
+('2068121300000000202', '-1', '1570687866138206208', '/pay/clientMethod/matrix', 'SYS_ROLE_HAS_PERMISSION',
+ '{"apiUrl":"/pay/clientMethod/matrix","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}'),
+('2068121300000000203', '-1', '1570687866138206208', '/pay/clientMethod/save', 'SYS_ROLE_HAS_PERMISSION',
+ '{"apiUrl":"/pay/clientMethod/save","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}');

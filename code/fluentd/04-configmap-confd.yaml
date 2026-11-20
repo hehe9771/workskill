@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: conf.d-config
+  namespace: kube-logging
+data:
+  containers.input.conf: |-
+    # 打了 logging=disable 标签的 Pod 不采集
+    <filter kubernetes.**>
+      @id filter_log
+      @type grep
+      <exclude>
+        key $.kubernetes.labels.logging
+        pattern ^disable$
+      </exclude>
+    </filter>

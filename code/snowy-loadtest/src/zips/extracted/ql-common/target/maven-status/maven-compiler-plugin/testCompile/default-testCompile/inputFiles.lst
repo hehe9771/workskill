@@ -1,0 +1,6 @@
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-base/ql-common/src/test/java/vip/ql/common/auth/InnerFeignAuthSupportTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-base/ql-common/src/test/java/vip/ql/common/degrade/HotspotAdmissionTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-base/ql-common/src/test/java/vip/ql/common/degrade/UserActionRatePolicyTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-base/ql-common/src/test/java/vip/ql/common/id/QlIdentifierGeneratorConfigTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-base/ql-common/src/test/java/vip/ql/common/tdengine/TdengineLogClientTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-base/ql-common/src/test/java/vip/ql/common/util/HtmlSanitizeSupportTest.java

@@ -1,0 +1,7 @@
+vip/ql/member/feign/MemberProfileFeign.class
+vip/ql/member/feign/MemberWalletFeign.class
+vip/ql/member/feign/MemberPointsFeign.class
+vip/ql/member/feign/MemberCheckoutFeign.class
+vip/ql/member/feign/MemberSubsidyQueryFeign.class
+vip/ql/member/feign/MemberRefundFundQueryFeign.class
+vip/ql/member/feign/MemberRoleApplyCertSyncFeign.class

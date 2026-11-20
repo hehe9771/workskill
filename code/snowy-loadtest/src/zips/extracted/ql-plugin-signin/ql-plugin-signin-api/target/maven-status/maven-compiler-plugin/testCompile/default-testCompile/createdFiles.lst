@@ -1,0 +1,6 @@
+vip/ql/signin/api/support/BalanceLegacyDrawCapTest.class
+vip/ql/signin/api/support/LotteryCreditSupportTest.class
+vip/ql/signin/api/support/LegacySignPackageSupportTest.class
+vip/ql/signin/api/support/SignInDrawAmountPolicyTest.class
+vip/ql/signin/api/support/SignInAccountSupportTest.class
+vip/ql/signin/api/support/SignInOneClickSupportTest.class

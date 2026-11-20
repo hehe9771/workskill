@@ -1,0 +1,31 @@
+/**
+ * 青蓝集团3.0系统开发 **/
+package vip.ql.marketing.modular.group.param;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
+
+/**
+ * C端参团参数
+ */
+@Getter
+@Setter
+public class MarketingGroupClientJoinParam {
+
+    @Schema(description = "开团记录ID")
+    @NotNull(message = "recordId不能为空")
+    private Long recordId;
+
+    @Schema(description = "拼团规格ID")
+    @NotNull(message = "groupSkuId不能为空")
+    private Long groupSkuId;
+
+    @Schema(description = "购买数量")
+    @NotNull(message = "quantity不能为空")
+    @Min(value = 1, message = "quantity至少为1")
+    private Integer quantity;
+}

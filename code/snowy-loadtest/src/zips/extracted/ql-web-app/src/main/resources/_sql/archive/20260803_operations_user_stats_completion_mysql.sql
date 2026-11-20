@@ -1,0 +1,37 @@
+-- 运营分析-用户分析：补齐每日注册统计、分层阈值及配置接口权限
+USE `ql-cloud-ent`;
+SET NAMES utf8mb4;
+
+-- 历史每日注册数，后续注册由 MemberStatsService 实时递增。
+INSERT INTO `member_stats` (
+    `id`, `tenant_id`, `stat_key`, `stat_value`, `remark`,
+    `DELETE_FLAG`, `CREATE_TIME`, `CREATE_USER`, `UPDATE_TIME`, `UPDATE_USER`
+)
+SELECT
+    LEFT(SHA2(CONCAT('REGISTERED_USER_DAILY_', DATE_FORMAT(`CREATE_TIME`, '%Y%m%d')), 256), 32),
+    '-1',
+    CONCAT('REGISTERED_USER_DAILY_', DATE_FORMAT(`CREATE_TIME`, '%Y%m%d')),
+    COUNT(*),
+    '每日注册用户数',
+    'NOT_DELETE', NOW(), 'SYSTEM', NOW(), 'SYSTEM'
+FROM `CLIENT_USER`
+WHERE `CREATE_TIME` IS NOT NULL
+GROUP BY DATE_FORMAT(`CREATE_TIME`, '%Y%m%d')
+ON DUPLICATE KEY UPDATE
+    `stat_value` = VALUES(`stat_value`),
+    `UPDATE_TIME` = NOW();
+
+-- 用户价值与活跃分层默认阈值。金额单位为分。
+INSERT INTO `member_stats` VALUES
+('2088030100000000001','-1','USER_VALUE_DIAMOND_MIN_CENTS',1000000,'钻石会员最低累计消费（分）','NOT_DELETE',NOW(),'SYSTEM',NOW(),'SYSTEM'),
+('2088030100000000002','-1','USER_VALUE_GOLD_MIN_CENTS',300000,'金牌会员最低累计消费（分）','NOT_DELETE',NOW(),'SYSTEM',NOW(),'SYSTEM'),
+('2088030100000000003','-1','USER_VALUE_SILVER_MIN_CENTS',50000,'银牌会员最低累计消费（分）','NOT_DELETE',NOW(),'SYSTEM',NOW(),'SYSTEM'),
+('2088030100000000004','-1','USER_ACTIVITY_ACTIVE_MAX_DAYS',30,'活跃用户最大未下单天数','NOT_DELETE',NOW(),'SYSTEM',NOW(),'SYSTEM'),
+('2088030100000000005','-1','USER_ACTIVITY_DORMANT_MIN_DAYS',60,'沉睡用户最小未下单天数','NOT_DELETE',NOW(),'SYSTEM',NOW(),'SYSTEM'),
+('2088030100000000006','-1','USER_ACTIVITY_DORMANT_MAX_DAYS',90,'沉睡用户最大未下单天数','NOT_DELETE',NOW(),'SYSTEM',NOW(),'SYSTEM'),
+('2088030100000000007','-1','USER_ACTIVITY_LOST_MIN_DAYS',91,'流失用户最小未下单天数','NOT_DELETE',NOW(),'SYSTEM',NOW(),'SYSTEM')
+ON DUPLICATE KEY UPDATE `remark` = VALUES(`remark`);
+
+DELETE FROM `SYS_RELATION` WHERE `ID` = '2067160300000000219';
+INSERT INTO `SYS_RELATION` VALUES
+('2067160300000000219', '-1', '1570687866138206208', '/operations/userAnalysis/config', 'SYS_ROLE_HAS_PERMISSION', '{"apiUrl":"/operations/userAnalysis/config","scopeCategory":"SCOPE_ALL","scopeDefineOrgIdList":[]}');

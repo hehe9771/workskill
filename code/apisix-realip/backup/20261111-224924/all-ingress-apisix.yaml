@@ -1,0 +1,1158 @@
+apiVersion: v1
+items:
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      field.cattle.io/publicEndpoints: '[{"addresses":["47.99.229.241"],"port":80,"protocol":"TCP","serviceName":"ingress-apisix:apisix-gateway","allNodes":false},{"addresses":["47.99.229.241"],"port":443,"protocol":"TCP","serviceName":"ingress-apisix:apisix-gateway","allNodes":false}]'
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    generation: 6
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: apisix
+      app.kubernetes.io/version: 3.3.0
+      helm.sh/chart: apisix-1.4.0
+    name: apisix
+    namespace: ingress-apisix
+    resourceVersion: "12208742191"
+    uid: 2fd09c6c-42c1-49e1-9718-bbdd080c5ac7
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 3
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app.kubernetes.io/instance: apisix
+        app.kubernetes.io/name: apisix
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          checksum/config: 52bea1a80787940df55ebbc8c55cf43dd6f02f8ebe80da392a4deabdd453f5ba
+        labels:
+          app.kubernetes.io/instance: apisix
+          app.kubernetes.io/name: apisix
+      spec:
+        containers:
+        - image: apache/apisix:3.3.0-debian
+          imagePullPolicy: IfNotPresent
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                - /bin/sh
+                - -c
+                - sleep 30
+          name: apisix
+          ports:
+          - containerPort: 9080
+            name: http
+            protocol: TCP
+          - containerPort: 9443
+            name: tls
+            protocol: TCP
+          - containerPort: 9180
+            name: admin
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 6
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            tcpSocket:
+              port: 9080
+            timeoutSeconds: 1
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /usr/local/apisix/conf/config.yaml
+            name: apisix-config
+            subPath: config.yaml
+        dnsPolicy: ClusterFirst
+        initContainers:
+        - command:
+          - sh
+          - -c
+          - until nc -z apisix-etcd.ingress-apisix.svc.cluster.local 2379; do echo
+            waiting for etcd `date`; sleep 2; done;
+          image: busybox:1.28
+          imagePullPolicy: IfNotPresent
+          name: wait-etcd
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        serviceAccount: default
+        serviceAccountName: default
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: apisix
+          name: apisix-config
+  status:
+    availableReplicas: 3
+    conditions:
+    - lastTransitionTime: "2026-11-05T16:21:38Z"
+      lastUpdateTime: "2026-11-05T16:21:38Z"
+      message: ReplicaSet "apisix-5db9fd7c89" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    - lastTransitionTime: "2026-11-08T20:25:37Z"
+      lastUpdateTime: "2026-11-08T20:25:37Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    observedGeneration: 6
+    readyReplicas: 3
+    replicas: 3
+    terminatingReplicas: 0
+    updatedReplicas: 3
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "3"
+      field.cattle.io/publicEndpoints: '[{"port":32244,"protocol":"TCP","serviceName":"ingress-apisix:apisix-dashboard-nodeport","allNodes":true}]'
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    generation: 4
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: dashboard
+      app.kubernetes.io/version: 3.0.0
+      helm.sh/chart: dashboard-0.8.0
+    name: apisix-dashboard
+    namespace: ingress-apisix
+    resourceVersion: "12210383325"
+    uid: cbc1fb67-97c8-48b4-a742-8a1f2db1cfee
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app.kubernetes.io/instance: apisix
+        app.kubernetes.io/name: dashboard
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          cattle.io/timestamp: "2026-11-05T16:24:54Z"
+          checksum/config: f1835fdb1ffce333d065c805299b86405aa2b943b962edb248a891bc53c55535
+        labels:
+          app.kubernetes.io/instance: apisix
+          app.kubernetes.io/name: dashboard
+        namespace: ingress-apisix
+      spec:
+        containers:
+        - image: apache/apisix-dashboard:3.0.0-alpine
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /ping
+              port: http
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: dashboard
+          ports:
+          - containerPort: 9000
+            name: http
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /ping
+              port: http
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources: {}
+          securityContext: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /usr/local/apisix-dashboard/conf/conf.yaml
+            name: apisix-dashboard-config
+            subPath: conf.yaml
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        serviceAccount: apisix-dashboard
+        serviceAccountName: apisix-dashboard
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            name: apisix-dashboard
+          name: apisix-dashboard-config
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-11-05T16:24:52Z"
+      lastUpdateTime: "2026-11-06T07:20:01Z"
+      message: ReplicaSet "apisix-dashboard-5cd65599dd" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    - lastTransitionTime: "2026-11-08T20:25:39Z"
+      lastUpdateTime: "2026-11-08T20:25:39Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    observedGeneration: 4
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    generation: 4
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: ingress-controller
+      app.kubernetes.io/version: 1.6.0
+      helm.sh/chart: ingress-controller-0.11.4
+    name: apisix-ingress-controller
+    namespace: ingress-apisix
+    resourceVersion: "12208743293"
+    uid: 762502b3-ad6a-43fb-a96e-95b3d9e115fe
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app.kubernetes.io/instance: apisix
+        app.kubernetes.io/name: ingress-controller
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        annotations:
+          checksum/config: e25e6a623414ff9a44e077fd1c23daa20b35ce6f093f65a57c1ac2372333abfd
+        labels:
+          app.kubernetes.io/instance: apisix
+          app.kubernetes.io/name: ingress-controller
+      spec:
+        containers:
+        - command:
+          - /ingress-apisix/apisix-ingress-controller
+          - ingress
+          - --config-path
+          - /ingress-apisix/conf/config.yaml
+          env:
+          - name: POD_NAMESPACE
+            valueFrom:
+              fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.namespace
+          - name: POD_NAME
+            valueFrom:
+              fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.name
+          image: apache/apisix-ingress-controller:1.6.0
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: ingress-controller
+          ports:
+          - containerPort: 8080
+            name: http
+            protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz
+              port: 8080
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /ingress-apisix/conf
+            name: configuration
+        dnsPolicy: ClusterFirst
+        initContainers:
+        - command:
+          - sh
+          - -c
+          - until nc -z apisix-admin.ingress-apisix.svc.cluster.local 9180 ; do echo
+            waiting for apisix-admin; sleep 2; done;
+          image: busybox:1.28
+          imagePullPolicy: IfNotPresent
+          name: wait-apisix-admin
+          resources: {}
+          securityContext: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        serviceAccount: apisix-ingress-controller
+        serviceAccountName: apisix-ingress-controller
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - configMap:
+            defaultMode: 420
+            items:
+            - key: config.yaml
+              path: config.yaml
+            name: apisix-configmap
+          name: configuration
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-11-05T16:21:48Z"
+      lastUpdateTime: "2026-11-05T16:21:48Z"
+      message: ReplicaSet "apisix-ingress-controller-5fb7f4fcbd" has successfully
+        progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    - lastTransitionTime: "2026-11-08T20:25:45Z"
+      lastUpdateTime: "2026-11-08T20:25:45Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    observedGeneration: 4
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+    updatedReplicas: 2
+- apiVersion: apps/v1
+  kind: StatefulSet
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    generation: 5
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: etcd
+      helm.sh/chart: etcd-8.7.7
+    name: apisix-etcd
+    namespace: ingress-apisix
+    resourceVersion: "12208745703"
+    uid: 1076f9fd-376c-40f8-a576-8ba802befb2a
+  spec:
+    persistentVolumeClaimRetentionPolicy:
+      whenDeleted: Retain
+      whenScaled: Retain
+    podManagementPolicy: Parallel
+    replicas: 3
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app.kubernetes.io/instance: apisix
+        app.kubernetes.io/name: etcd
+    serviceName: apisix-etcd-headless
+    template:
+      metadata:
+        annotations:
+          checksum/token-secret: 14fcc52989540e852173b4a715c567010091379fd738bcb248be003b73403453
+        labels:
+          app.kubernetes.io/instance: apisix
+          app.kubernetes.io/managed-by: Helm
+          app.kubernetes.io/name: etcd
+          helm.sh/chart: etcd-8.7.7
+      spec:
+        affinity:
+          podAntiAffinity:
+            preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/instance: apisix
+                    app.kubernetes.io/name: etcd
+                topologyKey: kubernetes.io/hostname
+              weight: 1
+        containers:
+        - env:
+          - name: BITNAMI_DEBUG
+            value: "false"
+          - name: MY_POD_IP
+            valueFrom:
+              fieldRef:
+                apiVersion: v1
+                fieldPath: status.podIP
+          - name: MY_POD_NAME
+            valueFrom:
+              fieldRef:
+                apiVersion: v1
+                fieldPath: metadata.name
+          - name: MY_STS_NAME
+            value: apisix-etcd
+          - name: ETCDCTL_API
+            value: "3"
+          - name: ETCD_ON_K8S
+            value: "yes"
+          - name: ETCD_START_FROM_SNAPSHOT
+            value: "no"
+          - name: ETCD_DISASTER_RECOVERY
+            value: "no"
+          - name: ETCD_NAME
+            value: $(MY_POD_NAME)
+          - name: ETCD_DATA_DIR
+            value: /bitnami/etcd/data
+          - name: ETCD_LOG_LEVEL
+            value: info
+          - name: ALLOW_NONE_AUTHENTICATION
+            value: "yes"
+          - name: ETCD_AUTH_TOKEN
+            value: jwt,priv-key=/opt/bitnami/etcd/certs/token/jwt-token.pem,sign-method=RS256,ttl=10m
+          - name: ETCD_ADVERTISE_CLIENT_URLS
+            value: http://$(MY_POD_NAME).apisix-etcd-headless.ingress-apisix.svc.cluster.local:2379,http://apisix-etcd.ingress-apisix.svc.cluster.local:2379
+          - name: ETCD_LISTEN_CLIENT_URLS
+            value: http://0.0.0.0:2379
+          - name: ETCD_INITIAL_ADVERTISE_PEER_URLS
+            value: http://$(MY_POD_NAME).apisix-etcd-headless.ingress-apisix.svc.cluster.local:2380
+          - name: ETCD_LISTEN_PEER_URLS
+            value: http://0.0.0.0:2380
+          - name: ETCD_INITIAL_CLUSTER_TOKEN
+            value: etcd-cluster-k8s
+          - name: ETCD_INITIAL_CLUSTER_STATE
+            value: new
+          - name: ETCD_INITIAL_CLUSTER
+            value: apisix-etcd-0=http://apisix-etcd-0.apisix-etcd-headless.ingress-apisix.svc.cluster.local:2380,apisix-etcd-1=http://apisix-etcd-1.apisix-etcd-headless.ingress-apisix.svc.cluster.local:2380,apisix-etcd-2=http://apisix-etcd-2.apisix-etcd-headless.ingress-apisix.svc.cluster.local:2380
+          - name: ETCD_CLUSTER_DOMAIN
+            value: apisix-etcd-headless.ingress-apisix.svc.cluster.local
+          image: docker.io/bitnami/etcd:3.5.7-debian-11-r14
+          imagePullPolicy: IfNotPresent
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                - /opt/bitnami/scripts/etcd/prestop.sh
+          livenessProbe:
+            exec:
+              command:
+              - /opt/bitnami/scripts/etcd/healthcheck.sh
+            failureThreshold: 5
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            successThreshold: 1
+            timeoutSeconds: 5
+          name: etcd
+          ports:
+          - containerPort: 2379
+            name: client
+            protocol: TCP
+          - containerPort: 2380
+            name: peer
+            protocol: TCP
+          readinessProbe:
+            exec:
+              command:
+              - /opt/bitnami/scripts/etcd/healthcheck.sh
+            failureThreshold: 5
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources: {}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1001
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /bitnami/etcd
+            name: data
+          - mountPath: /opt/bitnami/etcd/certs/token/
+            name: etcd-jwt-token
+            readOnly: true
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext:
+          fsGroup: 1001
+        serviceAccount: default
+        serviceAccountName: default
+        terminationGracePeriodSeconds: 30
+        volumes:
+        - name: etcd-jwt-token
+          secret:
+            defaultMode: 256
+            secretName: apisix-etcd-jwt-token
+    updateStrategy:
+      type: RollingUpdate
+    volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 8Gi
+        volumeMode: Filesystem
+      status:
+        phase: Pending
+  status:
+    availableReplicas: 3
+    collisionCount: 0
+    currentReplicas: 3
+    currentRevision: apisix-etcd-5cfcfb48c7
+    observedGeneration: 5
+    readyReplicas: 3
+    replicas: 3
+    updateRevision: apisix-etcd-5cfcfb48c7
+    updatedReplicas: 3
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: apisix
+      app.kubernetes.io/service: apisix-admin
+      app.kubernetes.io/version: 3.3.0
+      helm.sh/chart: apisix-1.4.0
+    name: apisix-admin
+    namespace: ingress-apisix
+    resourceVersion: "12174361157"
+    uid: d4b8aa9a-a773-4f2e-a52b-08381ef2645d
+  spec:
+    clusterIP: 192.168.134.90
+    clusterIPs:
+    - 192.168.134.90
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: apisix-admin
+      port: 9180
+      protocol: TCP
+      targetPort: 9180
+    selector:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: apisix
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: dashboard
+      app.kubernetes.io/version: 3.0.0
+      helm.sh/chart: dashboard-0.8.0
+    name: apisix-dashboard
+    namespace: ingress-apisix
+    resourceVersion: "12174361144"
+    uid: ae8f87f9-9e3b-441d-836c-7def57e6ace6
+  spec:
+    clusterIP: 192.168.49.83
+    clusterIPs:
+    - 192.168.49.83
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http
+    selector:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: dashboard
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      field.cattle.io/publicEndpoints: '[{"port":32244,"protocol":"TCP","serviceName":"ingress-apisix:apisix-dashboard-nodeport","allNodes":true}]'
+      field.cattle.io/targetWorkloadIds: '["ingress-apisix/apisix-dashboard"]'
+      management.cattle.io/ui-managed: "true"
+    creationTimestamp: "2026-11-06T07:19:51Z"
+    name: apisix-dashboard-nodeport
+    namespace: ingress-apisix
+    resourceVersion: "12181712037"
+    uid: 7ed40dae-8575-42db-868d-39bd20c495a9
+  spec:
+    clusterIP: 192.168.150.54
+    clusterIPs:
+    - 192.168.150.54
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      nodePort: 32244
+      port: 9000
+      protocol: TCP
+      targetPort: 9000
+    selector:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: dashboard
+    sessionAffinity: None
+    type: NodePort
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: etcd
+      helm.sh/chart: etcd-8.7.7
+    name: apisix-etcd
+    namespace: ingress-apisix
+    resourceVersion: "12174361139"
+    uid: b85494ba-01d9-43fb-9b92-df285142349a
+  spec:
+    clusterIP: 192.168.157.0
+    clusterIPs:
+    - 192.168.157.0
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: client
+      port: 2379
+      protocol: TCP
+      targetPort: client
+    - name: peer
+      port: 2380
+      protocol: TCP
+      targetPort: peer
+    selector:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: etcd
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+      service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: etcd
+      helm.sh/chart: etcd-8.7.7
+    name: apisix-etcd-headless
+    namespace: ingress-apisix
+    resourceVersion: "12174361134"
+    uid: 581ba371-0d01-4f37-aeeb-d27a82687b8a
+  spec:
+    clusterIP: None
+    clusterIPs:
+    - None
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: client
+      port: 2379
+      protocol: TCP
+      targetPort: client
+    - name: peer
+      port: 2380
+      protocol: TCP
+      targetPort: peer
+    publishNotReadyAddresses: true
+    selector:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: etcd
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      field.cattle.io/publicEndpoints: '[{"addresses":["47.99.229.241"],"port":80,"protocol":"TCP","serviceName":"ingress-apisix:apisix-gateway","allNodes":false},{"addresses":["47.99.229.241"],"port":443,"protocol":"TCP","serviceName":"ingress-apisix:apisix-gateway","allNodes":false}]'
+      lb-bp1mjx0teu5yhqppfc7a3: wrr
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+      service.beta.kubernetes.io/alibaba-cloud-loadbalancer-force-override-listeners: "true"
+      service.beta.kubernetes.io/alibaba-cloud-loadbalancer-id: lb-bp1mjx0teu5yhqppfc7a3
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    finalizers:
+    - service.k8s.alibaba/resources
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: apisix
+      app.kubernetes.io/service: apisix-gateway
+      app.kubernetes.io/version: 3.3.0
+      helm.sh/chart: apisix-1.4.0
+      service.beta.kubernetes.io/hash: 45759f5d01bdfdbf6339491b5c1b04019017089eeae4b935700dc06f
+      service.k8s.alibaba/loadbalancer-id: lb-bp1mjx0teu5yhqppfc7a3
+    name: apisix-gateway
+    namespace: ingress-apisix
+    resourceVersion: "12182826846"
+    uid: 95964acc-46cf-4aab-9e07-6d1f8152bf6e
+  spec:
+    allocateLoadBalancerNodePorts: true
+    clusterIP: 192.168.245.161
+    clusterIPs:
+    - 192.168.245.161
+    externalTrafficPolicy: Cluster
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: apisix-gateway
+      nodePort: 30444
+      port: 80
+      protocol: TCP
+      targetPort: 9080
+    - name: apisix-gateway-tls
+      nodePort: 32484
+      port: 443
+      protocol: TCP
+      targetPort: 9443
+    selector:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: apisix
+    sessionAffinity: None
+    type: LoadBalancer
+  status:
+    loadBalancer:
+      ingress:
+      - ip: 47.99.229.241
+        ipMode: VIP
+- apiVersion: v1
+  kind: Service
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: ingress-controller
+      app.kubernetes.io/version: 1.6.0
+      helm.sh/chart: ingress-controller-0.11.4
+    name: apisix-ingress-controller
+    namespace: ingress-apisix
+    resourceVersion: "12174361150"
+    uid: 0cf67641-33ed-4cac-889c-f54c2ad7ee34
+  spec:
+    clusterIP: 192.168.58.255
+    clusterIPs:
+    - 192.168.58.255
+    internalTrafficPolicy: Cluster
+    ipFamilies:
+    - IPv4
+    ipFamilyPolicy: SingleStack
+    ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: 8080
+    selector:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/name: ingress-controller
+    sessionAffinity: None
+    type: ClusterIP
+  status:
+    loadBalancer: {}
+- apiVersion: v1
+  data:
+    config.yaml: |-
+      #
+      # Licensed to the Apache Software Foundation (ASF) under one or more
+      # contributor license agreements.  See the NOTICE file distributed with
+      # this work for additional information regarding copyright ownership.
+      # The ASF licenses this file to You under the Apache License, Version 2.0
+      # (the "License"); you may not use this file except in compliance with
+      # the License.  You may obtain a copy of the License at
+      #
+      #     http://www.apache.org/licenses/LICENSE-2.0
+      #
+      # Unless required by applicable law or agreed to in writing, software
+      # distributed under the License is distributed on an "AS IS" BASIS,
+      # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+      # See the License for the specific language governing permissions and
+      # limitations under the License.
+      #
+      apisix:    # universal configurations
+        node_listen:    # APISIX listening port
+          - 9080
+        enable_heartbeat: true
+        enable_admin: true
+        enable_admin_cors: true
+        enable_debug: false
+
+        enable_dev_mode: false                       # Sets nginx worker_processes to 1 if set to true
+        enable_reuseport: true                       # Enable nginx SO_REUSEPORT switch if set to true.
+        enable_ipv6: true # Enable nginx IPv6 resolver
+        enable_server_tokens: true # Whether the APISIX version number should be shown in Server header
+
+        # proxy_protocol:                   # Proxy Protocol configuration
+        #   listen_http_port: 9181          # The port with proxy protocol for http, it differs from node_listen and admin_listen.
+        #                                   # This port can only receive http request with proxy protocol, but node_listen & admin_listen
+        #                                   # can only receive http request. If you enable proxy protocol, you must use this port to
+        #                                   # receive http request with proxy protocol
+        #   listen_https_port: 9182         # The port with proxy protocol for https
+        #   enable_tcp_pp: true             # Enable the proxy protocol for tcp proxy, it works for stream_proxy.tcp option
+        #   enable_tcp_pp_to_upstream: true # Enables the proxy protocol to the upstream server
+
+        proxy_cache:                         # Proxy Caching configuration
+          cache_ttl: 10s                     # The default caching time if the upstream does not specify the cache time
+          zones:                             # The parameters of a cache
+          - name: disk_cache_one             # The name of the cache, administrator can be specify
+                                             # which cache to use by name in the admin api
+            memory_size: 50m                 # The size of shared memory, it's used to store the cache index
+            disk_size: 1G                    # The size of disk, it's used to store the cache data
+            disk_path: "/tmp/disk_cache_one" # The path to store the cache data
+            cache_levels: "1:2"              # The hierarchy levels of a cache
+        #  - name: disk_cache_two
+        #    memory_size: 50m
+        #    disk_size: 1G
+        #    disk_path: "/tmp/disk_cache_two"
+        #    cache_levels: "1:2"
+
+        router:
+          http: radixtree_host_uri  # radixtree_uri: match route by uri(base on radixtree)
+                                      # radixtree_host_uri: match route by host + uri(base on radixtree)
+                                      # radixtree_uri_with_parameter: match route by uri with parameters
+          ssl: 'radixtree_sni'        # radixtree_sni: match route by SNI(base on radixtree)
+        stream_proxy:                 # TCP/UDP proxy
+          only: false
+          tcp:                        # TCP proxy port list
+            - 9100
+          udp:                        # UDP proxy port list
+            - 9200
+        # dns_resolver:
+        #
+        #   - 127.0.0.1
+        #
+        #   - 172.20.0.10
+        #
+        #   - 114.114.114.114
+        #
+        #   - 223.5.5.5
+        #
+        #   - 1.1.1.1
+        #
+        #   - 8.8.8.8
+        #
+        dns_resolver_valid: 30
+        resolver_timeout: 5
+        ssl:
+          enable: true
+          listen:
+            - port: 9443
+              enable_http2: true
+          ssl_protocols: "TLSv1.2 TLSv1.3"
+          ssl_ciphers: "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:DHE-RSA-AES128-GCM-SHA256:DHE-RSA-AES256-GCM-SHA384:DHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-SHA256:ECDHE-RSA-AES128-SHA256:ECDHE-ECDSA-AES128-SHA:ECDHE-RSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA384:ECDHE-RSA-AES256-SHA384:ECDHE-ECDSA-AES256-SHA:ECDHE-RSA-AES256-SHA:DHE-RSA-AES128-SHA256:DHE-RSA-AES256-SHA256:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA256:AES256-SHA256:AES128-SHA:AES256-SHA:DES-CBC3-SHA"
+
+      nginx_config:    # config for render the template to genarate nginx.conf
+        error_log: "/dev/stderr"
+        error_log_level: "warn"    # warn,error
+        worker_processes: "auto"
+        enable_cpu_affinity: true
+        worker_rlimit_nofile: 20480  # the number of files a worker process can open, should be larger than worker_connections
+        event:
+          worker_connections: 10620
+        http:
+          enable_access_log: true
+          access_log: "/dev/stdout"
+          access_log_format: '$remote_addr - $remote_user [$time_local] $http_host \"$request\" $status $body_bytes_sent $request_time \"$http_referer\" \"$http_user_agent\" $upstream_addr $upstream_status $upstream_response_time \"$upstream_scheme://$upstream_host$upstream_uri\"'
+          access_log_format_escape: default
+          keepalive_timeout: 60s         # timeout during which a keep-alive client connection will stay open on the server side.
+          client_header_timeout: 60s     # timeout for reading client request header, then 408 (Request Time-out) error is returned to the client
+          client_body_timeout: 60s       # timeout for reading client request body, then 408 (Request Time-out) error is returned to the client
+          send_timeout: 10s              # timeout for transmitting a response to the client.then the connection is closed
+          underscores_in_headers: "on"   # default enables the use of underscores in client request header fields
+          real_ip_header: "X-Real-IP"    # http://nginx.org/en/docs/http/ngx_http_realip_module.html#real_ip_header
+          real_ip_from:                  # http://nginx.org/en/docs/http/ngx_http_realip_module.html#set_real_ip_from
+            - 127.0.0.1
+            - 'unix:'
+
+      deployment:
+        role: traditional
+        role_traditional:
+          config_provider: etcd
+
+        admin:
+          allow_admin:    # http://nginx.org/en/docs/http/ngx_http_access_module.html#allow
+            - 127.0.0.1/24
+            - 0.0.0.0/0
+          #   - "::/64"
+          admin_listen:
+            ip: 0.0.0.0
+            port: 9180
+          # Default token when use API to call for Admin API.
+          # *NOTE*: Highly recommended to modify this value to protect APISIX's Admin API.
+          # Disabling this configuration item means that the Admin API does not
+          # require any authentication.
+          admin_key:
+            # admin: can everything for configuration data
+            - name: "admin"
+              key: edd1c9f034335f136f87ad84b625c8fa
+              role: admin
+            # viewer: only can view configuration data
+            - name: "viewer"
+              key: 4054f7cf07e344346cd3f287985e76aa
+              role: viewer
+        etcd:
+          host:                          # it's possible to define multiple etcd hosts addresses of the same etcd cluster.
+            - "http://apisix-etcd.ingress-apisix.svc.cluster.local:2379"
+          prefix: "/apisix"    # configuration prefix in etcd
+          timeout: 30    # 30 seconds
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    labels:
+      app.kubernetes.io/managed-by: Helm
+    name: apisix
+    namespace: ingress-apisix
+    resourceVersion: "12174361116"
+    uid: 671227f1-8cb0-4f04-b4c7-b68b1ed089f0
+- apiVersion: v1
+  data:
+    config.yaml: |-
+      # log options
+      log_level: "info"
+      log_output: "stderr"
+      cert_file: "/etc/webhook/certs/cert.pem"
+      key_file: "/etc/webhook/certs/key.pem"
+      http_listen: ":8080"
+      https_listen: ":8443"
+      ingress_publish_service: ""
+      enable_profiling: true
+      apisix-resource-sync-interval: 1h
+      kubernetes:
+        kubeconfig: ""
+        resync_interval: "6h"
+        namespace_selector:
+        - ""
+        election_id: "ingress-apisix-leader"
+        ingress_class: "apisix"
+        ingress_version: "networking/v1"
+        watch_endpointslices: false
+        apisix_route_version: "apisix.apache.org/v2"
+        enable_gateway_api: false
+        apisix_version: "apisix.apache.org/v2"
+        plugin_metadata_cm: ""
+      apisix:
+        admin_api_version: "v3"
+        default_cluster_base_url: http://apisix-admin.ingress-apisix.svc.cluster.local:9180/apisix/admin
+        default_cluster_admin_key: "edd1c9f034335f136f87ad84b625c8fa"
+        default_cluster_name: "default"
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: ingress-controller
+      app.kubernetes.io/version: 1.6.0
+      helm.sh/chart: ingress-controller-0.11.4
+    name: apisix-configmap
+    namespace: ingress-apisix
+    resourceVersion: "12174361117"
+    uid: 89be12a1-56d9-4e41-9684-c324f48bdcb8
+- apiVersion: v1
+  data:
+    conf.yaml: |-
+      conf:
+        listen:
+          host: 0.0.0.0
+          port: 9000
+        etcd:
+          prefix: "/apisix"
+          endpoints:
+            - apisix-etcd:2379
+        log:
+          error_log:
+            level: warn
+            file_path: /dev/stderr
+          access_log:
+            file_path: /dev/stdout
+      authentication:
+        secret: secret
+        expire_time: 3600
+        users:
+          - username: admin
+            password: GYgMjbBBaZA9
+  kind: ConfigMap
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: dashboard
+      app.kubernetes.io/version: 3.0.0
+      helm.sh/chart: dashboard-0.8.0
+    name: apisix-dashboard
+    namespace: ingress-apisix
+    resourceVersion: "12174361119"
+    uid: 0b1c1b4f-7b89-49aa-ac6e-4f0d671a0892
+- apiVersion: v1
+  data:
+    ca.crt: |
+      -----BEGIN CERTIFICATE-----
+      MIIDvTCCAqWgAwIBAgIIAithuBMADAowDQYJKoZIhvcNAQELBQAwQDERMA8GA1UE
+      ChMIaGFuZ3pob3UxFjAUBgNVBAsTDWFsaWJhYmEgY2xvdWQxEzARBgNVBAMTCmt1
+      YmVybmV0ZXMwIBcNMjYxMTA1MTAzNDAwWhgPMjA1NjEwMjgxMDM5NDlaMEAxETAP
+      BgNVBAoTCGhhbmd6aG91MRYwFAYDVQQLEw1hbGliYWJhIGNsb3VkMRMwEQYDVQQD
+      EwprdWJlcm5ldGVzMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4tXC
+      hACZRhp3DbiGSG+iSKuZj1mkQhZnK1brGIntfQpDY+8d0TpDQ6lPmp2+Bso+pDFO
+      Zo6JJBci8U+pGJLdkYd7/06bwEYFDhe8yvF5xZTdm4/DE45EnRhfZOQ7OHPe02Hf
+      78RNov92gEor465V9h3twEDMU+y6kIKyOo5sMQSZsN7KV8LdfsyvBGojUD4qk6Vw
+      vCADUspTwJxGQcIfAt0Uuf1d5bQixtPgw7heny1+WoN/YqalIM7QSCCRpVMme1cT
+      XRmeBde35yaK0CwaUV4s68eaPoE1lCMMxlP+bkCMPgoWdOtBI9YQ5GLT5JSh3yW5
+      6MFETphnKHmP5GMa1QIDAQABo4G4MIG1MA4GA1UdDwEB/wQEAwICrDAPBgNVHRMB
+      Af8EBTADAQH/MB0GA1UdDgQWBBQVK6wPdDoCpov6QSGwnVXaRYoj1zA8BggrBgEF
+      BQcBAQQwMC4wLAYIKwYBBQUHMAGGIGh0dHA6Ly9jZXJ0cy5hY3MuYWxpeXVuLmNv
+      bS9vY3NwMDUGA1UdHwQuMCwwKqAooCaGJGh0dHA6Ly9jZXJ0cy5hY3MuYWxpeXVu
+      LmNvbS9yb290LmNybDANBgkqhkiG9w0BAQsFAAOCAQEAFk0H4gDEVFu9gbrk1TvT
+      Dw2PW7fZp81WnkUMFC6F21b7wWiWDieZenvd25a/HRBds6m8dqN5H+tw+zG2VZRw
+      kZn4tbzvsTzpLDpasTD3Leh8StM01FKW/YF6gS5y2RbU2SCh0oCi4F1IXJXG/Qn5
+      Hpdv4+sbDsTeGoulqBWilIinCkBlciMOlTRn3EcsiR7m7r3zma3yvEXW2+lJ+01l
+      oSsuMDMLT2PLCwA01RQ4orIFllLg1ocIMQbmwGV9789WdauX0aE+qEnTfmyKQtn2
+      CrMwzFDqMj4hXni9WtvhDhyr84LQO3ommCXVCBbV2rw65QCfiKkr0FvXAm9nt6+P
+      ig==
+      -----END CERTIFICATE-----
+  kind: ConfigMap
+  metadata:
+    annotations:
+      kubernetes.io/description: Contains a CA bundle that can be used to verify the
+        kube-apiserver when using internal endpoints such as the internal service
+        IP or kubernetes.default.svc. No other usage is guaranteed across distributions
+        of Kubernetes clusters.
+    creationTimestamp: "2026-11-05T15:06:21Z"
+    name: kube-root-ca.crt
+    namespace: ingress-apisix
+    resourceVersion: "12174360339"
+    uid: ede17653-31d8-4bb8-b7bb-0b1114414350
+- apiVersion: policy/v1
+  kind: PodDisruptionBudget
+  metadata:
+    annotations:
+      meta.helm.sh/release-name: apisix
+      meta.helm.sh/release-namespace: ingress-apisix
+    creationTimestamp: "2026-11-05T15:06:27Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/instance: apisix
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: etcd
+      helm.sh/chart: etcd-8.7.7
+    name: apisix-etcd
+    namespace: ingress-apisix
+    resourceVersion: "12208745700"
+    uid: bee98fb2-bedf-4939-b3ae-aac6d1df51a3
+  spec:
+    minAvailable: 51%
+    selector:
+      matchLabels:
+        app.kubernetes.io/instance: apisix
+        app.kubernetes.io/name: etcd
+  status:
+    conditions:
+    - lastTransitionTime: "2026-11-08T20:26:05Z"
+      message: ""
+      observedGeneration: 1
+      reason: SufficientPods
+      status: "True"
+      type: DisruptionAllowed
+    currentHealthy: 3
+    desiredHealthy: 2
+    disruptionsAllowed: 1
+    expectedPods: 3
+    observedGeneration: 1
+kind: List
+metadata:
+  resourceVersion: ""

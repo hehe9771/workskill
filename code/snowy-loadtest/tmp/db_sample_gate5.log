@@ -1,0 +1,408 @@
+--- t=0s total=744 active=14
+   {'Sleep/': 730, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 2, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16084s localhost None Waiting on empty queue: 
+   t=15831s  None Waiting for an event from Coordinator: 
+   t=15831s  None Waiting for an event from Coordinator: 
+   t=15831s  None Waiting for an event from Coordinator: 
+   t=15831s  None Waiting for an event from Coordinator: 
+   t=15831s  None Waiting for an event from Coordinator: 
+--- t=5s total=744 active=14
+   {'Sleep/': 730, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 2, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16089s localhost None Waiting on empty queue: 
+   t=15836s  None Waiting for an event from Coordinator: 
+   t=15836s  None Waiting for an event from Coordinator: 
+   t=15836s  None Waiting for an event from Coordinator: 
+   t=15836s  None Waiting for an event from Coordinator: 
+   t=15836s  None Waiting for an event from Coordinator: 
+--- t=10s total=736 active=14
+   {'Sleep/': 722, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 2, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16094s localhost None Waiting on empty queue: 
+   t=15841s  None Waiting for an event from Coordinator: 
+   t=15841s  None Waiting for an event from Coordinator: 
+   t=15841s  None Waiting for an event from Coordinator: 
+   t=15841s  None Waiting for an event from Coordinator: 
+   t=15841s  None Waiting for an event from Coordinator: 
+--- t=15s total=736 active=16
+   {'Sleep/': 720, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 4, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16099s localhost None Waiting on empty queue: 
+   t=15846s  None Waiting for an event from Coordinator: 
+   t=15846s  None Waiting for an event from Coordinator: 
+   t=15846s  None Waiting for an event from Coordinator: 
+   t=15846s  None Waiting for an event from Coordinator: 
+   t=15846s  None Waiting for an event from Coordinator: 
+--- t=20s total=736 active=16
+   {'Sleep/': 720, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 4, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16104s localhost None Waiting on empty queue: 
+   t=15851s  None Waiting for an event from Coordinator: 
+   t=15851s  None Waiting for an event from Coordinator: 
+   t=15851s  None Waiting for an event from Coordinator: 
+   t=15851s  None Waiting for an event from Coordinator: 
+   t=15851s  None Waiting for an event from Coordinator: 
+--- t=26s total=736 active=17
+   {'Sleep/': 719, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 5, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16109s localhost None Waiting on empty queue: 
+   t=15856s  None Waiting for an event from Coordinator: 
+   t=15856s  None Waiting for an event from Coordinator: 
+   t=15856s  None Waiting for an event from Coordinator: 
+   t=15856s  None Waiting for an event from Coordinator: 
+   t=15856s  None Waiting for an event from Coordinator: 
+--- t=31s total=736 active=21
+   {'Sleep/': 715, 'Query/executing': 9, 'Connect/Waiting for an event from Coordinator': 8, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16114s localhost None Waiting on empty queue: 
+   t=15861s  None Waiting for an event from Coordinator: 
+   t=15861s  None Waiting for an event from Coordinator: 
+   t=15861s  None Waiting for an event from Coordinator: 
+   t=15861s  None Waiting for an event from Coordinator: 
+   t=15861s  None Waiting for an event from Coordinator: 
+--- t=36s total=736 active=18
+   {'Sleep/': 718, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 6, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16119s localhost None Waiting on empty queue: 
+   t=15866s  None Waiting for an event from Coordinator: 
+   t=15866s  None Waiting for an event from Coordinator: 
+   t=15866s  None Waiting for an event from Coordinator: 
+   t=15866s  None Waiting for an event from Coordinator: 
+   t=15866s  None Waiting for an event from Coordinator: 
+--- t=41s total=735 active=27
+   {'Sleep/': 708, 'Query/executing': 13, 'Connect/Waiting for an event from Coordinator': 8, 'Query/Opening tables': 1, 'Query/init': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16124s localhost None Waiting on empty queue: 
+   t=15871s  None Waiting for an event from Coordinator: 
+   t=15871s  None Waiting for an event from Coordinator: 
+   t=15871s  None Waiting for an event from Coordinator: 
+   t=15871s  None Waiting for an event from Coordinator: 
+   t=15871s  None Waiting for an event from Coordinator: 
+--- t=46s total=735 active=72
+   {'Sleep/': 663, 'Query/executing': 59, 'Connect/Waiting for an event from Coordinator': 8, 'Query/statistics': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16129s localhost None Waiting on empty queue: 
+   t=15876s  None Waiting for an event from Coordinator: 
+   t=15876s  None Waiting for an event from Coordinator: 
+   t=15876s  None Waiting for an event from Coordinator: 
+   t=15876s  None Waiting for an event from Coordinator: 
+   t=15876s  None Waiting for an event from Coordinator: 
+--- t=51s total=737 active=121
+   {'Sleep/': 616, 'Query/executing': 97, 'Connect/Waiting for an event from Coordinator': 8, 'Query/waiting for handler commit': 4, 'Query/statistics': 3, 'Query/checking permissions': 3}
+   t=16135s localhost None Waiting on empty queue: 
+   t=15882s  None Waiting for an event from Coordinator: 
+   t=15882s  None Waiting for an event from Coordinator: 
+   t=15882s  None Waiting for an event from Coordinator: 
+   t=15882s  None Waiting for an event from Coordinator: 
+   t=15882s  None Waiting for an event from Coordinator: 
+--- t=56s total=737 active=171
+   {'Sleep/': 566, 'Query/executing': 157, 'Connect/Waiting for an event from Coordinator': 8, 'Query/starting': 1, 'Query/freeing items': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16140s localhost None Waiting on empty queue: 
+   t=15887s  None Waiting for an event from Coordinator: 
+   t=15887s  None Waiting for an event from Coordinator: 
+   t=15887s  None Waiting for an event from Coordinator: 
+   t=15887s  None Waiting for an event from Coordinator: 
+   t=15887s  None Waiting for an event from Coordinator: 
+--- t=61s total=738 active=260
+   {'Sleep/': 475, 'Query/executing': 237, 'Connect/Waiting for an event from Coordinator': 8, 'Query/statistics': 7, 'Sleep/starting': 3, 'Query/checking permissions': 1}
+   t=16145s localhost None Waiting on empty queue: 
+   t=15892s  None Waiting for an event from Coordinator: 
+   t=15892s  None Waiting for an event from Coordinator: 
+   t=15892s  None Waiting for an event from Coordinator: 
+   t=15892s  None Waiting for an event from Coordinator: 
+   t=15892s  None Waiting for an event from Coordinator: 
+--- t=66s total=742 active=277
+   {'Sleep/': 450, 'Query/executing': 259, 'Sleep/starting': 15, 'Connect/Waiting for an event from Coordinator': 8, 'Query/Sending to client': 3, 'Query/updating': 1}
+   t=16150s localhost None Waiting on empty queue: 
+   t=15897s  None Waiting for an event from Coordinator: 
+   t=15897s  None Waiting for an event from Coordinator: 
+   t=15897s  None Waiting for an event from Coordinator: 
+   t=15897s  None Waiting for an event from Coordinator: 
+   t=15897s  None Waiting for an event from Coordinator: 
+--- t=72s total=753 active=271
+   {'Sleep/': 475, 'Query/executing': 234, 'Query/Sending to client': 18, 'Connect/Waiting for an event from Coordinator': 8, 'Sleep/starting': 7, 'Query/statistics': 7}
+   t=16155s localhost None Waiting on empty queue: 
+   t=15902s  None Waiting for an event from Coordinator: 
+   t=15902s  None Waiting for an event from Coordinator: 
+   t=15902s  None Waiting for an event from Coordinator: 
+   t=15902s  None Waiting for an event from Coordinator: 
+   t=15902s  None Waiting for an event from Coordinator: 
+--- t=77s total=768 active=236
+   {'Sleep/': 532, 'Query/executing': 182, 'Query/Sending to client': 36, 'Connect/Waiting for an event from Coordinator': 8, 'Query/statistics': 5, 'Query/waiting for handler commit': 1}
+   t=16161s localhost None Waiting on empty queue: 
+   t=15908s  None Waiting for an event from Coordinator: 
+   t=15908s  None Waiting for an event from Coordinator: 
+   t=15908s  None Waiting for an event from Coordinator: 
+   t=15908s connecting host None Waiting for source to send event: 
+   t=15908s  None Waiting for an event from Coordinator: 
+--- t=82s total=780 active=175
+   {'Sleep/': 605, 'Query/executing': 120, 'Query/Sending to client': 41, 'Connect/Waiting for an event from Coordinator': 8, 'Query/checking permissions': 1, 'Query/System lock': 1}
+   t=16166s localhost None Waiting on empty queue: 
+   t=15913s  None Waiting for an event from Coordinator: 
+   t=15913s  None Waiting for an event from Coordinator: 
+   t=15913s  None Waiting for an event from Coordinator: 
+   t=15913s  None Waiting for an event from Coordinator: 
+   t=15913s  None Waiting for an event from Coordinator: 
+--- t=87s total=792 active=115
+   {'Sleep/': 677, 'Query/executing': 53, 'Query/Sending to client': 50, 'Connect/Waiting for an event from Coordinator': 8, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16171s localhost None Waiting on empty queue: 
+   t=15918s  None Waiting for an event from Coordinator: 
+   t=15918s  None Waiting for an event from Coordinator: 
+   t=15918s  None Waiting for an event from Coordinator: 
+   t=15918s  None Waiting for an event from Coordinator: 
+   t=15918s  None Waiting for an event from Coordinator: 
+--- t=92s total=801 active=92
+   {'Sleep/': 709, 'Query/Sending to client': 74, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 6, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16176s localhost None Waiting on empty queue: 
+   t=15923s  None Waiting for an event from Coordinator: 
+   t=15923s  None Waiting for an event from Coordinator: 
+   t=15923s  None Waiting for an event from Coordinator: 
+   t=15923s  None Waiting for an event from Coordinator: 
+   t=15923s  None Waiting for an event from Coordinator: 
+--- t=97s total=815 active=89
+   {'Sleep/': 726, 'Query/Sending to client': 64, 'Query/executing': 12, 'Connect/Waiting for an event from Coordinator': 8, 'Connect/Receiving from client': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16181s localhost None Waiting on empty queue: 
+   t=15928s  None Waiting for an event from Coordinator: 
+   t=15928s  None Waiting for an event from Coordinator: 
+   t=15928s  None Waiting for an event from Coordinator: 
+   t=15928s  None Waiting for an event from Coordinator: 
+   t=15928s  None Waiting for an event from Coordinator: 
+--- t=103s total=826 active=110
+   {'Sleep/': 716, 'Query/Sending to client': 89, 'Query/executing': 9, 'Connect/Waiting for an event from Coordinator': 8, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16186s localhost None Waiting on empty queue: 
+   t=15933s  None Waiting for an event from Coordinator: 
+   t=15933s  None Waiting for an event from Coordinator: 
+   t=15933s  None Waiting for an event from Coordinator: 
+   t=15933s  None Waiting for an event from Coordinator: 
+   t=15933s  None Waiting for an event from Coordinator: 
+--- t=108s total=840 active=120
+   {'Sleep/': 720, 'Query/Sending to client': 101, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 6, 'Query/updating': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16191s localhost None Waiting on empty queue: 
+   t=15938s  None Waiting for an event from Coordinator: 
+   t=15938s  None Waiting for an event from Coordinator: 
+   t=15938s  None Waiting for an event from Coordinator: 
+   t=15938s  None Waiting for an event from Coordinator: 
+   t=15938s  None Waiting for an event from Coordinator: 
+--- t=113s total=850 active=127
+   {'Sleep/': 723, 'Query/Sending to client': 107, 'Query/executing': 8, 'Connect/Waiting for an event from Coordinator': 8, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16196s localhost None Waiting on empty queue: 
+   t=15943s  None Waiting for an event from Coordinator: 
+   t=15943s  None Waiting for an event from Coordinator: 
+   t=15943s  None Waiting for an event from Coordinator: 
+   t=15943s  None Waiting for an event from Coordinator: 
+   t=15943s  None Waiting for an event from Coordinator: 
+--- t=118s total=858 active=132
+   {'Sleep/': 726, 'Query/Sending to client': 112, 'Query/executing': 8, 'Connect/Waiting for an event from Coordinator': 8, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16201s localhost None Waiting on empty queue: 
+   t=15948s  None Waiting for an event from Coordinator: 
+   t=15948s  None Waiting for an event from Coordinator: 
+   t=15948s  None Waiting for an event from Coordinator: 
+   t=15948s  None Waiting for an event from Coordinator: 
+   t=15948s  None Waiting for an event from Coordinator: 
+--- t=123s total=859 active=139
+   {'Sleep/': 720, 'Query/Sending to client': 122, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 5, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16207s localhost None Waiting on empty queue: 
+   t=15954s  None Waiting for an event from Coordinator: 
+   t=15954s  None Waiting for an event from Coordinator: 
+   t=15954s  None Waiting for an event from Coordinator: 
+   t=15954s  None Waiting for an event from Coordinator: 
+   t=15954s  None Waiting for an event from Coordinator: 
+--- t=128s total=866 active=144
+   {'Sleep/': 722, 'Query/Sending to client': 122, 'Query/executing': 10, 'Connect/Waiting for an event from Coordinator': 8, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16212s localhost None Waiting on empty queue: 
+   t=15959s  None Waiting for an event from Coordinator: 
+   t=15959s  None Waiting for an event from Coordinator: 
+   t=15959s  None Waiting for an event from Coordinator: 
+   t=15959s  None Waiting for an event from Coordinator: 
+   t=15959s  None Waiting for an event from Coordinator: 
+--- t=133s total=873 active=144
+   {'Sleep/': 729, 'Query/Sending to client': 124, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 7, 'Query/starting': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16217s localhost None Waiting on empty queue: 
+   t=15964s  None Waiting for an event from Coordinator: 
+   t=15964s  None Waiting for an event from Coordinator: 
+   t=15964s  None Waiting for an event from Coordinator: 
+   t=15964s  None Waiting for an event from Coordinator: 
+   t=15964s  None Waiting for an event from Coordinator: 
+--- t=138s total=885 active=159
+   {'Sleep/': 726, 'Query/Sending to client': 139, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 7, 'Connect/Receiving from client': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16222s localhost None Waiting on empty queue: 
+   t=15969s  None Waiting for an event from Coordinator: 
+   t=15969s  None Waiting for an event from Coordinator: 
+   t=15969s  None Waiting for an event from Coordinator: 
+   t=15969s  None Waiting for an event from Coordinator: 
+   t=15969s  None Waiting for an event from Coordinator: 
+--- t=143s total=896 active=165
+   {'Sleep/': 731, 'Query/Sending to client': 144, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 8, 'Connect/Receiving from client': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16227s localhost None Waiting on empty queue: 
+   t=15974s  None Waiting for an event from Coordinator: 
+   t=15974s  None Waiting for an event from Coordinator: 
+   t=15974s  None Waiting for an event from Coordinator: 
+   t=15974s  None Waiting for an event from Coordinator: 
+   t=15974s  None Waiting for an event from Coordinator: 
+--- t=149s total=905 active=172
+   {'Sleep/': 733, 'Query/Sending to client': 152, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 6, 'Query/Waiting for semi-sync ACK from slave': 2, 'Daemon/Waiting on empty queue': 1}
+   t=16232s localhost None Waiting on empty queue: 
+   t=15979s  None Waiting for an event from Coordinator: 
+   t=15979s  None Waiting for an event from Coordinator: 
+   t=15979s  None Waiting for an event from Coordinator: 
+   t=15979s  None Waiting for an event from Coordinator: 
+   t=15979s  None Waiting for an event from Coordinator: 
+--- t=154s total=913 active=184
+   {'Sleep/': 729, 'Query/Sending to client': 165, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 7, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16237s localhost None Waiting on empty queue: 
+   t=15984s  None Waiting for an event from Coordinator: 
+   t=15984s  None Waiting for an event from Coordinator: 
+   t=15984s  None Waiting for an event from Coordinator: 
+   t=15984s  None Waiting for an event from Coordinator: 
+   t=15984s  None Waiting for an event from Coordinator: 
+--- t=159s total=923 active=187
+   {'Sleep/': 736, 'Query/Sending to client': 165, 'Query/executing': 10, 'Connect/Waiting for an event from Coordinator': 8, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16242s localhost None Waiting on empty queue: 
+   t=15989s  None Waiting for an event from Coordinator: 
+   t=15989s  None Waiting for an event from Coordinator: 
+   t=15989s  None Waiting for an event from Coordinator: 
+   t=15989s  None Waiting for an event from Coordinator: 
+   t=15989s  None Waiting for an event from Coordinator: 
+--- t=164s total=931 active=198
+   {'Sleep/': 733, 'Query/Sending to client': 181, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 5, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16247s localhost None Waiting on empty queue: 
+   t=15994s  None Waiting for an event from Coordinator: 
+   t=15994s  None Waiting for an event from Coordinator: 
+   t=15994s  None Waiting for an event from Coordinator: 
+   t=15994s  None Waiting for an event from Coordinator: 
+   t=15994s  None Waiting for an event from Coordinator: 
+--- t=169s total=938 active=204
+   {'Sleep/': 734, 'Query/Sending to client': 187, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 5, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16253s localhost None Waiting on empty queue: 
+   t=16000s  None Waiting for an event from Coordinator: 
+   t=16000s  None Waiting for an event from Coordinator: 
+   t=16000s  None Waiting for an event from Coordinator: 
+   t=16000s  None Waiting for an event from Coordinator: 
+   t=16000s  None Waiting for an event from Coordinator: 
+--- t=174s total=945 active=211
+   {'Sleep/': 734, 'Query/Sending to client': 191, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 7, 'Daemon/Waiting on empty queue': 1, 'Connect/Receiving from client': 1}
+   t=16258s localhost None Waiting on empty queue: 
+   t=16005s  None Waiting for an event from Coordinator: 
+   t=16005s  None Waiting for an event from Coordinator: 
+   t=16005s  None Waiting for an event from Coordinator: 
+   t=16005s  None Waiting for an event from Coordinator: 
+   t=16005s  None Waiting for an event from Coordinator: 
+--- t=179s total=954 active=224
+   {'Sleep/': 730, 'Query/Sending to client': 207, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 5, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16263s localhost None Waiting on empty queue: 
+   t=16010s  None Waiting for an event from Coordinator: 
+   t=16010s  None Waiting for an event from Coordinator: 
+   t=16010s  None Waiting for an event from Coordinator: 
+   t=16010s  None Waiting for an event from Coordinator: 
+   t=16010s  None Waiting for an event from Coordinator: 
+--- t=184s total=960 active=223
+   {'Sleep/': 737, 'Query/Sending to client': 206, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 4, 'Connect/Receiving from client': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16268s localhost None Waiting on empty queue: 
+   t=16015s  None Waiting for an event from Coordinator: 
+   t=16015s  None Waiting for an event from Coordinator: 
+   t=16015s  None Waiting for an event from Coordinator: 
+   t=16015s  None Waiting for an event from Coordinator: 
+   t=16015s  None Waiting for an event from Coordinator: 
+--- t=190s total=972 active=226
+   {'Sleep/': 746, 'Query/Sending to client': 213, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16273s localhost None Waiting on empty queue: 
+   t=16020s  None Waiting for an event from Coordinator: 
+   t=16020s  None Waiting for an event from Coordinator: 
+   t=16020s  None Waiting for an event from Coordinator: 
+   t=16020s  None Waiting for an event from Coordinator: 
+   t=16020s  None Waiting for an event from Coordinator: 
+--- t=195s total=969 active=208
+   {'Sleep/': 761, 'Query/Sending to client': 188, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 7, 'Query/statistics': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16278s localhost None Waiting on empty queue: 
+   t=16025s  None Waiting for an event from Coordinator: 
+   t=16025s  None Waiting for an event from Coordinator: 
+   t=16025s  None Waiting for an event from Coordinator: 
+   t=16025s  None Waiting for an event from Coordinator: 
+   t=16025s  None Waiting for an event from Coordinator: 
+--- t=200s total=969 active=159
+   {'Sleep/': 810, 'Query/Sending to client': 142, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 5, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16283s localhost None Waiting on empty queue: 
+   t=16030s  None Waiting for an event from Coordinator: 
+   t=16030s  None Waiting for an event from Coordinator: 
+   t=16030s  None Waiting for an event from Coordinator: 
+   t=16030s  None Waiting for an event from Coordinator: 
+   t=16030s  None Waiting for an event from Coordinator: 
+--- t=205s total=970 active=91
+   {'Sleep/': 879, 'Query/Sending to client': 77, 'Connect/Waiting for an event from Coordinator': 8, 'Query/updating': 1, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1}
+   t=16288s localhost None Waiting on empty queue: 
+   t=16035s  None Waiting for an event from Coordinator: 
+   t=16035s  None Waiting for an event from Coordinator: 
+   t=16035s  None Waiting for an event from Coordinator: 
+   t=16035s  None Waiting for an event from Coordinator: 
+   t=16035s  None Waiting for an event from Coordinator: 
+--- t=210s total=971 active=25
+   {'Sleep/': 946, 'Query/Sending to client': 12, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16294s localhost None Waiting on empty queue: 
+   t=16041s  None Waiting for an event from Coordinator: 
+   t=16041s  None Waiting for an event from Coordinator: 
+   t=16041s  None Waiting for an event from Coordinator: 
+   t=16041s  None Waiting for an event from Coordinator: 
+   t=16041s  None Waiting for an event from Coordinator: 
+--- t=215s total=971 active=20
+   {'Sleep/': 951, 'Connect/Waiting for an event from Coordinator': 8, 'Query/Sending to client': 7, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16299s localhost None Waiting on empty queue: 
+   t=16046s  None Waiting for an event from Coordinator: 
+   t=16046s  None Waiting for an event from Coordinator: 
+   t=16046s  None Waiting for an event from Coordinator: 
+   t=16046s  None Waiting for an event from Coordinator: 
+   t=16046s  None Waiting for an event from Coordinator: 
+--- t=220s total=973 active=15
+   {'Sleep/': 958, 'Connect/Waiting for an event from Coordinator': 8, 'Query/Sending to client': 2, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16304s localhost None Waiting on empty queue: 
+   t=16051s  None Waiting for an event from Coordinator: 
+   t=16051s  None Waiting for an event from Coordinator: 
+   t=16051s  None Waiting for an event from Coordinator: 
+   t=16051s  None Waiting for an event from Coordinator: 
+   t=16051s  None Waiting for an event from Coordinator: 
+--- t=225s total=969 active=15
+   {'Sleep/': 954, 'Connect/Waiting for an event from Coordinator': 8, 'Query/Sending to client': 2, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16309s localhost None Waiting on empty queue: 
+   t=16056s  None Waiting for an event from Coordinator: 
+   t=16056s  None Waiting for an event from Coordinator: 
+   t=16056s  None Waiting for an event from Coordinator: 
+   t=16056s  None Waiting for an event from Coordinator: 
+   t=16056s  None Waiting for an event from Coordinator: 
+--- t=230s total=968 active=15
+   {'Sleep/': 953, 'Connect/Waiting for an event from Coordinator': 8, 'Query/Sending to client': 2, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16314s localhost None Waiting on empty queue: 
+   t=16061s  None Waiting for an event from Coordinator: 
+   t=16061s  None Waiting for an event from Coordinator: 
+   t=16061s  None Waiting for an event from Coordinator: 
+   t=16061s  None Waiting for an event from Coordinator: 
+   t=16061s  None Waiting for an event from Coordinator: 
+--- t=235s total=967 active=14
+   {'Sleep/': 953, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 1, 'Query/Sending to client': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1}
+   t=16319s localhost None Waiting on empty queue: 
+   t=16066s  None Waiting for an event from Coordinator: 
+   t=16066s  None Waiting for an event from Coordinator: 
+   t=16066s  None Waiting for an event from Coordinator: 
+   t=16066s  None Waiting for an event from Coordinator: 
+   t=16066s  None Waiting for an event from Coordinator: 
+--- t=240s total=966 active=13
+   {'Sleep/': 953, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16324s localhost None Waiting on empty queue: 
+   t=16071s  None Waiting for an event from Coordinator: 
+   t=16071s  None Waiting for an event from Coordinator: 
+   t=16071s  None Waiting for an event from Coordinator: 
+   t=16071s  None Waiting for an event from Coordinator: 
+   t=16071s  None Waiting for an event from Coordinator: 
+--- t=246s total=967 active=13
+   {'Sleep/': 954, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16329s localhost None Waiting on empty queue: 
+   t=16076s  None Waiting for an event from Coordinator: 
+   t=16076s  None Waiting for an event from Coordinator: 
+   t=16076s  None Waiting for an event from Coordinator: 
+   t=16076s  None Waiting for an event from Coordinator: 
+   t=16076s  None Waiting for an event from Coordinator: 
+--- t=251s total=967 active=13
+   {'Sleep/': 954, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16334s localhost None Waiting on empty queue: 
+   t=16081s  None Waiting for an event from Coordinator: 
+   t=16081s  None Waiting for an event from Coordinator: 
+   t=16081s  None Waiting for an event from Coordinator: 
+   t=16081s  None Waiting for an event from Coordinator: 
+   t=16081s  None Waiting for an event from Coordinator: 
+--- t=256s total=968 active=14
+   {'Sleep/': 954, 'Connect/Waiting for an event from Coordinator': 8, 'Query/executing': 1, 'Daemon/Waiting on empty queue': 1, 'Connect/Waiting for source to send event': 1, 'Query/Replica has read all relay log; waiting for more updates': 1}
+   t=16339s localhost None Waiting on empty queue: 
+   t=16086s  None Waiting for an event from Coordinator: 
+   t=16086s  None Waiting for an event from Coordinator: 
+   t=16086s  None Waiting for an event from Coordinator: 
+   t=16086s  None Waiting for an event from Coordinator: 
+   t=16086s  None Waiting for an event from Coordinator: 

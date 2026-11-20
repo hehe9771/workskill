@@ -10,6 +10,15 @@ OUT=${2:?outdir required}
 TOTAL=${3:?total_vus required}
 shift 3
 ENGINES=${ENGINES:-3}
+REMOTE_HOSTS=${REMOTE_HOSTS:-}
+REMOTE_ARGS=(-r)
+if [[ -n "$REMOTE_HOSTS" ]]; then
+    REMOTE_ARGS=(-R "$REMOTE_HOSTS")
+    HOSTS=$(awk -F, '{print NF}' <<< "$REMOTE_HOSTS")
+    if [[ "$HOSTS" != "$ENGINES" ]]; then
+        echo "WARN: REMOTE_HOSTS has $HOSTS hosts but ENGINES=$ENGINES" >&2
+    fi
+fi
 [[ "$TOTAL" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: total_vus must be a positive integer" >&2; exit 2; }
 PER=$(((TOTAL + ENGINES - 1) / ENGINES))
 DATA_DIR=""
@@ -37,7 +46,7 @@ if [[ -e "$OUT/result.jtl" ]]; then echo "ERROR: $OUT/result.jtl already exists;
 REPORT=${REPORT:-0}
 REPORT_ARGS=()
 if [[ "$REPORT" == "1" ]]; then REPORT_ARGS=(-e -o "$OUT/html"); fi
-echo "total_vus=$TOTAL per_engine=$PER engines=$ENGINES report=$REPORT"
+echo "total_vus=$TOTAL per_engine=$PER engines=$ENGINES remote=${REMOTE_HOSTS:-all} report=$REPORT"
 JVM_ARGS="${JVM_ARGS:--Xms4g -Xmx4g -XX:+UseG1GC}" "$JMETER_BIN" -n \
-    -t "$JMX" -l "$OUT/result.jtl" -j "$OUT/master.log" -r ${REPORT_ARGS[@]+"${REPORT_ARGS[@]}"} \
+    -t "$JMX" -l "$OUT/result.jtl" -j "$OUT/master.log" ${REMOTE_ARGS[@]+"${REMOTE_ARGS[@]}"} ${REPORT_ARGS[@]+"${REPORT_ARGS[@]}"} \
     -Jthreads="$PER" -Gthreads="$PER" ${ARGS[@]+"${ARGS[@]}"}

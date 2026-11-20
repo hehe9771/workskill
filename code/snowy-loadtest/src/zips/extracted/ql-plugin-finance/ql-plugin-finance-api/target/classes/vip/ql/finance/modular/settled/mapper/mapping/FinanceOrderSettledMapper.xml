@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.ql.finance.modular.settled.mapper.FinanceOrderSettledMapper">
+
+    <update id="markSettled">
+        UPDATE finance_order_settled
+        SET settle_status = 'SETTLED',
+            settle_time = #{settleTime},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND settle_status = 'PENDING'
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="markRefunded">
+        UPDATE finance_order_settled
+        SET settle_status = 'REFUNDED',
+            update_time = NOW()
+        WHERE id = #{id}
+          AND settle_status = #{fromStatus}
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <select id="supplierSettleGroupSummary"
+            resultType="vip.ql.finance.modular.settled.result.FinanceSupplierSettleGroupResult">
+        SELECT i.supplier_id AS supplierId,
+               COUNT(DISTINCT CASE WHEN s.settle_status = 'PENDING' THEN s.order_id END) AS pendingOrderCount,
+               IFNULL(SUM(CASE WHEN s.settle_status = 'PENDING' THEN i.amount ELSE 0 END), 0) AS pendingAmount,
+               COUNT(DISTINCT CASE WHEN s.settle_status = 'SETTLED' THEN s.order_id END) AS settledOrderCount,
+               IFNULL(SUM(CASE WHEN s.settle_status = 'SETTLED' THEN i.amount ELSE 0 END), 0) AS settledAmount,
+               MAX(CASE WHEN s.settle_status = 'SETTLED' THEN s.settle_time END) AS lastSettleTime
+          FROM finance_order_settled_item i
+          JOIN finance_order_settled s ON s.id = i.settled_id
+         WHERE s.settle_status IN ('PENDING', 'SETTLED')
+           AND i.delete_flag = 'NOT_DELETE'
+           AND s.delete_flag = 'NOT_DELETE'
+         GROUP BY i.supplier_id
+    </select>
+
+</mapper>

@@ -1,0 +1,8 @@
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-shop/ql-plugin-shop-api/src/test/java/vip/ql/shop/modular/diy/enums/ShopDiyFixedCodeEnumTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-shop/ql-plugin-shop-api/src/test/java/vip/ql/shop/modular/product/result/ShopProductClientResultMinQtyTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-shop/ql-plugin-shop-api/src/test/java/vip/ql/shop/modular/product/util/FirstExperienceTipAssemblerTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-shop/ql-plugin-shop-api/src/test/java/vip/ql/shop/modular/product/util/FirstLotteryAccountValidatorTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-shop/ql-plugin-shop-api/src/test/java/vip/ql/shop/modular/product/util/FirstPayMethodsSupportTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-shop/ql-plugin-shop-api/src/test/java/vip/ql/shop/modular/product/util/FirstSignRuleValidatorTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-shop/ql-plugin-shop-api/src/test/java/vip/ql/shop/modular/product/util/ShopMallHomeProductRulesTest.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-shop/ql-plugin-shop-api/src/test/java/vip/ql/shop/modular/product/util/ShopProductFirstSignRuleSupportTest.java

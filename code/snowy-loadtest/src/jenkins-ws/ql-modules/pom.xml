@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>vip.ql</groupId>
+        <artifactId>ql-cloud</artifactId>
+        <version>3.0.0</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>ql-modules</artifactId>
+    <packaging>pom</packaging>
+    <description>业务应用启动模块</description>
+
+    <modules>
+        <module>ql-advertise-app</module>
+        <!-- 业务应用启动组件 -->
+        <module>ql-biz-app</module>
+
+        <!-- 订单应用启动组件 -->
+        <module>ql-order-app</module>
+
+        <!-- 支付应用启动组件 -->
+        <module>ql-pay-app</module>
+
+        <!-- 招商应用启动组件 -->
+        <module>ql-investment-app</module>
+
+        <!-- 会员应用启动组件 -->
+        <module>ql-member-app</module>
+
+        <!-- 签到红包应用启动组件 -->
+        <module>ql-signin-app</module>
+
+        <!-- 2.0 回切发送进程，窗口结束后可整进程停掉 -->
+        <module>ql-legacy-sync-app</module>
+
+        <!-- 客服应用启动组件 -->
+        <module>ql-cs-app</module>
+
+        <!-- 报表应用启动组件 -->
+        <module>ql-urp-app</module>
+
+        <!-- 工作流程应用启动组件 -->
+        <module>ql-flw-app</module>
+
+        <!-- 多租户应用启动组件 -->
+        <module>ql-ten-app</module>
+
+        <!-- 主应用启动组件 -->
+        <module>ql-web-app</module>
+    </modules>
+
+</project>

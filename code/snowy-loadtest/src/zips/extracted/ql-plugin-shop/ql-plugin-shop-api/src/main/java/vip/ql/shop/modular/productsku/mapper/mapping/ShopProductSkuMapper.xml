@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.ql.shop.modular.productsku.mapper.ShopProductSkuMapper">
+
+    <select id="selectProductIdByIdIgnoreDelete" resultType="java.lang.Long">
+        SELECT product_id FROM shop_product_sku WHERE id = #{id} LIMIT 1
+    </select>
+
+    <update id="deductStock">
+        UPDATE shop_product_sku
+        SET stock = stock - #{quantity}, update_time = NOW()
+        WHERE id = #{skuId}
+          AND delete_flag = 'NOT_DELETE'
+          AND stock >= #{quantity}
+    </update>
+
+    <update id="increaseSales">
+        UPDATE shop_product_sku
+        SET sales = COALESCE(sales, 0) + #{quantity}, update_time = NOW()
+        WHERE id = #{skuId}
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="restoreStock">
+        UPDATE shop_product_sku
+        SET stock = COALESCE(stock, 0) + #{quantity}, update_time = NOW()
+        WHERE id = #{skuId}
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="deductSceneStock">
+        UPDATE shop_product_sku
+        SET stock = stock - #{quantity}
+        <if test="scene == 'FIRST'">
+            , first_stock = COALESCE(first_stock, 0) - #{quantity}
+        </if>
+        <if test="scene == 'REPURCHASE'">
+            , repurchase_stock = COALESCE(repurchase_stock, 0) - #{quantity}
+        </if>
+        <if test="scene == 'STANDARD'">
+            , standard_stock = COALESCE(standard_stock, 0) - #{quantity}
+        </if>
+            , update_time = NOW()
+        WHERE id = #{skuId}
+          AND delete_flag = 'NOT_DELETE'
+          AND stock &gt;= #{quantity}
+        <if test="scene == 'FIRST'">
+          AND COALESCE(first_stock, 0) &gt;= #{quantity}
+        </if>
+        <if test="scene == 'REPURCHASE'">
+          AND COALESCE(repurchase_stock, 0) &gt;= #{quantity}
+        </if>
+        <if test="scene == 'STANDARD'">
+          AND COALESCE(standard_stock, 0) &gt;= #{quantity}
+        </if>
+    </update>
+
+    <update id="restoreSceneStock">
+        UPDATE shop_product_sku
+        SET stock = COALESCE(stock, 0) + #{quantity}
+        <if test="scene == 'FIRST'">
+            , first_stock = COALESCE(first_stock, 0) + #{quantity}
+        </if>
+        <if test="scene == 'REPURCHASE'">
+            , repurchase_stock = COALESCE(repurchase_stock, 0) + #{quantity}
+        </if>
+        <if test="scene == 'STANDARD'">
+            , standard_stock = COALESCE(standard_stock, 0) + #{quantity}
+        </if>
+            , update_time = NOW()
+        WHERE id = #{skuId}
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+</mapper>

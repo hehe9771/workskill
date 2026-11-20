@@ -1,0 +1,4 @@
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-auth/ql-plugin-auth-api-context/src/main/java/vip/ql/auth/api/context/AuthApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-auth/ql-plugin-auth-api-context/src/main/java/vip/ql/auth/api/context/AuthInnerApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-auth/ql-plugin-auth-api-context/src/main/java/vip/ql/auth/api/context/ClientLoginUserApiContextBean.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-auth/ql-plugin-auth-api-context/src/main/java/vip/ql/auth/api/context/SysLoginUserApiContextBean.java

@@ -1,0 +1,7 @@
+spring:
+  cloud:
+    nacos:
+      config:
+        server-addr: ${QL_NACOS_ADDR:47.110.59.176:8848}
+      discovery:
+        server-addr: ${QL_NACOS_ADDR:47.110.59.176:8848}

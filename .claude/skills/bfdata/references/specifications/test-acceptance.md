@@ -171,6 +171,21 @@
 - POSIX 路径正确展开
 - 归档内容在对应平台可正常解压
 
+### TC-013: Wave workspace SQLite 快照
+
+**目标**: 验证 `snapshot: "sqlite"` 源生成一致性快照，并包含 workspace 数据
+
+**步骤**:
+1. 在配置中加入 `waveterm.db` 源，并设置 `"snapshot": "sqlite"`
+2. 运行备份脚本
+3. 解压归档，检查 `wave-workspace/waveterm.db` 是否存在
+4. 用 sqlite3 打开快照，执行 `pragma integrity_check` 和 `select count(*) from db_workspace`
+
+**通过标准**:
+- 归档包含 `wave-workspace/waveterm.db`
+- `integrity_check` 返回 `ok`
+- `db_workspace` 数量大于 0（Wave 至少有一个 workspace）
+
 ## 迭代修复策略
 
 如果任何测试用例失败：

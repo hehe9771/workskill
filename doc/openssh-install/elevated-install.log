@@ -1,0 +1,41 @@
+﻿**********************
+Windows PowerShell 脚本开始
+开始时间: 20261119153338
+用户名: DESKTOP-88P12D3\wuyan
+RunAs 用户: DESKTOP-88P12D3\wuyan
+配置名称: 
+计算机: DESKTOP-88P12D3 (Microsoft Windows NT 10.0.26200.0)
+主机应用程序: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\mydoc\workskill\doc\openssh-install\install-openssh-server.ps1
+进程 ID: 61832
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+STEP capability check
+
+Name                          State
+----                          -----
+OpenSSH.Server~~~~0.0.1.0 Installed
+STEP ensure sshd_config
+Copied sshd_config_default to sshd_config
+STEP host keys
+
+Generated ssh_host_rsa_key
+
+Generated ssh_host_ecdsa_key
+
+Generated ssh_host_ed25519_key
+STEP set service startup type
+STEP start sshd
+PS>TerminatingError(Start-Service):“已停止该运行的命令，因为首选项变量“ErrorActionPreference”或通用参数设置为 Stop: 无法启动服务“OpenSSH SSH Server (sshd)”。”
+ERROR: 无法启动服务“OpenSSH SSH Server (sshd)”。
+在 <ScriptBlock>、D:\mydoc\workskill\doc\openssh-install\install-openssh-server.ps1 中: 第 71 行
+**********************
+Windows PowerShell 脚本结束
+结束时间: 20261119153343
+**********************

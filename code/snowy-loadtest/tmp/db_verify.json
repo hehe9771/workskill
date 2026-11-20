@@ -1,0 +1,345 @@
+{
+ "host": "rm-bp157202j79wzs682to.mysql.rds.aliyuncs.com",
+ "db": "ql-cloud-ent",
+ "table_counts": {
+  "nacos": 12,
+  "ql-cloud-job": 8,
+  "ql-cloud-ent": 481
+ },
+ "key_tables": {
+  "marketing_points_sign_log": {
+   "exists": true,
+   "columns": [
+    "id",
+    "tenant_id",
+    "user_id",
+    "sign_date",
+    "consecutive_days",
+    "points",
+    "config_id",
+    "delete_flag",
+    "create_time",
+    "create_user",
+    "update_time",
+    "update_user"
+   ]
+  },
+  "marketing_points_sign_config": {
+   "exists": true,
+   "columns": [
+    "id",
+    "tenant_id",
+    "enabled",
+    "cycle_days",
+    "reset_on_break",
+    "rules_json",
+    "delete_flag",
+    "create_time",
+    "create_user",
+    "update_time",
+    "update_user"
+   ]
+  },
+  "finance_user_cash": {
+   "exists": true,
+   "columns": [
+    "id",
+    "tenant_id",
+    "user_id",
+    "client_ip",
+    "device_id",
+    "risk_flag",
+    "risk_reason",
+    "role_id",
+    "payee_id",
+    "payee_type",
+    "payee_bank_name",
+    "payee_account_no",
+    "payee_account_name",
+    "cash_no",
+    "money",
+    "service_fee",
+    "actual_money",
+    "apply_status",
+    "pay_status",
+    "pay_attempt",
+    "pay_channel",
+    "pay_channel_no",
+    "alipay_out_biz_no",
+    "pay_fail_reason",
+    "pay_finish_time",
+    "service_fee_flow_no",
+    "identity_tag",
+    "region_province",
+    "region_city",
+    "audit_user",
+    "audit_remark",
+    "delete_flag",
+    "create_time",
+    "create_user",
+    "update_time",
+    "update_user",
+    "asset_type",
+    "debit_amount",
+    "fee_mode",
+    "fee_rate",
+    "fund_hold",
+    "client_request_id"
+   ]
+  },
+  "client_user": {
+   "exists": true,
+   "columns": [
+    "ID",
+    "CID",
+    "TENANT_ID",
+    "AVATAR",
+    "SIGNATURE",
+    "ACCOUNT",
+    "PASSWORD",
+    "NAME",
+    "NICKNAME",
+    "GENDER",
+    "AGE",
+    "BIRTHDAY",
+    "NATION",
+    "NATIVE_PLACE",
+    "HOME_ADDRESS",
+    "MAILING_ADDRESS",
+    "ID_CARD_TYPE",
+    "ID_CARD_NUMBER",
+    "CULTURE_LEVEL",
+    "POLITICAL_OUTLOOK",
+    "COLLEGE",
+    "EDUCATION",
+    "EDU_LENGTH",
+    "DEGREE",
+    "PHONE",
+    "EMAIL",
+    "HOME_TEL",
+    "OFFICE_TEL",
+    "EMERGENCY_CONTACT",
+    "EMERGENCY_PHONE",
+    "EMERGENCY_ADDRESS",
+    "LAST_LOGIN_IP",
+    "LAST_LOGIN_ADDRESS",
+    "LAST_LOGIN_TIME",
+    "LAST_LOGIN_DEVICE",
+    "LATEST_LOGIN_IP",
+    "LATEST_LOGIN_ADDRESS",
+    "LATEST_LOGIN_TIME",
+    "LATEST_LOGIN_DEVICE",
+    "USER_STATUS",
+    "SORT_CODE",
+    "EXT_JSON",
+    "DELETE_FLAG",
+    "CREATE_TIME",
+    "CREATE_USER",
+    "UPDATE_TIME",
+    "UPDATE_USER",
+    "XRID"
+   ]
+  },
+  "client_user_password": {
+   "exists": true,
+   "columns": [
+    "ID",
+    "TENANT_ID",
+    "USER_ID",
+    "PASSWORD",
+    "DELETE_FLAG",
+    "CREATE_TIME",
+    "CREATE_USER",
+    "UPDATE_TIME",
+    "UPDATE_USER"
+   ]
+  },
+  "member_balance_log": {
+   "exists": true,
+   "columns": [
+    "id",
+    "tenant_id",
+    "user_id",
+    "scene",
+    "amount",
+    "after_balance",
+    "description",
+    "remark",
+    "order_id",
+    "order_no",
+    "sign_package_id",
+    "delete_flag",
+    "create_time",
+    "create_user",
+    "update_time",
+    "update_user",
+    "biz_id"
+   ]
+  },
+  "dev_config": {
+   "exists": true,
+   "columns": [
+    "ID",
+    "TENANT_ID",
+    "CONFIG_KEY",
+    "CONFIG_VALUE",
+    "CATEGORY",
+    "REMARK",
+    "SORT_CODE",
+    "EXT_JSON",
+    "DELETE_FLAG",
+    "CREATE_TIME",
+    "CREATE_USER",
+    "UPDATE_TIME",
+    "UPDATE_USER"
+   ]
+  },
+  "client_user_ext": {
+   "exists": true,
+   "columns": [
+    "ID",
+    "TENANT_ID",
+    "USER_ID",
+    "SOURCE_FROM_TYPE",
+    "PASSWORD_UPDATE_TIME",
+    "OTP_SECRET_KEY",
+    "HAS_BIND_OTP",
+    "DELETE_FLAG",
+    "CREATE_TIME",
+    "CREATE_USER",
+    "UPDATE_TIME",
+    "UPDATE_USER",
+    "REALNAME_STATUS",
+    "REALNAME_REJECT_REASON",
+    "ID_CARD_FRONT_URL",
+    "ID_CARD_BACK_URL",
+    "REALNAME_SUBMIT_TIME",
+    "REALNAME_AUDIT_TIME",
+    "REALNAME_AUDIT_USER",
+    "PAYEE_ACCOUNTS_JSON",
+    "ENTERPRISE_JSON",
+    "CONTRACTS_JSON"
+   ]
+  }
+ },
+ "data": {
+  "client_user_total": 2917663,
+  "sign_log_total": 0,
+  "sign_log_today": 0,
+  "cash_total": 347061,
+  "balance_log_total": 120292313
+ },
+ "sign_config": [],
+ "dev_captcha": [
+  [
+   "QL_SYS_DEFAULT_CAPTCHA_OPEN_FLAG_FOR_B",
+   "false"
+  ],
+  [
+   "QL_SYS_DEFAULT_CAPTCHA_OPEN_FLAG_FOR_C",
+   "false"
+  ],
+  [
+   "QL_SYS_DEFAULT_CAPTCHA_EXPIRED_DURATION_FOR_B",
+   "5"
+  ],
+  [
+   "QL_SYS_DEFAULT_CAPTCHA_EXPIRED_DURATION_FOR_C",
+   "5"
+  ]
+ ],
+ "tenants": [
+  [
+   "-1",
+   2917663
+  ]
+ ],
+ "cash_status": [
+  [
+   "REJECTED",
+   "WAIT",
+   48776
+  ],
+  [
+   "APPROVED",
+   "COMPLETED",
+   294955
+  ],
+  [
+   "APPROVED",
+   "WAIT",
+   144
+  ],
+  [
+   "PENDING",
+   "WAIT",
+   3180
+  ],
+  [
+   "APPROVED",
+   "FAILED",
+   6
+  ]
+ ],
+ "account_samples": [
+  [
+   27645582729367552,
+   "13707310397",
+   "-1",
+   null
+  ],
+  [
+   27645582729367553,
+   "15111413866",
+   "-1",
+   "XRSHOP..."
+  ],
+  [
+   27645582729367554,
+   "18175899866",
+   "-1",
+   "XRSHOP..."
+  ],
+  [
+   27645582729367555,
+   "19090361280",
+   "-1",
+   "XRSHOP..."
+  ],
+  [
+   27645582729367556,
+   "13755159905",
+   "-1",
+   "XRSHOP..."
+  ]
+ ],
+ "ddl_compare": {
+  "ddl_tables": 307,
+  "db_tables": 481,
+  "only_in_ddl": [
+   "migration_id_map"
+  ],
+  "only_in_db": [
+   "advertise_audit",
+   "advertise_auto_issue",
+   "advertise_cash_account",
+   "advertise_cash_log",
+   "advertise_category",
+   "advertise_config_revision",
+   "advertise_daily_quota",
+   "advertise_device",
+   "advertise_exchange",
+   "advertise_fail_pause",
+   "advertise_item",
+   "advertise_jump_ticket",
+   "advertise_migration_map",
+   "advertise_open_home",
+   "advertise_open_home_visit",
+   "advertise_outbox",
+   "advertise_placement",
+   "advertise_platform",
+   "advertise_position",
+   "advertise_provider_receipt"
+  ]
+ }
+}

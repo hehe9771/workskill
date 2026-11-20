@@ -1,6 +1,5 @@
-# 备份配置模板
-# 复制为 backup-config.json 后编辑
 {
+  "_comment": "备份配置模板；复制为 backup-config.json 后编辑",
   "version": "1.0.0",
   "description": "bfdata 备份源配置",
   "sources": [
@@ -39,6 +38,19 @@
       "path": "${USERPROFILE}/.claude.json",
       "required": false,
       "description": "Claude 配置文件"
+    },
+    {
+      "name": "wave_config",
+      "path": "~/.config/waveterm",
+      "required": false,
+      "description": "Wave 终端配置（settings/presets/widgets/connections；可能含 API Token）"
+    },
+    {
+      "name": "wave-workspace",
+      "path": "%LOCALAPPDATA%/waveterm/Data/db/waveterm.db",
+      "required": false,
+      "snapshot": "sqlite",
+      "description": "Wave 工作区/标签/块/布局数据库（SQLite 一致性快照；macOS/Linux 路径见 SKILL.md）"
     }
   ],
   "compress_cmd": "auto",

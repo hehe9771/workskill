@@ -1,0 +1,218 @@
+{
+  "ts": "2026-11-07T18:20:32+0800",
+  "rds_ip": "218.244.133.115",
+  "port": 3306,
+  "pods": [
+    {
+      "pod": "mysql-0",
+      "service": "mysql",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "nacos-0",
+      "service": "nacos",
+      "established": 13,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-actuator-app-5c6f989548-fx48k",
+      "service": "ql-actuator-app",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-actuator-app-5c6f989548-rslfm",
+      "service": "ql-actuator-app",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-admin-web-85dc898795-2gv4p",
+      "service": "ql-admin-web",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-admin-web-85dc898795-wgt8q",
+      "service": "ql-admin-web",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-advertise-app-d8894fd57-nxvwk",
+      "service": "ql-advertise-app",
+      "established": 1,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-biz-app-df78ccc9-gnpqg",
+      "service": "ql-biz-app",
+      "established": 3,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-cs-app-f4457fccd-p9hkr",
+      "service": "ql-cs-app",
+      "established": 2,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-flw-app-7c88c7987f-hbtld",
+      "service": "ql-flw-app",
+      "established": 2,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-gateway-app-6fdcfddc7b-4mx5k",
+      "service": "ql-gateway-app",
+      "established": 1,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-gateway-app-6fdcfddc7b-vdtj4",
+      "service": "ql-gateway-app",
+      "established": 1,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-investment-app-cfb7cd8d-cfqzm",
+      "service": "ql-investment-app",
+      "established": 10,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-legacy-sync-app-67df48c656-gghms",
+      "service": "ql-legacy-sync-app",
+      "established": 1,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-member-app-7c68d766b4-rmdt2",
+      "service": "ql-member-app",
+      "established": 2,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-order-app-c7b58566d-t4zkb",
+      "service": "ql-order-app",
+      "established": 10,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-pay-app-5f55dfddc6-frlxk",
+      "service": "ql-pay-app",
+      "established": 2,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-sentinel-app-796ff9f45-k7557",
+      "service": "ql-sentinel-app",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-signin-app-65757dc7c7-2ltk4",
+      "service": "ql-signin-app",
+      "established": 2,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-ten-app-7dff44c888-vwnjn",
+      "service": "ql-ten-app",
+      "established": 2,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-uniapp-front-65f5c97449-v2z77",
+      "service": "ql-uniapp-front",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-uniapp-front-65f5c97449-vsrvl",
+      "service": "ql-uniapp-front",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-urp-app-6c98cb9fbc-whr8g",
+      "service": "ql-urp-app",
+      "established": 2,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-web-app-75f5bc58f-5sfz2",
+      "service": "ql-web-app",
+      "established": 2,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "ql-xxl-job-app-67db569589-8glbt",
+      "service": "ql-xxl-job-app",
+      "established": 10,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "rabbitmq-0",
+      "service": "rabbitmq",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "redis-0",
+      "service": "redis",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "supplier-admin-web-6f67c94d7-6qmnn",
+      "service": "supplier-admin-web",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "supplier-admin-web-6f67c94d7-dv8l8",
+      "service": "supplier-admin-web",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    },
+    {
+      "pod": "tdengine-0",
+      "service": "tdengine",
+      "established": 0,
+      "time_wait": 0,
+      "close_wait": 0
+    }
+  ],
+  "total_established": 66
+}

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.ql.shop.modular.meeting.mapper.ShopMeetingAttendeeMapper">
+
+    <resultMap id="ConfirmedAttendeeMap" type="vip.ql.shop.modular.meeting.result.ShopMeetingAttendeeRow" autoMapping="true">
+        <result column="phone" property="phone" typeHandler="vip.ql.common.handler.CommonSm4CbcTypeHandler"/>
+    </resultMap>
+
+    <sql id="confirmedColumns">
+        m.title AS meetingTitle,
+        s.signup_no AS signupNo,
+        DATE_FORMAT(s.create_time, '%Y-%m-%d %H:%i:%s') AS signupTime,
+        s.buyer_cid AS buyerUserCode,
+        s.buyer_name AS buyerName,
+        a.user_code AS userCode,
+        a.member_name AS memberName,
+        a.phone AS phone,
+        a.gender AS gender,
+        a.province_name AS provinceName,
+        a.city_name AS cityName,
+        a.district_name AS districtName,
+        CASE WHEN a.product_id IS NULL THEN NULL ELSE NULLIF(TRIM(a.product_name), '') END AS productName,
+        CASE WHEN a.product_id IS NULL THEN NULL ELSE NULLIF(TRIM(a.sku_name), '') END AS skuName,
+        CASE WHEN a.product_id IS NULL THEN NULL ELSE a.price END AS price,
+        NULLIF(TRIM(s.order_no), '') AS orderNo
+    </sql>
+
+    <sql id="confirmedFrom">
+        FROM shop_meeting_attendee a
+        INNER JOIN shop_meeting_signup s ON s.id = a.signup_id AND s.delete_flag = 'NOT_DELETE'
+        INNER JOIN shop_meeting m ON m.id = a.meeting_id AND m.delete_flag = 'NOT_DELETE'
+        WHERE a.delete_flag = 'NOT_DELETE'
+          AND s.status = 'CONFIRMED'
+          AND a.status = 'ACTIVE'
+          AND a.meeting_id = #{meetingId}
+    </sql>
+
+    <select id="selectConfirmedPage" resultMap="ConfirmedAttendeeMap">
+        SELECT
+        <include refid="confirmedColumns"/>
+        <include refid="confirmedFrom"/>
+        <if test="userCode != null">
+            AND a.user_code = #{userCode}
+        </if>
+        <if test="phoneCipher != null and phoneCipher != ''">
+            AND a.phone = #{phoneCipher}
+        </if>
+        ORDER BY s.create_time DESC, a.id ASC
+    </select>
+
+    <select id="selectConfirmedList" resultMap="ConfirmedAttendeeMap">
+        SELECT
+        <include refid="confirmedColumns"/>
+        <include refid="confirmedFrom"/>
+        ORDER BY s.create_time DESC, a.id ASC
+    </select>
+</mapper>

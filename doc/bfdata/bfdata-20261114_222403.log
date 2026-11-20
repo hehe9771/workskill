@@ -1,0 +1,52 @@
+[INFO] 去重: 移除 2 个重复源路径
+[ERROR] 压缩失败:
+
+WARNING: 另一个程序正在使用此文件，进程无法访问。
+C:\Users\wuyan\.claude\plugins\cache\claude-notifications-go\claude-notifications-go\1.39.3\notification-debug.log
+
+
+WARNING: 系统找不到指定的路径。
+C:\Users\wuyan\.claude\projects\D--mydoc-onto-intro-video\af54a54d-7d7a-40ea-9992-6ae49e4cdce9\subagents\agent-a9d9ceb1b3176990b.jsonl
+
+
+WARNING: 系统找不到指定的路径。
+C:\Users\wuyan\.claude\projects\D--mydoc-onto-intro-video\af54a54d-7d7a-40ea-9992-6ae49e4cdce9\subagents\agent-a9d9ceb1b3176990b.meta.json
+
+
+WARNING: 系统找不到指定的文件。
+C:\Users\wuyan\.claude\projects\D--mydoc-onto-intro-video\af54a54d-7d7a-40ea-9992-6ae49e4cdce9.jsonl
+
+
+WARNING: 系统找不到指定的文件。
+C:\Users\wuyan\.claude\projects\D--mydoc-onto-intro-video\cf0ce9e2-1fef-4d6b-af13-1d452dbec3cf.jsonl
+
+
+WARNING: 系统找不到指定的路径。
+C:\Users\wuyan\.claude\projects\D--mydoc-zhibo\3f7871e5-cc43-4d3b-89e1-07be02208358.jsonl
+
+
+WARNING: 系统找不到指定的文件。
+C:\Users\wuyan\.claude\sessions\24332.0cb0b8a16d5b7092baee26778ea4e87f01eafe6518fbea81ae3e62b77a979099.key
+
+
+WARNING: 系统找不到指定的文件。
+C:\Users\wuyan\.claude\sessions\24332.json
+
+
+WARNING: 系统找不到指定的文件。
+C:\Users\wuyan\.claude\sessions\47328.a4c5ff8444822a251dee200fcf74d0bd1c96dfff8aa8091f6bfdde4e3ff90264.key
+
+
+WARNING: 系统找不到指定的文件。
+C:\Users\wuyan\.claude\sessions\47328.json
+
+
+WARNING: 系统找不到指定的路径。
+C:\Users\wuyan\.claude\tasks\session-45d301e1\.highwatermark
+
+
+[ERROR] 归档创建失败
+[INFO] 创建归档: bfdata-backup-20261114_142403.7z
+[INFO] 压缩工具: 7z
+[INFO] 源数量: 2
+[INFO] 排除目录: .cache, .git, .idea, .mypy_cache, .next, .nuxt, .pytest_cache, .tmp, .tox, .venv, .vscode, __pycache__, build, dist, node_modules, venv

@@ -1,0 +1,289 @@
+{
+  "groups": [
+    {
+      "name": "ql.app-push",
+      "type": "vip.ql.common.push.AppPushProperties",
+      "sourceType": "vip.ql.common.push.AppPushProperties"
+    },
+    {
+      "name": "ql.benefit",
+      "type": "vip.ql.common.benefit.QlBenefitProperties",
+      "sourceType": "vip.ql.common.benefit.QlBenefitProperties"
+    },
+    {
+      "name": "ql.config.common",
+      "type": "vip.ql.common.prop.CommonProperties",
+      "sourceType": "vip.ql.common.prop.CommonProperties"
+    },
+    {
+      "name": "ql.degrade",
+      "type": "vip.ql.common.degrade.QlDegradeProperties",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties"
+    },
+    {
+      "name": "ql.id",
+      "type": "vip.ql.common.id.QlIdProperties",
+      "sourceType": "vip.ql.common.id.QlIdProperties"
+    },
+    {
+      "name": "ql.tdengine",
+      "type": "vip.ql.common.tdengine.TdengineProperties",
+      "sourceType": "vip.ql.common.tdengine.TdengineProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "ql.app-push.app-id",
+      "type": "java.lang.String",
+      "sourceType": "vip.ql.common.push.AppPushProperties",
+      "defaultValue": "__UNI__F1BB014"
+    },
+    {
+      "name": "ql.app-push.bridge-secret",
+      "type": "java.lang.String",
+      "sourceType": "vip.ql.common.push.AppPushProperties"
+    },
+    {
+      "name": "ql.app-push.bridge-url",
+      "type": "java.lang.String",
+      "sourceType": "vip.ql.common.push.AppPushProperties"
+    },
+    {
+      "name": "ql.app-push.disabled-events",
+      "type": "java.util.Set<java.lang.String>",
+      "sourceType": "vip.ql.common.push.AppPushProperties"
+    },
+    {
+      "name": "ql.app-push.enabled",
+      "type": "java.lang.Boolean",
+      "sourceType": "vip.ql.common.push.AppPushProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "ql.app-push.environment",
+      "type": "java.lang.String",
+      "sourceType": "vip.ql.common.push.AppPushProperties",
+      "defaultValue": "test"
+    },
+    {
+      "name": "ql.app-push.worker-enabled",
+      "type": "java.lang.Boolean",
+      "sourceType": "vip.ql.common.push.AppPushProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "ql.benefit.legacy-fallback",
+      "type": "java.lang.Boolean",
+      "description": "兼容期：无引擎绑定时是否回落旧发放逻辑。默认 true；预发\/生产切引擎后可设为 false。",
+      "sourceType": "vip.ql.common.benefit.QlBenefitProperties",
+      "defaultValue": true
+    },
+    {
+      "name": "ql.config.common.backend-paths",
+      "type": "java.util.List<java.util.Map<java.lang.String,java.lang.String>>",
+      "description": "后端路由",
+      "sourceType": "vip.ql.common.prop.CommonProperties"
+    },
+    {
+      "name": "ql.config.common.backend-url",
+      "type": "java.lang.String",
+      "description": "后端地址",
+      "sourceType": "vip.ql.common.prop.CommonProperties"
+    },
+    {
+      "name": "ql.config.common.file-url",
+      "type": "java.lang.String",
+      "description": "文件地址",
+      "sourceType": "vip.ql.common.prop.CommonProperties"
+    },
+    {
+      "name": "ql.config.common.front-url",
+      "type": "java.lang.String",
+      "description": "前端地址",
+      "sourceType": "vip.ql.common.prop.CommonProperties"
+    },
+    {
+      "name": "ql.degrade.dashboard-disable-drill",
+      "type": "java.lang.Boolean",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "ql.degrade.dashboard-prefer-snapshot",
+      "type": "java.lang.Boolean",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "ql.degrade.dashboard-snapshot-ttl-seconds",
+      "type": "java.lang.Long",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 3600
+    },
+    {
+      "name": "ql.degrade.export-max-concurrent",
+      "type": "java.lang.Integer",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 3
+    },
+    {
+      "name": "ql.degrade.list-page-max-qps-per-user",
+      "type": "java.lang.Integer",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 30
+    },
+    {
+      "name": "ql.degrade.login-repeat-window-max-times",
+      "type": "java.lang.Integer",
+      "description": "登录同一账号在统计窗口内允许的最大尝试次数，窗口内下一次提交即锁定 user-action-lock-seconds",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 5
+    },
+    {
+      "name": "ql.degrade.login-repeat-window-seconds",
+      "type": "java.lang.Integer",
+      "description": "登录同一账号任意 IP 的重复提交统计窗口（秒）",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 10
+    },
+    {
+      "name": "ql.degrade.logistics-http-timeout-ms",
+      "type": "java.lang.Integer",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 5000
+    },
+    {
+      "name": "ql.degrade.logistics-query-max-qps",
+      "type": "java.lang.Integer",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 5
+    },
+    {
+      "name": "ql.degrade.logistics-track-cache-ttl-seconds",
+      "type": "java.lang.Long",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 300
+    },
+    {
+      "name": "ql.degrade.pay-sync-max-qps-per-order",
+      "type": "java.lang.Integer",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 2
+    },
+    {
+      "name": "ql.degrade.sign-in-max-concurrent",
+      "type": "java.lang.Integer",
+      "description": "单进程同时进行的签到抽奖数，超出立即拒绝，避免行锁占满连接池。0 表示不限制",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 32
+    },
+    {
+      "name": "ql.degrade.sign-in-same-ip-consecutive-seconds",
+      "type": "java.lang.Integer",
+      "description": "签到热秒连续达到该秒数后锁定",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 10
+    },
+    {
+      "name": "ql.degrade.sign-in-same-ip-max-per-second",
+      "type": "java.lang.Integer",
+      "description": "签到同一用户同一 IP 每秒允许次数，超过记为一次热秒",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 1
+    },
+    {
+      "name": "ql.degrade.supplier-portal-max-qps",
+      "type": "java.lang.Integer",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 40
+    },
+    {
+      "name": "ql.degrade.user-action-lock-seconds",
+      "type": "java.lang.Integer",
+      "description": "用户维度限流命中后的锁定秒数。0 表示关闭签到、提现、登录这套限制",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 90
+    },
+    {
+      "name": "ql.degrade.user-ip-switch-window-seconds",
+      "type": "java.lang.Integer",
+      "description": "同一用户换 IP 的观察窗口。窗口内换 IP 签到或登录，锁定 user-action-lock-seconds。0 表示不检查",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 30
+    },
+    {
+      "name": "ql.degrade.withdraw-max-concurrent",
+      "type": "java.lang.Integer",
+      "description": "单进程同时进行的提现申请数，超出立即拒绝。0 表示不限制",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 16
+    },
+    {
+      "name": "ql.degrade.withdraw-repeat-window-seconds",
+      "type": "java.lang.Integer",
+      "description": "提现同一用户任意 IP，该秒数内第二次提交即锁定",
+      "sourceType": "vip.ql.common.degrade.QlDegradeProperties",
+      "defaultValue": 10
+    },
+    {
+      "name": "ql.id.datacenter-id",
+      "type": "java.lang.Long",
+      "description": "1–31，机房；单机房保持 1",
+      "sourceType": "vip.ql.common.id.QlIdProperties",
+      "defaultValue": 1
+    },
+    {
+      "name": "ql.id.worker-id",
+      "type": "java.lang.Long",
+      "description": "1–31，每个微服务唯一",
+      "sourceType": "vip.ql.common.id.QlIdProperties",
+      "defaultValue": 1
+    },
+    {
+      "name": "ql.tdengine.app-id",
+      "type": "java.lang.Integer",
+      "sourceType": "vip.ql.common.tdengine.TdengineProperties",
+      "defaultValue": 10021
+    },
+    {
+      "name": "ql.tdengine.database",
+      "type": "java.lang.String",
+      "sourceType": "vip.ql.common.tdengine.TdengineProperties",
+      "defaultValue": "xrshop_log"
+    },
+    {
+      "name": "ql.tdengine.enabled",
+      "type": "java.lang.Boolean",
+      "sourceType": "vip.ql.common.tdengine.TdengineProperties",
+      "defaultValue": false
+    },
+    {
+      "name": "ql.tdengine.host",
+      "type": "java.lang.String",
+      "sourceType": "vip.ql.common.tdengine.TdengineProperties",
+      "defaultValue": "127.0.0.1"
+    },
+    {
+      "name": "ql.tdengine.password",
+      "type": "java.lang.String",
+      "sourceType": "vip.ql.common.tdengine.TdengineProperties",
+      "defaultValue": ""
+    },
+    {
+      "name": "ql.tdengine.port",
+      "type": "java.lang.Integer",
+      "sourceType": "vip.ql.common.tdengine.TdengineProperties",
+      "defaultValue": 6041
+    },
+    {
+      "name": "ql.tdengine.user",
+      "type": "java.lang.String",
+      "sourceType": "vip.ql.common.tdengine.TdengineProperties",
+      "defaultValue": "root"
+    }
+  ],
+  "hints": [],
+  "ignored": {
+    "properties": []
+  }
+}

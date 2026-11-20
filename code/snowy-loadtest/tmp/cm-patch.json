@@ -1,0 +1,1 @@
+{"data":{"QL_DB_URL":"jdbc:mysql://rm-bp157202j79wzs682to.mysql.rds.aliyuncs.com:3306/ql-cloud-ent?useUnicode=true&characterEncoding=utf-8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&nullCatalogMeansCurrent=true&useInformationSchema=true&rewriteBatchedStatements=true&socketTimeout=30000&useCompression=true"}}

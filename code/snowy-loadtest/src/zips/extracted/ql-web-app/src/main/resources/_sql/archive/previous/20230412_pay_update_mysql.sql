@@ -1,0 +1,124 @@
+-- ----------------------------
+-- 2023.04.12订单相关功能，记得授权给你需要的角色
+-- ----------------------------
+-- ----------------------------
+-- 创建订单表
+-- ----------------------------
+CREATE TABLE `PAY_ORDER` (
+                             `ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                             `TENANT_ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                             `OUT_TRADE_NO` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '商户订单号',
+                             `TRADE_NO` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '支付平台订单号',
+                             `SUBJECT` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '订单标题',
+                             `BODY` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '订单描述',
+                             `ORDER_AMOUNT` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '订单金额',
+                             `PAY_USER_ID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '买家id',
+                             `PAY_ACCOUNT` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '买家账号',
+                             `PAY_AMOUNT` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '支付金额',
+                             `PAY_PLATFORM` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '支付平台',
+                             `PAY_STATUS` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '支付状态',
+                             `PAY_TIME` datetime DEFAULT NULL COMMENT '支付时间',
+                             `HAS_REFUND` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '退款标志',
+                             `DELETE_FLAG` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '删除标志',
+                             `CREATE_TIME` datetime DEFAULT NULL COMMENT '创建时间',
+                             `CREATE_USER` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建用户',
+                             `UPDATE_TIME` datetime DEFAULT NULL COMMENT '修改时间',
+                             `UPDATE_USER` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '修改用户',
+                             PRIMARY KEY (`ID`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='订单';
+
+-- ----------------------------
+-- 创建订单退款表
+-- ----------------------------
+CREATE TABLE `PAY_ORDER_REFUND` (
+                                    `ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+                                    `TENANT_ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '租户id',
+                                    `ORDER_ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '订单id',
+                                    `OUT_TRADE_NO` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '商户订单号',
+                                    `TRADE_NO` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '支付平台退款单号',
+                                    `REFUND_NO` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '商户退款单号',
+                                    `REFUND_USER_ID` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '退款到买家id',
+                                    `REFUND_ACCOUNT` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '退款到买家账号',
+                                    `REFUND_AMOUNT` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '退款金额',
+                                    `REFUND_STATUS` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '退款状态',
+                                    `REFUND_TIME` datetime DEFAULT NULL COMMENT '退款时间',
+                                    `DELETE_FLAG` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '删除标志',
+                                    `CREATE_TIME` datetime DEFAULT NULL COMMENT '创建时间',
+                                    `CREATE_USER` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '创建用户',
+                                    `UPDATE_TIME` datetime DEFAULT NULL COMMENT '修改时间',
+                                    `UPDATE_USER` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '修改用户',
+                                    PRIMARY KEY (`ID`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='订单退款';
+
+-- ----------------------------
+-- 创建订单明细表
+-- ----------------------------
+CREATE TABLE `PAY_ORDER_DETAILS`  (
+                                      `ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT 'id',
+                                      `TENANT_ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '租户id',
+                                      `ORDER_ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '订单id',
+                                      `PRODUCT_ID` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品id',
+                                      `PRODUCT_NAME` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '产品名称',
+                                      `PRODUCT_AMOUNT` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '产品价格',
+                                      `PRODUCT_COUNT` int(11) NULL DEFAULT NULL COMMENT '产品数量',
+                                      `DELETE_FLAG` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '删除标志',
+                                      `CREATE_TIME` datetime(0) NULL DEFAULT NULL COMMENT '创建时间',
+                                      `CREATE_USER` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '创建用户',
+                                      `UPDATE_TIME` datetime(0) NULL DEFAULT NULL COMMENT '修改时间',
+                                      `UPDATE_USER` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '修改用户',
+                                      PRIMARY KEY (`ID`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '订单明细' ROW_FORMAT = Dynamic;
+
+
+-- ----------------------------
+-- 新增支付相关字典
+-- ----------------------------
+INSERT INTO `DEV_DICT` VALUES ('1645103344661086210', '-1', '0', '支付订单平台', 'PAY_PLATFORM', 'FRM', 100, NULL, 'NOT_DELETE', '2023-04-10 00:36:17', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103422368956417', '-1', '1645103344661086210', '支付宝', 'ALIPAY', 'FRM', 101, NULL, 'NOT_DELETE', '2023-04-10 00:36:35', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103492682268673', '-1', '1645103344661086210', '微信支付', 'WXPAY', 'FRM', 102, NULL, 'NOT_DELETE', '2023-04-10 00:36:52', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729423874', '-1', '0', '支付订单状态', 'PAY_STATUS', 'FRM', 103, NULL, 'NOT_DELETE', '2023-04-10 00:38:26', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424861', '-1', '1645103888729423874', '已下单', 'NO_TRADE', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424862', '-1', '1645103888729423874', '暂未支付', 'NOTPAY', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424863', '-1', '1645103888729423874', '等待支付', 'USERPAYING', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424864', '-1', '1645103888729423874', '等待支付', 'WAIT_BUYER_PAY', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424865', '-1', '1645103888729423874', '支付成功', 'SUCCESS', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424866', '-1', '1645103888729423874', '支付成功', 'TRADE_SUCCESS', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424867', '-1', '1645103888729423874', '支付失败', 'PAYERROR', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424868', '-1', '1645103888729423874', '转入退款', 'REFUND', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424869', '-1', '1645103888729423874', '交易撤销', 'REVOKED', 'FRM', 104, NULL, 'NOT_DELETE', '2023-04-10 00:38:47', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424870', '-1', '1645103888729423874', '交易关闭', 'CLOSED', 'FRM', 105, NULL, 'NOT_DELETE', '2023-04-10 00:39:08', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424871', '-1', '1645103888729423874', '交易关闭', 'TRADE_CLOSED', 'FRM', 106, NULL, 'NOT_DELETE', '2023-04-10 01:02:18', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729424872', '-1', '1645103888729423874', '交易结束', 'TRADE_FINISHED', 'FRM', 107, NULL, 'NOT_DELETE', '2023-04-10 01:03:14', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729425876', '-1', '0', '订单退款状态', 'PAY_ORDER_REFUND_STATUS', 'FRM', 100, NULL, 'NOT_DELETE', '2023-04-10 00:36:17', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729425920', '-1', '1645103888729425876', '退款处理中', 'REFUND_PENDING', 'FRM', 101, NULL, 'NOT_DELETE', '2023-04-10 00:36:35', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729425921', '-1', '1645103888729425876', '退款成功', 'REFUND_SUCCESS', 'FRM', 102, NULL, 'NOT_DELETE', '2023-04-10 00:36:52', '1543837863788879871', NULL, NULL);
+INSERT INTO `DEV_DICT` VALUES ('1645103888729425922', '-1', '1645103888729425876', '退款失败', 'REFUND_FAIL', 'FRM', 102, NULL, 'NOT_DELETE', '2023-04-10 00:36:52', '1543837863788879871', NULL, NULL);
+
+-- ----------------------------
+-- 更新原有的两个菜单
+-- ----------------------------
+UPDATE `SYS_RESOURCE` SET `TENANT_ID` = '-1', `PARENT_ID` = '1548901111999773236', `TITLE` = '支付示例', `NAME` = 'zhiFuShiLi', `CODE` = 'mep5ficfau', `CATEGORY` = 'MENU', `MODULE` = '1548901111999770525', `MENU_TYPE` = 'MENU', `PATH` = '/pay/sample/index', `COMPONENT` = 'pay/sample/index', `ICON` = 'alert-outlined', `COLOR` = NULL, `SORT_CODE` = 39, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1548901111999773237';
+UPDATE `SYS_RESOURCE` SET `TENANT_ID` = '-1', `PARENT_ID` = '1548901111999773236', `TITLE` = '订单管理', `NAME` = 'dingDanGuanLi', `CODE` = '7x4pc5az81', `CATEGORY` = 'MENU', `MODULE` = '1548901111999770525', `MENU_TYPE` = 'MENU', `PATH` = '/pay/order', `COMPONENT` = 'pay/order/index', `ICON` = 'clear-outlined', `COLOR` = NULL, `SORT_CODE` = 40, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1548901111999773238';
+
+-- ----------------------------
+-- 更新和增加配置
+-- ----------------------------
+UPDATE `DEV_CONFIG` SET `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_ALI_APP_ID', `CONFIG_VALUE` = '支付宝支付应用id', `CATEGORY` = 'PAY_ALI', `REMARK` = '支付宝支付应用id', `SORT_CODE` = 50, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967595';
+UPDATE `DEV_CONFIG` SET `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_ALI_PRIVATE_KEY', `CONFIG_VALUE` = '支付宝支付私钥', `CATEGORY` = 'PAY_ALI', `REMARK` = '支付宝支付私钥', `SORT_CODE` = 51, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967596';
+UPDATE `DEV_CONFIG` SET `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_ALI_CERT_PATH', `CONFIG_VALUE` = '支付宝支付证书位置', `CATEGORY` = 'PAY_ALI', `REMARK` = '支付宝支付证书位置', `SORT_CODE` = 52, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967597';
+UPDATE `DEV_CONFIG` SET `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_ALI_ROOT_CERT_PATH', `CONFIG_VALUE` = '支付宝支付根证书位置', `CATEGORY` = 'PAY_ALI', `REMARK` = '支付宝支付根证书位置', `SORT_CODE` = 53, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967598';
+UPDATE `DEV_CONFIG` SET `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_ALI_APP_CERT_PATH', `CONFIG_VALUE` = '支付宝支付应用证书位置', `CATEGORY` = 'PAY_ALI', `REMARK` = '支付宝支付应用证书位置', `SORT_CODE` = 54, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967599';
+UPDATE `DEV_CONFIG` SET `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_ALI_SERVER_URL', `CONFIG_VALUE` = '支付宝支付网关', `CATEGORY` = 'PAY_ALI', `REMARK` = '支付宝支付网关', `SORT_CODE` = 55, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967600';
+UPDATE `DEV_CONFIG` SET `ID` = '1554740179362967701', `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_WX_APP_ID', `CONFIG_VALUE` = '微信支付应用id', `CATEGORY` = 'PAY_WX', `REMARK` = '微信支付应用id', `SORT_CODE` = 58, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967601';
+UPDATE `DEV_CONFIG` SET `ID` = '1554740179362967702', `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_WX_APP_SECRET', `CONFIG_VALUE` = '微信支付公众号AppSecret', `CATEGORY` = 'PAY_WX', `REMARK` = '微信支付公众号AppSecret', `SORT_CODE` = 59, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967602';
+UPDATE `DEV_CONFIG` SET `ID` = '1554740179362967703', `TENANT_ID` = '-1', `CONFIG_KEY` = 'QL_PAY_WX_MCH_ID', `CONFIG_VALUE` = '微信支付商户号', `CATEGORY` = 'PAY_WX', `REMARK` = '微信支付商户号', `SORT_CODE` = 60, `EXT_JSON` = NULL, `DELETE_FLAG` = 'NOT_DELETE', `CREATE_TIME` = NULL, `CREATE_USER` = NULL, `UPDATE_TIME` = NULL, `UPDATE_USER` = NULL WHERE `ID` = '1554740179362967603';
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967601', '-1', 'QL_PAY_ALI_MCH_USER_ID', '支付宝支付商家用户id', 'PAY_ALI', '支付宝支付商家用户id', 56, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967602', '-1', 'QL_PAY_ALI_NOTIFY_URL', '支付宝支付回调地址', 'PAY_ALI', '支付宝支付回调地址', 57, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967704', '-1', 'QL_PAY_WX_MCH_KEY', '微信支付商户V2密钥', 'PAY_WX', '微信支付商户V2密钥', 61, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967705', '-1', 'QL_PAY_WX_KEY_PATH', '微信支付p12证书路径', 'PAY_WX', '微信支付p12证书路径', 62, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967706', '-1', 'QL_PAY_WX_PRIVATE_KEY_PATH', '微信支付apiClientKey路径', 'PAY_WX', '微信支付apiClientKey路径', 63, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967707', '-1', 'QL_PAY_WX_PRIVATE_CERT_PATH', '微信支付apiClientCert路径', 'PAY_WX', '微信支付apiClientCert路径', 64, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967708', '-1', 'QL_PAY_WX_CERT_SERIAL_NO', '微信支付ApiV3证书序列号值', 'PAY_WX', '微信支付ApiV3证书序列号值', 65, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967709', '-1', 'QL_PAY_WX_API_V3_KEY', '微信支付ApiV3密钥值', 'PAY_WX', '微信支付ApiV3密钥值', 66, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967710', '-1', 'QL_PAY_WX_NOTIFY_URL', '微信支付回调地址', 'PAY_WX', '微信支付回调地址', 67, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);
+INSERT INTO `DEV_CONFIG` VALUES ('1554740179362967711', '-1', 'QL_PAY_WX_REFUND_NOTIFY_URL', '微信支付退款回调地址', 'PAY_WX', '微信支付退款回调地址', 68, NULL, 'NOT_DELETE', NULL, NULL, NULL, NULL);

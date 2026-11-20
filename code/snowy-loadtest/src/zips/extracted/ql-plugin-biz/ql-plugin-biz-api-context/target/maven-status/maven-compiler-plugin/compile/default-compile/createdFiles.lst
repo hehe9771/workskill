@@ -1,0 +1,8 @@
+vip/ql/biz/api/context/ShopPhysicalCouponApiContextBean.class
+vip/ql/biz/api/context/MarketingCouponApiContextBean.class
+vip/ql/biz/api/context/FinanceCurrencyConvertApiContextBean.class
+vip/ql/biz/api/context/MallMessageNotifyApiContextBean.class
+vip/ql/biz/api/context/transfer/BizOrgDirectorTransferApiContextBean.class
+vip/ql/biz/api/context/PayMethodMetaApiContextBean.class
+vip/ql/biz/api/context/transfer/BizOrgDirectorRemoteTransferProvider.class
+vip/ql/biz/api/context/MemberUserExtApiContextBean.class

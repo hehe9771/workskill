@@ -1,0 +1,7 @@
+vip/ql/member/api/context/MemberPointsApiContextBean.class
+vip/ql/member/api/context/MemberRefundFundQueryApiContextBean.class
+vip/ql/member/api/context/MemberSubsidyQueryApiContextBean.class
+vip/ql/member/api/context/MemberRoleApplyCertSyncApiContextBean.class
+vip/ql/member/api/context/MemberCheckoutApiContextBean.class
+vip/ql/member/api/context/MemberProfileApiContextBean.class
+vip/ql/member/api/context/MemberWalletApiContextBean.class

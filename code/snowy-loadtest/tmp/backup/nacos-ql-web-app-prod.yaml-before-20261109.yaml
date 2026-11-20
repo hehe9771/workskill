@@ -1,0 +1,366 @@
+#########################################
+# server configuration
+#########################################
+server:
+  port: 9101
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  tomcat:
+    uri-encoding: UTF-8
+
+#########################################
+# spring profiles configuration
+#########################################
+spring:
+
+  #########################################
+  # multipart configuration
+  #########################################
+  servlet:
+    multipart:
+      max-request-size: 100MB
+      max-file-size: 100MB
+
+  #########################################
+  # mvc configuration
+  #########################################
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+  #########################################
+  # main configuration
+  #########################################
+  main:
+    allow-circular-references: true
+
+  rabbitmq:
+    host: "${SPRING_RABBITMQ_HOST}"
+    port: "${SPRING_RABBITMQ_PORT:5672}"
+    username: "${SPRING_RABBITMQ_USERNAME}"
+    password: "${SPRING_RABBITMQ_PASSWORD}"
+    virtual-host: "${SPRING_RABBITMQ_VIRTUAL_HOST:/}"
+
+
+  #########################################
+  # boot configuration
+  #########################################
+  boot:
+    admin:
+      client:
+        url: http://localhost:9001
+        instance:
+          # 默认使用的是主机名注册，改为使用ip注册
+          prefer-ip: true
+
+  #########################################
+  # cloud configuration
+  #########################################
+  cloud:
+    loadbalancer:
+      ribbon:
+        enabled: false
+      cache:
+        enabled: true
+        caffeine:
+          spec: initialCapacity=500,expireAfterWrite=5s
+    nacos:
+      discovery:
+        server-addr: "${QL_NACOS_ADDR}"
+        namespace: ${spring.cloud.nacos.config.namespace}
+        group: ${spring.cloud.nacos.config.group}
+        username: "${QL_NACOS_USERNAME}"
+        password: "${QL_NACOS_PASSWORD}"
+
+  #########################################
+  # datasource configuration
+  #########################################
+
+  # mysql
+  datasource:
+    dynamic:
+      datasource:
+        master:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: "${QL_DB_URL}"
+          username: "${QL_DB_USERNAME}"
+          password: "${QL_DB_PASSWORD}"
+      strict: true
+
+      # oracle
+      #  datasource:
+      #    dynamic:
+      #      datasource:
+      #        master:
+      #          driver-class-name: oracle.jdbc.driver.OracleDriver
+      #          url: jdbc:oracle:thin:@//127.0.0.1:1521/XE?remarksReporting=true
+      #          username: QL
+      #          password: 12345678
+      #      strict: true
+
+      # mssql
+      #  datasource:
+      #    dynamic:
+      #      datasource:
+      #        master:
+      #          driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+      #          url: jdbc:sqlserver://localhost:1433;DatabaseName=QL
+      #          username: sa
+      #          password: 12345678
+      #      strict: true
+
+      # dm database
+      #  datasource:
+      #    dynamic:
+      #      datasource:
+      #        master:
+      #          driver-class-name: dm.jdbc.driver.DmDriver
+      #          url: jdbc:dm://localhost:5236/SYSDBA
+      #          username: SYSDBA
+      #          password: SYSDBA
+      #      strict: true
+
+      # kingbase database
+      #  datasource:
+      #    dynamic:
+      #      datasource:
+      #        master:
+      #          driver-class-name: com.kingbase8.Driver
+      #          url: jdbc:kingbase8://localhost:54321/ql
+      #          username: SYSTEM
+      #          password: 123456
+      #      strict: true
+
+      # druid global configuration
+      public-key: MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAMWiTVtdXFVrgFHDDKELZM0SywkWY3KjugN90eY5Sogon1j8Y0ClPF7nx3FuE7pAeBKiv7ChIS0vvx/59WUpKmUCAwEAAQ==
+      druid:
+        initial-size: 10
+        max-active: 50
+        min-idle: 10
+        max-wait: 60000
+        pool-prepared-statements: true
+        max-pool-prepared-statement-per-connection-size: 20
+        validation-query-timeout: 2000
+        test-on-borrow: false
+        test-on-return: false
+        test-while-idle: true
+        time-between-eviction-runs-millis: 6000
+        min-evictable-idle-time-millis: 300000
+        filters: stat
+        break-after-acquire-failure: false
+        filter:
+          stat:
+            enabled: true
+            log-slow-sql: true
+            slow-sql-millis: 500
+            merge-sql: true
+
+    # druid monitor configuration
+    druid:
+      stat-view-servlet:
+        enabled: true
+        login-username: "${QL_DRUID_ADMIN_USERNAME}"
+        login-password: "${QL_DRUID_ADMIN_PASSWORD}"
+        allow: ""
+
+  #########################################
+  # jackson configuration
+  #########################################
+  jackson:
+    time-zone: GMT+8
+    date-format: yyyy-MM-dd HH:mm:ss
+    locale: zh_CN
+
+  #########################################
+  # redis configuration
+  #########################################
+  data:
+    redis:
+      database: 1
+      host: "${QL_REDIS_HOST}"
+      port: 6379
+      password: "${QL_REDIS_PASSWORD}"
+      timeout: 10s
+      lettuce:
+        pool:
+          max-active: 200
+          max-wait: -1ms
+          max-idle: 10
+          min-idle: 0
+
+#########################################
+# 生产仅暴露健康状态和基础应用信息
+#########################################
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,info"
+  endpoint:
+    health:
+      show-details: "NEVER"
+
+#########################################
+# mybatis-plus configuration
+#########################################
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    enable-sql-runner: true
+    db-config:
+      id-type: ASSIGN_ID
+      logic-delete-field: DELETE_FLAG
+      logic-delete-value: DELETED
+      logic-not-delete-value: NOT_DELETE
+  mapper-locations: classpath*:vip/ql/**/mapping/*.xml,com/bstek/**/mapping/*.xml
+  type-handlers-package: vip.ql.common.handler
+
+#########################################
+# easy-trans configuration
+#########################################
+easy-trans:
+  is-enable-redis: true
+  is-enable-global: true
+  is-enable-tile: true
+  is-enable-cloud: false
+
+#########################################
+# sa-token configuration
+#########################################
+sa-token:
+  token-name: token
+  timeout: 2592000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  max-login-count: -1
+  token-style: random-32
+  jwt-secret-key: ${QL_SA_JWT_SECRET}
+  is-log: false
+  is-print: false
+
+  # sa-token alone-redis configuration
+  alone-redis:
+    database: 2
+    host: ${spring.data.redis.host}
+    port: ${spring.data.redis.port}
+    password: "${QL_REDIS_PASSWORD}"
+    timeout: ${spring.data.redis.timeout}
+    lettuce:
+      pool:
+        max-active: ${spring.data.redis.lettuce.pool.max-active}
+        max-wait: ${spring.data.redis.lettuce.pool.max-wait}
+        max-idle: ${spring.data.redis.lettuce.pool.max-idle}
+        min-idle: ${spring.data.redis.lettuce.pool.min-idle}
+
+  # sso configuration
+  sso-client:
+    client:
+    auth-url:
+    signout-url:
+    push-url:
+    secret-key: "${QL_SSO_CLIENT_SECRET_KEY}"
+
+#########################################
+# knife4j configuration
+#########################################
+knife4j:
+  enable: true
+  production: true
+  basic:
+    enable: false
+    username: "${QL_KNIFE4J_USERNAME}"
+    password: "${QL_KNIFE4J_PASSWORD}"
+  setting:
+    enableOpenApi: false
+    enableSwaggerModels: false
+    enableFooter: false
+    enableFooterCustom: true
+    footerCustomContent: Apache License 2.0 | Copyright 2022-[QL](https://www.xiaonuo.vip)
+
+# knife4j doc groups
+springdoc:
+  default-flat-param-object: true
+  paths-to-exclude:
+    - /feign/**
+    - /easyTrans/**
+    - /error
+    - /errorView
+  group-configs:
+    - group: QL-PLUGIN-AUTH
+      display-name: 认证模块
+      packages-to-scan: vip.ql.auth
+    - group: QL-PLUGIN-DBS
+      display-name: 数据源模块
+      packages-to-scan: vip.ql.dbs
+    - group: QL-PLUGIN-DEV
+      display-name: 开发工具模块
+      packages-to-scan: vip.ql.dev
+    - group: QL-PLUGIN-GEN
+      display-name: 代码生成模块
+      packages-to-scan: vip.ql.gen
+    - group: QL-PLUGIN-MOBILE
+      display-name: 移动端模块
+      packages-to-scan: vip.ql.mobile
+    - group: QL-PLUGIN-SYS
+      display-name: 系统管理模块
+      packages-to-scan: vip.ql.sys
+
+#########################################
+# camunda configuration
+#########################################
+camunda:
+  bpm:
+    database:
+      schema-update: true
+    auto-deployment-enabled: false
+    job-execution:
+      enabled: true
+    eventing:
+      history: false
+    metrics:
+      enabled: false
+    generic-properties:
+      properties:
+        enforce-history-time-to-live: false
+
+#########################################
+# ql configuration
+#########################################
+ql:
+  id:
+    worker-id: 1
+    datacenter-id: 1
+  # 临时：未开通短信通道时，手机验证码固定为 123456 且不真实发送；开通后改为 false
+  auth:
+    sms-valid-code-mock: false
+  config:
+    # common configuration
+    common:
+      backend-url: http://localhost:9101
+      # 对外可访问的文件下载前缀（经网关），勿用 localhost
+      file-url: https://qladminsuper.juqinglan.com/api/webapp
+
+    # plugin ten configuration
+    ten:
+      enabled: true
+      ignore-table-names: shop_config_region
+      ten-id-column-name: TENANT_ID
+      default-ten-id: -1
+      default-ten-code: ql
+
+    # plugin dom configuration
+    dom:
+      auth-table-name-prefixes: SYS_ORG,SYS_POSITION,SYS_USER,BIZ_
+
+# plugin dev-sms configuration
+sms-oa:
+  config-type: yaml
+  core-pool-size: 20
+  queue-capacity: 20
+  max-pool-size: 20

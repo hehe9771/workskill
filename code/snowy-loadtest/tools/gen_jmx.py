@@ -3,6 +3,7 @@
 
 用法: python gen_jmx.py <out.jmx>
 """
+import os
 import sys
 import xml.etree.ElementTree as ET
 
@@ -76,13 +77,14 @@ def jmeter_test_plan():
         ("host", "${__P(host,127.0.0.1)}"),
         ("port", "${__P(port,80)}"),
         ("scheme", "${__P(scheme,http)}"),
-        ("withdraw_money", "${__P(withdraw_money,100.00)}"),
+        ("withdraw_money", "${__P(withdraw_money,30.00)}"),
         ("detail_id", "${__P(detail_id,1)}"),
         ("signin_account", "${__P(signin_account,BALANCE)}"),
         ("browse_prefix", "${__P(browse_prefix,/api/bizapp)}"),
         ("payee_id", "${__P(payee_id,)}"),
         ("token", ""),
         ("needRelogin", "true"),
+        ("loginBlockedUntil", "0"),
     ]:
         arg(coll, k, v)
     sp(plan, "TestPlan.user_define_classpath", "")
@@ -104,6 +106,8 @@ def jmeter_test_plan():
     hcoll = E("collectionProp", name="HeaderManager.headers")
     jheader(hcoll, "Content-Type", "application/json")
     jheader(hcoll, "token", "${token}")
+    jheader(hcoll, "X-Forwarded-For", "${__P(client_ip,47.93.113.97)}")
+    jheader(hcoll, "X-Real-IP", "${__P(client_ip,47.93.113.97)}")
     hm.append(hcoll)
 
     tg = E("ThreadGroup", guiclass="ThreadGroupGui", testclass="ThreadGroup", testname="TG", enabled="true")
@@ -139,9 +143,13 @@ def perEngine = ctx.getThreadGroup().getNumThreads()
 def idx = ((engine - 1) * perEngine) + ctx.getThreadNum()
 if (idx < 0) { throw new IllegalStateException('negative account index: ' + idx) }
 idx = idx % lines.size()
-def parts = lines[idx].split(',', 2)
+def parts = lines[idx].split(',', 3)
+if (parts.length < 3 || parts[2].trim().length() == 0) {
+    throw new IllegalStateException('payeeId missing for account: ' + parts[0])
+}
 vars.put('account', parts[0].trim())
 vars.put('password', parts[1].trim())
+vars.put('payee_id', parts[2].trim())
 vars.put('acctIndex', String.valueOf(idx))""")
     sp(bind, "parameters", "")
     sp(bind, "filename", "")
@@ -151,15 +159,30 @@ vars.put('acctIndex', String.valueOf(idx))""")
     pick = E("JSR223Sampler", guiclass="TestBeanGUI", testclass="JSR223Sampler", testname="pickAction", enabled="true")
     sp(pick, "scriptLanguage", "groovy")
     sp(pick, "script", """def r = Math.random() * 100
+def now = System.currentTimeMillis()
+def blockedUntil = 0L
+try { blockedUntil = Long.parseLong(vars.get('loginBlockedUntil') ?: '0') } catch (Exception e) { blockedUntil = 0L }
+def canLogin = now >= blockedUntil
 def token = vars.get('token')
 def need = vars.get('needRelogin')
+def wLogin = ((props.get('w_login') ?: '10') as int)
+def wBrowse = ((props.get('w_browse') ?: '35') as int)
+def wSignin = ((props.get('w_signin') ?: '35') as int)
 if (token == null || token.length() == 0 || 'true'.equals(need)) {
+    if (canLogin) {
+        vars.put('action', 'login')
+    } else if (r < wBrowse) {
+        vars.put('action', 'browse')
+    } else if (r < wBrowse + wSignin) {
+        vars.put('action', 'signin')
+    } else {
+        vars.put('action', 'withdraw')
+    }
+} else if (r < wLogin && canLogin) {
     vars.put('action', 'login')
-} else if (r < 10) {
-    vars.put('action', 'login')
-} else if (r < 45) {
+} else if (r < wLogin + wBrowse) {
     vars.put('action', 'browse')
-} else if (r < 80) {
+} else if (r < wLogin + wBrowse + wSignin) {
     vars.put('action', 'signin')
 } else {
     vars.put('action', 'withdraw')
@@ -231,6 +254,20 @@ vars.put('detailId', did)""")
         sp(j2, "JSONPostProcessor.defaultValues", default)
         return j2
 
+    def throughput_timer(name, tpm, calc_mode):
+        """按“每分钟样本数”限速；tpm 必须是字面数字（JMeter 该字段不做函数求值）。"""
+        t = E("ConstantThroughputTimer", guiclass="TestBeanGUI", testclass="ConstantThroughputTimer",
+              testname=name, enabled="true")
+        d = E("doubleProp", name="throughput")
+        d.text = str(tpm)
+        t.append(d)
+        i = E("intProp", name="calcMode")
+        i.text = str(calc_mode)
+        t.append(i)
+        return t
+
+    withdraw_tpm = int(os.environ.get('WITHDRAW_TPM', '0'))
+
     home_s, _ = simple_get("browse_home", "${browse_prefix}/shop/homeConfig/client")
     list_s, _ = simple_get("browse_list", "${browse_prefix}/shop/product/clientPage",
                            [("current", "1"), ("size", "10")])
@@ -274,7 +311,7 @@ vars.put('detailId', did)""")
 
     apply_if = E("IfController", guiclass="IfControllerPanel", testclass="IfController", testname="ifTrialOk", enabled="true")
     sp(apply_if, "IfController.condition",
-       '${__jexl3("${requestNo}" != "EMPTY" && "${requestNo}" != "",)}')
+       '${__jexl3("${requestNo}" != "EMPTY" && "${requestNo}" != "")}')
     bp(apply_if, "IfController.evaluateAll", False)
 
     apply_s = E("HTTPSamplerProxy", guiclass="HttpTestSampleGui", testclass="HTTPSamplerProxy",
@@ -293,6 +330,26 @@ vars.put('detailId', did)""")
     bp(apply_s, "HTTPSampler.use_keepalive", True)
     bp(apply_s, "HTTPSampler.postBodyRaw", True)
 
+    # ---- trial result gate: only apply when trial returned a requestNo ----
+    trial_ok = E("JSR223PostProcessor", guiclass="TestBeanGUI", testclass="JSR223PostProcessor",
+                 testname="setTrialOk", enabled="true")
+    sp(trial_ok, "scriptLanguage", "groovy")
+    sp(trial_ok, "script", """def rn = 'EMPTY'
+try {
+    def json = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+    if (json?.data?.requestNo != null) {
+        rn = json.data.requestNo.toString()
+    }
+} catch (Exception e) {
+    rn = 'EMPTY'
+}
+vars.put('requestNo', rn)
+vars.put('trialOk', (rn != 'EMPTY' && rn.length() > 0) ? 'true' : 'false')""")
+    sp(trial_ok, "parameters", "")
+    sp(trial_ok, "filename", "")
+    sp(trial_ok, "cacheKey", "")
+    bp(trial_ok, "cacheKey_1", True)
+
     # ---- afterRequest post-processor ----
     after = E("JSR223PostProcessor", guiclass="TestBeanGUI", testclass="JSR223PostProcessor",
               testname="afterRequest", enabled="true")
@@ -304,9 +361,15 @@ if (m.find()) { code = m.group(1) }
 if (code == '401') { vars.put('needRelogin', 'true') }
 if (prev.getSampleLabel() == 'login') {
     def tok = vars.get('token')
-    if (code == '200' && tok != null && tok != 'TOKEN_MISSING') { vars.put('needRelogin', 'false') }
+    if (code == '200' && tok != null && tok != 'TOKEN_MISSING') {
+        vars.put('needRelogin', 'false')
+        vars.put('loginBlockedUntil', '0')
+    } else {
+        vars.put('needRelogin', 'false')
+        vars.put('loginBlockedUntil', String.valueOf(System.currentTimeMillis() + 95000))
+    }
 }
-def bizKeys = ['今日签到次数已用完','暂无可用签到机会','签到次数已用完','奖池已抽完','请选择抽奖账户','请先绑定手机号','余额提现未开启','余额不足','提现金额不能低于最低限额','提现频次限制','请选择提现账户','提现账户不存在','请求过于频繁','业务繁忙','请90秒后再试','签到未开启']
+def bizKeys = ['今日签到次数已用完','暂无可用签到机会','签到次数已用完','奖池已抽完','请选择抽奖账户','请先绑定手机号','余额提现未开启','余额不足','提现金额不能低于最低限额','提现频次限制','请选择提现账户','提现账户不存在','请求过于频繁','业务繁忙','请90秒后再试','签到未开启','今日额度已用完','同一收款账户已有未完结的提现申请','同一IP','超过单笔支付宝最高提现金额','当前账号无法提现','当前身份暂不可提现','不在提现时间','超过每日提现金额上限','当前访问人数较多','该银行卡已绑定其他用户']
 def isBiz = bizKeys.any { resp.contains(it) }
 if (isBiz) {
     prev.setSuccessful(true)
@@ -346,6 +409,53 @@ vars.put('lastRespMsg', resp.length() > 200 ? resp.substring(0, 200) : resp)""")
     think_c = E("GenericController", guiclass="LogicControllerGui", testclass="GenericController",
                 testname="thinkLoop", enabled="true")
 
+    # ---- active threads monitor: 1 thread per engine, writes to InfluxDB ----
+    mon_tg = E("ThreadGroup", guiclass="ThreadGroupGui", testclass="ThreadGroup",
+               testname="TG_Monitor", enabled="true")
+    sp(mon_tg, "ThreadGroup.on_sample_error", "continue")
+    mon_lc = E("elementProp", name="ThreadGroup.main_controller", elementType="LoopController",
+               guiclass="LoopControlPanel", testclass="LoopController", testname="Loop Controller",
+               enabled="true")
+    bp(mon_lc, "LoopController.continue_forever", True)
+    sp(mon_lc, "LoopController.loops", "-1")
+    mon_tg.append(mon_lc)
+    sp(mon_tg, "ThreadGroup.num_threads", "1")
+    sp(mon_tg, "ThreadGroup.ramp_time", "0")
+    bp(mon_tg, "ThreadGroup.scheduler", True)
+    sp(mon_tg, "ThreadGroup.duration", "${__P(duration,600)}")
+    sp(mon_tg, "ThreadGroup.delay", "")
+    bp(mon_tg, "ThreadGroup.same_user_on_next_iteration", False)
+
+    mon_timer = E("ConstantTimer", guiclass="ConstantTimerGui", testclass="ConstantTimer",
+                  testname="MonitorEvery5s", enabled="true")
+    sp(mon_timer, "ConstantTimer.delay", "5000")
+
+    mon_s = E("JSR223Sampler", guiclass="TestBeanGUI", testclass="JSR223Sampler",
+              testname="monitor_activeThreads", enabled="true")
+    sp(mon_s, "scriptLanguage", "groovy")
+    sp(mon_s, "script", """try {
+    def raw = org.apache.jmeter.threads.JMeterContextService.getNumberOfThreads()
+    def n = raw > 0 ? raw - 1 : 0
+    def engine = System.getProperty('engine_id') ?: '1'
+    def url = props.get('influxdb_url') ?: 'http://127.0.0.1:8086/write?db=jmeter'
+    def conn = new URL(url).openConnection()
+    conn.requestMethod = 'POST'
+    conn.doOutput = true
+    conn.setConnectTimeout(2000)
+    conn.setReadTimeout(2000)
+    conn.setRequestProperty('Content-Type', 'text/plain')
+    conn.outputStream.withWriter('UTF-8') { w ->
+        w.write("active_threads,application=snowy-loadtest,engine=${engine} value=${n}i\\n")
+    }
+    conn.responseCode
+} catch (Exception e) {
+    log.warn('activeThreads write failed: ' + e.message)
+}""")
+    sp(mon_s, "parameters", "")
+    sp(mon_s, "filename", "")
+    sp(mon_s, "cacheKey", "")
+    bp(mon_s, "cacheKey_1", True)
+
     tg_children = [
         (once, [(bind, None)]),
         (think_c, [(timer, None), (pick, None)]),
@@ -357,7 +467,9 @@ vars.put('lastRespMsg', resp.length() > 200 ? resp.substring(0, 200) : resp)""")
                 (detail_s, None),
             ])]),
             (signin_c, [(sign_s, None)]),
-            (wd_c, [(trial_s, [(extractor("extractRequestNo", "requestNo", "$.data.requestNo", "EMPTY"), None)]),
+            (wd_c, [(trial_s, ([(throughput_timer("withdrawPacing", withdraw_tpm, 1), None)]
+                               if withdraw_tpm > 0 else [])
+                              + [(extractor("extractRequestNo", "requestNo", "$.data.requestNo", "EMPTY"), None)]),
                     (apply_if, [(apply_s, None)])]),
         ]),
         (after, None),
@@ -368,6 +480,7 @@ vars.put('lastRespMsg', resp.length() > 200 ? resp.substring(0, 200) : resp)""")
             (d, None),
             (hm, None),
             (tg, tg_children),
+            (mon_tg, [(mon_timer, None), (mon_s, None)]),
             (bl, None),
         ])
     ]))

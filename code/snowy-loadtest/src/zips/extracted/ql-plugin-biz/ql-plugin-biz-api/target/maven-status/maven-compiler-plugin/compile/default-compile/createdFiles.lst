@@ -1,0 +1,10 @@
+vip/ql/biz/api/BizUserApi.class
+vip/ql/biz/package-info.class
+vip/ql/biz/api/MemberUserExtApi.class
+vip/ql/biz/api/BizOrgApi.class
+vip/ql/biz/api/param/MemberBalanceChangeParam.class
+vip/ql/biz/api/PayMethodMetaApi.class
+vip/ql/biz/api/BizOrgDirectorTransferApi.class
+vip/ql/biz/api/BizPositionApi.class
+vip/ql/biz/api/MallMessageNotifyApi.class
+vip/ql/biz/api/BizGroupApi.class

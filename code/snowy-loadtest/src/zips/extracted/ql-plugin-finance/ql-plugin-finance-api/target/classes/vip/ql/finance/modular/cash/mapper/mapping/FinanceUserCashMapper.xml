@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="vip.ql.finance.modular.cash.mapper.FinanceUserCashMapper">
+
+    <select id="selectSummary" resultType="vip.ql.finance.modular.cash.result.FinanceUserCashSummaryResult">
+        SELECT
+            IFNULL(SUM(CASE WHEN apply_status = 'PENDING' THEN 1 ELSE 0 END), 0) AS pendingCount,
+            IFNULL(SUM(CASE WHEN apply_status = 'PENDING' THEN money ELSE 0 END), 0) AS pendingAmount,
+            IFNULL(SUM(CASE WHEN create_time &gt;= #{todayStart} AND create_time &lt;= #{todayEnd} THEN money ELSE 0 END), 0) AS todayAmount,
+            IFNULL(SUM(CASE WHEN create_time &gt;= #{todayStart} AND create_time &lt;= #{todayEnd} THEN 1 ELSE 0 END), 0) AS todayCount,
+            IFNULL(SUM(CASE WHEN pay_status = 'PROCESSING' THEN money ELSE 0 END), 0) AS processingAmount,
+            IFNULL(SUM(CASE WHEN pay_status = 'PROCESSING' THEN 1 ELSE 0 END), 0) AS processingCount,
+            IFNULL(SUM(CASE WHEN apply_status = 'APPROVED' AND pay_status = 'FAILED' THEN money ELSE 0 END), 0) AS failedAmount,
+            IFNULL(SUM(CASE WHEN apply_status = 'APPROVED' AND pay_status = 'FAILED' THEN 1 ELSE 0 END), 0) AS failedCount,
+            IFNULL(SUM(CASE WHEN create_time &gt;= #{monthStart} AND create_time &lt;= #{monthEnd} THEN money ELSE 0 END), 0) AS monthAmount,
+            IFNULL(SUM(CASE WHEN create_time &gt;= #{monthStart} AND create_time &lt;= #{monthEnd} THEN 1 ELSE 0 END), 0) AS monthCount
+        FROM finance_user_cash
+        WHERE delete_flag = 'NOT_DELETE'
+    </select>
+
+    <select id="selectMemberBalanceForUpdate" resultType="java.math.BigDecimal">
+        SELECT IFNULL(balance, 0)
+        FROM member_user_ext
+        WHERE id = #{userId}
+          AND delete_flag = 'NOT_DELETE'
+        LIMIT 1 FOR UPDATE
+    </select>
+
+    <update id="decreaseMemberBalance">
+        UPDATE member_user_ext
+        SET balance = IFNULL(balance, 0) - #{amount},
+            update_time = NOW()
+        WHERE id = #{userId}
+          AND delete_flag = 'NOT_DELETE'
+          AND IFNULL(balance, 0) &gt;= #{amount}
+    </update>
+
+    <update id="increaseMemberBalance">
+        UPDATE member_user_ext
+        SET balance = IFNULL(balance, 0) + #{amount},
+            update_time = NOW()
+        WHERE id = #{userId}
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="approvePending">
+        UPDATE finance_user_cash
+        SET apply_status = 'APPROVED',
+            pay_status = 'PROCESSING',
+            pay_attempt = IFNULL(pay_attempt, 1),
+            audit_user = #{auditUser},
+            audit_remark = #{auditRemark},
+            actual_money = IFNULL(actual_money, money - IFNULL(service_fee, 0)),
+            update_time = NOW()
+        WHERE id = #{id}
+          AND apply_status = 'PENDING'
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="rejectPending">
+        UPDATE finance_user_cash
+        SET apply_status = 'REJECTED',
+            audit_user = #{auditUser},
+            audit_remark = #{auditRemark},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND apply_status = 'PENDING'
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="cancelPending">
+        UPDATE finance_user_cash
+        SET apply_status = 'CANCELED',
+            audit_user = #{auditUser},
+            audit_remark = #{auditRemark},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND apply_status = 'PENDING'
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="transitionToPayProcessing">
+        UPDATE finance_user_cash
+        SET pay_status = 'PROCESSING',
+            pay_attempt =
+            <choose>
+                <when test="incrementAttempt">IFNULL(pay_attempt, 1) + 1</when>
+                <otherwise>IFNULL(pay_attempt, 1)</otherwise>
+            </choose>,
+            <if test="payChannel != null and payChannel != ''">pay_channel = #{payChannel},</if>
+            <if test="payChannelNo != null and payChannelNo != ''">pay_channel_no = #{payChannelNo},</if>
+            <if test="serviceFeeFlowNo != null and serviceFeeFlowNo != ''">service_fee_flow_no = #{serviceFeeFlowNo},</if>
+            pay_fail_reason = NULL,
+            update_time = NOW()
+        WHERE id = #{id}
+          AND apply_status = 'APPROVED'
+          AND pay_status = #{expectedPayStatus}
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="updateProcessingPayInfo">
+        UPDATE finance_user_cash
+        <set>
+            <if test="payChannel != null and payChannel != ''">pay_channel = #{payChannel},</if>
+            <if test="payChannelNo != null and payChannelNo != ''">pay_channel_no = #{payChannelNo},</if>
+            <if test="serviceFeeFlowNo != null and serviceFeeFlowNo != ''">service_fee_flow_no = #{serviceFeeFlowNo},</if>
+            pay_fail_reason = NULL,
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+          AND apply_status = 'APPROVED'
+          AND pay_status = 'PROCESSING'
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="bindAlipayOutBizNo">
+        UPDATE finance_user_cash
+        SET alipay_out_biz_no = #{outBizNo},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND delete_flag = 'NOT_DELETE'
+          AND (alipay_out_biz_no IS NULL OR alipay_out_biz_no = #{outBizNo})
+    </update>
+
+    <update id="completePay">
+        UPDATE finance_user_cash
+        SET pay_status = 'COMPLETED',
+            <if test="payChannel != null and payChannel != ''">pay_channel = #{payChannel},</if>
+            <if test="payChannelNo != null and payChannelNo != ''">pay_channel_no = #{payChannelNo},</if>
+            <if test="serviceFeeFlowNo != null and serviceFeeFlowNo != ''">service_fee_flow_no = #{serviceFeeFlowNo},</if>
+            pay_fail_reason = NULL,
+            pay_finish_time = NOW(),
+            update_time = NOW()
+        WHERE id = #{id}
+          AND apply_status = 'APPROVED'
+          AND pay_status IN ('WAIT', 'PROCESSING')
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+    <update id="failPay">
+        UPDATE finance_user_cash
+        SET pay_status = 'FAILED',
+            pay_fail_reason = #{payFailReason},
+            update_time = NOW()
+        WHERE id = #{id}
+          AND apply_status = 'APPROVED'
+          AND pay_status IN ('WAIT', 'PROCESSING')
+          AND delete_flag = 'NOT_DELETE'
+    </update>
+
+</mapper>

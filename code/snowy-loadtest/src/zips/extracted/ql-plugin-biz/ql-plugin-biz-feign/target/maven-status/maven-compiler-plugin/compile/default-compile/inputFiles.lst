@@ -1,0 +1,10 @@
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/BizMallMessageExpireFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/BizOrgDirectorTransferFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/FinanceCurrencyConvertFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/MallMessageNotifyFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/MarketingCouponFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/MemberUserExtFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/PayMethodMetaFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/ShopConfigTradeScheduledFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/ShopPhysicalCouponFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-biz/ql-plugin-biz-feign/src/main/java/vip/ql/biz/feign/result/TradeScheduledRunResult.java

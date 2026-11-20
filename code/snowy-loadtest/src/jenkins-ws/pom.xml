@@ -1,0 +1,1527 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>vip.ql</groupId>
+    <artifactId>ql-cloud</artifactId>
+    <name>ql-cloud</name>
+    <version>3.0.0</version>
+    <description>ql-cloud快速开发平台</description>
+    <packaging>pom</packaging>
+
+<!--    <parent>-->
+<!--        <groupId>org.springframework.boot</groupId>-->
+<!--        <artifactId>spring-boot-starter-parent</artifactId>-->
+<!--        <version>3.2.1</version>-->
+<!--    </parent>-->
+
+    <properties>
+        <!-- maven base -->
+        <java.version>17</java.version>
+        <maven.compiler.plugin.version>3.12.1</maven.compiler.plugin.version>
+        <maven.source.plugin>3.3.0</maven.source.plugin>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- 默认跑测试；发布脚本显式 -DskipTests -->
+        <skipTests>false</skipTests>
+
+        <!-- ql-base -->
+        <ql.version>3.0.0</ql.version>
+        <spring.boot-version>3.5.9</spring.boot-version>
+        <spring-framework.version>6.2.15</spring-framework.version>
+        <spring.cloud-version>2025.0.0</spring.cloud-version>
+        <spring.cloud.bootstrap-version>4.1.2</spring.cloud.bootstrap-version>
+        <spring.cloud.alibaba-version>2023.0.3.3</spring.cloud.alibaba-version>
+        <spring.boot.admin-version>3.4.7</spring.boot.admin-version>
+        <springfox.version>3.0.0</springfox.version>
+        <nacos.client.version>2.2.1</nacos.client.version>
+
+        <!-- 锁定依赖版本号 -->
+        <awssdk.version>2.20.0</awssdk.version>
+        <ali.oss.version>3.15.1</ali.oss.version>
+        <aliyun.sdk.dm.version>3.3.1</aliyun.sdk.dm.version>
+        <aliyun.sdk.dysmsapi.version>2.0.24</aliyun.sdk.dysmsapi.version>
+        <aliyun.sdk.ecs.version>3.1.0</aliyun.sdk.ecs.version>
+        <bcprov.jdk15on.version>1.70</bcprov.jdk15on.version>
+        <beetl.version>1.2.40.Beetl.RELEASE</beetl.version>
+        <checker.qual.version>3.31.0</checker.qual.version>
+        <camunda.version>7.20.0</camunda.version>
+        <groovy.version>3.0.25</groovy.version>
+        <jython.version>2.7.3</jython.version>
+        <commons.beanutils.version>1.9.4</commons.beanutils.version>
+        <commons.compress.version>1.22</commons.compress.version>
+        <commons.pool2.version>2.12.0</commons.pool2.version>
+        <druid.version>1.2.21</druid.version>
+        <dynamic.datasource.version>4.3.1</dynamic.datasource.version>
+        <easy.trans.version>3.1.4</easy.trans.version>
+        <easyexcel.version>3.3.3</easyexcel.version>
+        <json.flattener.version>0.16.4</json.flattener.version>
+        <zxing.version>3.5.3</zxing.version>
+        <bouncycastle.version>1.70</bouncycastle.version>
+        <easypoi.version>4.4.0</easypoi.version>
+        <fastjson.version>2.0.24</fastjson.version>
+        <gson.version>2.8.9</gson.version>
+        <guava.version>31.1-jre</guava.version>
+        <hutool.version>5.8.25</hutool.version>
+        <ijpay.version>2.9.10-17</ijpay.version>
+        <ip2region.version>2.7.0</ip2region.version>
+        <jackson.annotations.version>2.14.2</jackson.annotations.version>
+        <jackson.core.version>2.14.2</jackson.core.version>
+        <jackson.databind.version>2.14.2</jackson.databind.version>
+        <jackson.datatype.jdk8.version>2.14.2</jackson.datatype.jdk8.version>
+        <jackson.datatype.jsr310.version>2.14.2</jackson.datatype.jsr310.version>
+        <jackson.module.parameter.names.version>2.14.2</jackson.module.parameter.names.version>
+        <javax.mail.version>1.5.4</javax.mail.version>
+        <aliyun.mail.dm-version>1.0.6</aliyun.mail.dm-version>
+        <jettison.version>1.5.4</jettison.version>
+        <json.flattener.version>0.16.4</json.flattener.version>
+        <junit.version>4.13.2</junit.version>
+        <junit-jupiter-api.version>5.12.2</junit-jupiter-api.version>
+        <just.auth.version>1.16.6</just.auth.version>
+        <knife4j.version>4.5.0</knife4j.version>
+        <logback.classic.version>1.5.18</logback.classic.version>
+        <lombok.versin>1.18.30</lombok.versin>
+        <minio.version>8.5.2</minio.version>
+        <mybatis.plus.version>3.5.5</mybatis.plus.version>
+        <mybatis.version>3.5.15</mybatis.version>
+        <mysql.connector.java.version>8.3.0</mysql.connector.java.version>
+        <postgres.connector.java.version>42.7.1</postgres.connector.java.version>
+        <dm.connector.java.version>8.1.3.62</dm.connector.java.version>
+        <kingbase.connector.java.version>8.6.0</kingbase.connector.java.version>
+        <oracle.connector.java.version>9.21.0.0</oracle.connector.java.version>
+        <oracle.nls.orai18n.version>23.3.0.23.09</oracle.nls.orai18n.version>
+        <mssql.connector.java.version>12.4.2.jre11</mssql.connector.java.version>
+        <nashorn-core.version>15.4</nashorn-core.version>
+        <netty.common.version>4.1.104.Final</netty.common.version>
+        <netty.handler.version>4.1.104.Final</netty.handler.version>
+        <oshi.core.version>6.4.11</oshi.core.version>
+        <pinyin.version>2.5.1</pinyin.version>
+        <protobuf.java.version>3.21.12</protobuf.java.version>
+        <sa.token.version>1.44.0</sa.token.version>
+        <smcrypto.version>0.3.2</smcrypto.version>
+        <snakeyaml.version>2.2</snakeyaml.version><!-- cloud使用2.0版本yaml存在冲突 -->
+        <spring.context.version>6.2.15</spring.context.version>
+        <spring.security.crypto.version>6.1.2</spring.security.crypto.version><!-- cloud使用6.0.2版本yaml存在冲突 -->
+        <ten.cos.version>5.6.199</ten.cos.version>
+        <x.file.storage.spring-version>2.1.0</x.file.storage.spring-version>
+        <ten.sdk.ses.version>3.1.944</ten.sdk.ses.version>
+        <aliyun.sdk.dysmsapi.version>2.0.24</aliyun.sdk.dysmsapi.version>
+        <ten.sdk.sms.version>3.1.893</ten.sdk.sms.version>
+        <sms4j.version>3.1.1</sms4j.version>
+        <tomcat.embed.core.version>10.1.17</tomcat.embed.core.version>
+        <kotlin.version>1.5.32</kotlin.version>
+        <urp.jackson-databind.version>2.17.0</urp.jackson-databind.version>
+        <urp.jackson-mapper-asl.version>1.9.11</urp.jackson-mapper-asl.version>
+        <urp.antlr4.runtime.version>4.9.2</urp.antlr4.runtime.version>
+        <urp.itextpdf.version>5.5.13</urp.itextpdf.version>
+        <urp.poi.ooxml.version>4.1.2</urp.poi.ooxml.version>
+        <urp.poi.scratchpad.version>4.1.2</urp.poi.scratchpad.version>
+        <urp.ooxml.schemas.version>1.4</urp.ooxml.schemas.version>
+        <urp.zxing.core.version>3.3.1</urp.zxing.core.version>
+        <urp.velocity.version>1.7</urp.velocity.version>
+        <urp.commons.lang.version>3.5</urp.commons.lang.version>
+        <urp.commons.io.version>2.15.1</urp.commons.io.version>
+        <urp.commons.fileupload.version>2.0.0-M1</urp.commons.fileupload.version>
+        <urp.commons.beanutils.core.version>1.8.3</urp.commons.beanutils.core.version>
+        <urp.dom4j.version>1.6.1</urp.dom4j.version>
+        <wx.pay.version>4.8.0</wx.pay.version>
+
+        <!-- ql-xxl-job-app -->
+        <xxljob.version>2.4.0</xxljob.version>
+        <mybatis-spring-boot-starter.version>2.3.0</mybatis-spring-boot-starter.version>
+
+    </properties>
+
+    <modules>
+        <!-- 基础开发模块 -->
+        <module>ql-base</module>
+
+        <!-- 业务应用启动模块 -->
+        <module>ql-modules</module>
+
+        <!-- 业务插件模块 -->
+        <module>ql-plugin</module>
+
+        <!-- 依赖服务启动模块 -->
+        <module>ql-server</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies><dependency><groupId>vip.ql</groupId><artifactId>ql-plugin-advertise-api</artifactId><version>${ql.version}</version></dependency><dependency><groupId>vip.ql</groupId><artifactId>ql-plugin-advertise-func</artifactId><version>${ql.version}</version></dependency><dependency><groupId>vip.ql</groupId><artifactId>ql-plugin-advertise-feign</artifactId><version>${ql.version}</version></dependency><dependency><groupId>vip.ql</groupId><artifactId>ql-plugin-advertise-feign-provider</artifactId><version>${ql.version}</version></dependency>
+            <!-- ql-cloud-inner-start -->
+            <!-- ql-common -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-common</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-auth-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-auth-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-auth-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-auth-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-auth-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-auth-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-auth-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-auth-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-auth-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-auth-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-biz-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-biz-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-biz-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-biz-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-biz-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-biz-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-biz-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-biz-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-biz-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-biz-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mq-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mq-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mq-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mq-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-legacy-sync-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-legacy-sync-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-content-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-content-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-content-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-content-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-storepartner-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-storepartner-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-storepartner-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-storepartner-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-signin-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-signin-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-signin-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-signin-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-signin-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-signin-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-signin-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-signin-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-signin-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-signin-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-cs-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-cs-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-order-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-order-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-order-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-order-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-order-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-order-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-order-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-order-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-order-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-order-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-operations-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-operations-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-operations-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-operations-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-role-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-role-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-role-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-role-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-supplier-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-supplier-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-supplier-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-supplier-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-shopconfig-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-shopconfig-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-shopconfig-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-shopconfig-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-logistics-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-logistics-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-logistics-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-logistics-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-delivery-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-delivery-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-delivery-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-delivery-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-marketing-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-marketing-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-marketing-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-marketing-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-finance-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-finance-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-finance-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-finance-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-finance-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-finance-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-finance-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-finance-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-finance-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-finance-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-investment-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-investment-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-investment-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-investment-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-investment-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-investment-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-investment-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-investment-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-investment-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-investment-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-shop-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-shop-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-shop-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-shop-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+            <!-- ql-plugin-member-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-member-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-member-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-member-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-member-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-member-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-member-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-member-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-member-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-member-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-client-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-client-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-client-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-client-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-client-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-client-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-client-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-client-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-client-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-client-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dev-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dev-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dev-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dev-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dev-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dev-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dev-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dev-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dev-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dev-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-gen-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-gen-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-gen-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-gen-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mobile-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mobile-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mobile-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mobile-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mobile-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mobile-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mobile-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mobile-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mobile-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mobile-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-sys-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-sys-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-sys-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-sys-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-sys-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-sys-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-sys-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-sys-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-sys-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-sys-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dbs-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dbs-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dbs-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dbs-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dbs-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dbs-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dbs-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dbs-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-dbs-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-dbs-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-exm-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-exm-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-exm-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-exm-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-flw-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-flw-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-flw-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-flw-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-flw-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-flw-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-flw-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-flw-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-flw-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-flw-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-pay-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-pay-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-pay-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-pay-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-pay-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-pay-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-pay-feign-provider -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-pay-feign-provider</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-pay-api-context -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-pay-api-context</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-ten-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-ten-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-ten-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-ten-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-ten-feign -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-ten-feign</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-urp-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-urp-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-urp-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-urp-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mocker-token-api -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mocker-token-api</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-plugin-mocker-token-func -->
+            <dependency>
+                <groupId>vip.ql</groupId>
+                <artifactId>ql-plugin-mocker-token-func</artifactId>
+                <version>${ql.version}</version>
+            </dependency>
+
+            <!-- ql-cloud-inner-end -->
+
+            <!-- ===================== ql-cloud-base ========================= -->
+            <!-- SpringBoot -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring.boot-version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- SpringCloud -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring.cloud-version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- SpringCloud Alibaba -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring.cloud.alibaba-version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- SpringCloud BootStrap -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-starter-bootstrap</artifactId>
+                <version>${spring.cloud.bootstrap-version}</version>
+            </dependency>
+
+            <!-- SpringBoot Actuator -->
+            <dependency>
+                <groupId>de.codecentric</groupId>
+                <artifactId>spring-boot-admin-starter-server</artifactId>
+                <version>${spring.boot.admin-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.codecentric</groupId>
+                <artifactId>spring-boot-admin-server-ui</artifactId>
+                <version>${spring.boot.admin-version}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.codecentric</groupId>
+                <artifactId>spring-boot-admin-starter-client</artifactId>
+                <version>${spring.boot.admin-version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>io.springfox</groupId>
+                <artifactId>springfox-boot-starter</artifactId>
+                <version>${springfox.version}</version>
+            </dependency>
+
+            <!-- nashorn-core -->
+            <dependency>
+                <groupId>org.openjdk.nashorn</groupId>
+                <artifactId>nashorn-core</artifactId>
+                <version>${nashorn-core.version}</version>
+            </dependency>
+
+            <!-- lombok -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.versin}</version>
+            </dependency>
+
+            <!-- druid -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>druid-spring-boot-3-starter</artifactId>
+                <version>${druid.version}</version>
+            </dependency>
+
+            <!-- mybatis -->
+            <dependency>
+                <groupId>org.mybatis</groupId>
+                <artifactId>mybatis</artifactId>
+                <version>${mybatis.version}</version>
+            </dependency>
+
+            <!-- mybatis-plus-core -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-core</artifactId>
+                <version>${mybatis.plus.version}</version>
+            </dependency>
+
+            <!-- mybatis-plus -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis.plus.version}</version>
+            </dependency>
+
+            <!-- easy-trans -->
+            <dependency>
+                <groupId>org.dromara</groupId>
+                <artifactId>easy-trans-spring-boot-starter</artifactId>
+                <version>${easy.trans.version}</version>
+            </dependency>
+
+            <!-- easy-trans-mybatis-plus-extend -->
+            <dependency>
+                <groupId>org.dromara</groupId>
+                <artifactId>easy-trans-mybatis-plus-extend</artifactId>
+                <version>${easy.trans.version}</version>
+            </dependency>
+
+            <!-- redis -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-pool2</artifactId>
+                <version>${commons.pool2.version}</version>
+            </dependency>
+
+            <!-- hutool -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+
+            <!-- 支付宝支付 -->
+            <dependency>
+                <groupId>com.github.javen205</groupId>
+                <artifactId>IJPay-AliPay</artifactId>
+                <version>${ijpay.version}</version>
+            </dependency>
+
+            <!-- 微信支付 -->
+            <dependency>
+                <groupId>com.github.binarywang</groupId>
+                <artifactId>weixin-java-pay</artifactId>
+                <version>${wx.pay.version}</version>
+            </dependency>
+
+            <!-- pinyin4j -->
+            <dependency>
+                <groupId>com.belerweb</groupId>
+                <artifactId>pinyin4j</artifactId>
+                <version>${pinyin.version}</version>
+            </dependency>
+
+            <!-- ip2region -->
+            <dependency>
+                <groupId>org.lionsoul</groupId>
+                <artifactId>ip2region</artifactId>
+                <version>${ip2region.version}</version>
+            </dependency>
+
+            <!-- knife4j -->
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+                <version>${knife4j.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-gateway-spring-boot-starter</artifactId>
+                <version>${knife4j.version}</version>
+            </dependency>
+
+            <!-- easy-poi -->
+            <dependency>
+                <groupId>cn.afterturn</groupId>
+                <artifactId>easypoi-spring-boot-starter</artifactId>
+                <version>${easypoi.version}</version>
+            </dependency>
+
+            <!-- sm-crypto -->
+            <dependency>
+                <groupId>com.antherd</groupId>
+                <artifactId>sm-crypto</artifactId>
+                <version>${smcrypto.version}</version>
+            </dependency>
+
+            <!-- easyexcel -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>easyexcel</artifactId>
+                <version>${easyexcel.version}</version>
+            </dependency>
+
+            <!-- json-flattener -->
+            <dependency>
+                <groupId>com.github.wnameless.json</groupId>
+                <artifactId>json-flattener</artifactId>
+                <version>${json.flattener.version}</version>
+            </dependency>
+
+            <!-- zxing -->
+            <dependency>
+                <groupId>com.google.zxing</groupId>
+                <artifactId>core</artifactId>
+                <version>${zxing.version}</version>
+            </dependency>
+
+            <!-- bouncycastle -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk15on</artifactId>
+                <version>${bouncycastle.version}</version>
+            </dependency>
+
+            <!-- bouncycastle -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcpkix-jdk15on</artifactId>
+                <version>${bouncycastle.version}</version>
+            </dependency>
+
+            <!-- json-flattener -->
+            <dependency>
+                <groupId>com.github.wnameless.json</groupId>
+                <artifactId>json-flattener</artifactId>
+                <version>${json.flattener.version}</version>
+            </dependency>
+
+            <!-- sa-token-core -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-core</artifactId>
+                <version>${sa.token.version}</version>
+            </dependency>
+
+            <!-- sa-token -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot3-starter</artifactId>
+                <version>${sa.token.version}</version>
+            </dependency>
+
+            <!-- sa-token 整合 redis （使用jackson序列化方式） -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-redis-jackson</artifactId>
+                <version>${sa.token.version}</version>
+            </dependency>
+
+            <!-- Sa-Token插件：权限缓存与业务缓存分离 -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-alone-redis</artifactId>
+                <version>${sa.token.version}</version>
+            </dependency>
+
+            <!-- Sa-Token 插件：整合SSO -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-sso</artifactId>
+                <version>${sa.token.version}</version>
+            </dependency>
+
+            <!-- Sa-Token JWT Mixin：setExtra 与 Redis TokenSession 并存 -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-jwt</artifactId>
+                <version>${sa.token.version}</version>
+            </dependency>
+
+            <!-- JustAuth 第三方登录 -->
+            <dependency>
+                <groupId>me.zhyd.oauth</groupId>
+                <artifactId>JustAuth</artifactId>
+                <version>${just.auth.version}</version>
+            </dependency>
+
+            <!-- beetl模板引擎 -->
+            <dependency>
+                <groupId>com.ibeetl</groupId>
+                <artifactId>beetl-framework-starter</artifactId>
+                <version>${beetl.version}</version>
+            </dependency>
+
+            <!--x-file-storage文件sdk-->
+            <dependency>
+                <groupId>org.dromara.x-file-storage</groupId>
+                <artifactId>x-file-storage-spring</artifactId>
+                <version>${x.file.storage.spring-version}</version>
+            </dependency>
+
+            <!--腾讯云上传文件客户端-->
+            <dependency>
+                <groupId>com.qcloud</groupId>
+                <artifactId>cos_api</artifactId>
+                <version>${ten.cos.version}</version>
+            </dependency>
+
+            <!--阿里云上传文件客户端-->
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>${ali.oss.version}</version>
+            </dependency>
+
+            <!--minio上传文件客户端-->
+            <dependency>
+                <groupId>io.minio</groupId>
+                <artifactId>minio</artifactId>
+                <version>${minio.version}</version>
+            </dependency>
+
+            <!--rustfs文件sdk (兼容S3协议)-->
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>s3</artifactId>
+                <version>${awssdk.version}</version>
+            </dependency>
+
+            <!--java邮件发送-->
+            <dependency>
+                <groupId>com.sun.mail</groupId>
+                <artifactId>javax.mail</artifactId>
+                <version>${javax.mail.version}</version>
+            </dependency>
+
+            <!--阿里云邮件发送-->
+            <dependency>
+                <groupId>com.aliyun</groupId>
+                <artifactId>dm20151123</artifactId>
+                <version>${aliyun.mail.dm-version}</version>
+            </dependency>
+
+            <!-- 腾讯云邮件发送 -->
+            <dependency>
+                <groupId>com.tencentcloudapi</groupId>
+                <artifactId>tencentcloud-sdk-java-ses</artifactId>
+                <version>${ten.sdk.ses.version}</version>
+            </dependency>
+
+            <!-- sms4j短信sdk -->
+            <dependency>
+                <groupId>org.dromara.sms4j</groupId>
+                <artifactId>sms4j-javase-plugin</artifactId>
+                <version>3.3.4</version>
+            </dependency>
+
+            <!-- sms4j消息推送sdk -->
+            <dependency>
+                <groupId>org.dromara.sms4j</groupId>
+                <artifactId>sms4j-oa-core</artifactId>
+                <version>3.3.4</version>
+            </dependency>
+
+            <!--系统硬件信息-->
+            <dependency>
+                <groupId>com.github.oshi</groupId>
+                <artifactId>oshi-core</artifactId>
+                <version>${oshi.core.version}</version>
+            </dependency>
+
+            <!-- spring-context -->
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-context</artifactId>
+                <version>${spring.context.version}</version>
+            </dependency>
+
+            <!-- fastjson -->
+            <dependency>
+                <groupId>com.alibaba</groupId>
+                <artifactId>fastjson</artifactId>
+                <version>${fastjson.version}</version>
+            </dependency>
+
+            <!-- junit -->
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter-api</artifactId>
+                <version>${junit-jupiter-api.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <!-- dynamic-datasource -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>dynamic-datasource-spring-boot3-starter</artifactId>
+                <version>${dynamic.datasource.version}</version>
+            </dependency>
+
+            <!-- camunda工作流引擎 -->
+            <dependency>
+                <groupId>org.camunda.bpm.springboot</groupId>
+                <artifactId>camunda-bpm-spring-boot-starter</artifactId>
+                <version>${camunda.version}</version>
+            </dependency>
+
+            <!-- 引入groovy-jsr223，用于执行groovy脚本 -->
+            <dependency>
+                <groupId>org.codehaus.groovy</groupId>
+                <artifactId>groovy-jsr223</artifactId>
+                <version>${groovy.version}</version>
+            </dependency>
+
+            <!-- 引入jython-standalone，用于执行Python脚本 -->
+            <dependency>
+                <groupId>org.python</groupId>
+                <artifactId>jython-standalone</artifactId>
+                <version>${jython.version}</version>
+            </dependency>
+
+            <!-- ureport2所需要的依赖 -->
+            <dependency>
+                <groupId>org.codehaus.jackson</groupId>
+                <artifactId>jackson-mapper-asl</artifactId>
+                <version>${urp.jackson-mapper-asl.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.antlr</groupId>
+                <artifactId>antlr4-runtime</artifactId>
+                <version>${urp.antlr4.runtime.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.itextpdf</groupId>
+                <artifactId>itextpdf</artifactId>
+                <version>${urp.itextpdf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>${urp.poi.ooxml.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-scratchpad</artifactId>
+                <version>${urp.poi.scratchpad.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>ooxml-schemas</artifactId>
+                <version>${urp.ooxml.schemas.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.zxing</groupId>
+                <artifactId>core</artifactId>
+                <version>${urp.zxing.core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.velocity</groupId>
+                <artifactId>velocity</artifactId>
+                <version>${urp.velocity.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>${urp.commons.lang.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-io</groupId>
+                <artifactId>commons-io</artifactId>
+                <version>${urp.commons.io.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-fileupload2-jakarta</artifactId>
+                <version>${urp.commons.fileupload.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-beanutils</groupId>
+                <artifactId>commons-beanutils-core</artifactId>
+                <version>${urp.commons.beanutils.core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dom4j</groupId>
+                <artifactId>dom4j</artifactId>
+                <version>${urp.dom4j.version}</version>
+            </dependency>
+
+            <!-- mysql -->
+            <dependency>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>${mysql.connector.java.version}</version>
+            </dependency>
+
+            <!-- postgresql -->
+            <!--<dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgres.connector.java.version}</version>
+            </dependency>-->
+
+            <!-- 达梦数据库 -->
+            <dependency>
+                <groupId>com.dameng</groupId>
+                <artifactId>DmJdbcDriver18</artifactId>
+                <version>${dm.connector.java.version}</version>
+            </dependency>
+
+            <!-- 人大金仓数据库 -->
+            <!--<dependency>
+                <groupId>cn.com.kingbase</groupId>
+                <artifactId>kingbase8</artifactId>
+                <version>${kingbase.connector.java.version}</version>
+            </dependency>-->
+
+            <!-- oracle -->
+            <!--<dependency>
+                <groupId>com.oracle.database.jdbc</groupId>
+                <artifactId>ojdbc10</artifactId>
+                <version>${oracle.connector.java.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.oracle.database.nls</groupId>
+                <artifactId>orai18n</artifactId>
+                <version>${oracle.nls.orai18n.version}</version>
+            </dependency>-->
+
+            <!-- mssql -->
+            <!--<dependency>
+                <groupId>com.microsoft.sqlserver</groupId>
+                <artifactId>mssql-jdbc</artifactId>
+                <version>${mssql.connector.java.version}</version>
+            </dependency>-->
+
+            <!-- Sa-Token 权限认证（Reactor响应式集成）, 在线文档：https://sa-token.cc -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-reactor-spring-boot3-starter</artifactId>
+                <version>${sa.token.version}</version>
+            </dependency>
+
+            <!-- xxl-job-core -->
+            <dependency>
+                <groupId>com.xuxueli</groupId>
+                <artifactId>xxl-job-core</artifactId>
+                <version>${xxljob.version}</version>
+            </dependency>
+
+            <!-- nacos-client -->
+            <dependency>
+                <groupId>com.alibaba.nacos</groupId>
+                <artifactId>nacos-client</artifactId>
+                <version>${nacos.client.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring.boot-version}</version>
+                    <configuration>
+                        <finalName>${project.build.finalName}</finalName>
+                        <layers>
+                            <enabled>true</enabled>
+                        </layers>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>repackage</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven.compiler.plugin.version}</version>
+                <configuration>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>${maven.source.plugin}</version>
+                <configuration>
+                    <attach>true</attach>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>_sql/*</exclude>
+                    <exclude>*.md</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/java</directory>
+                <includes>
+                    <include>**/*.xml</include>
+                    <include>**/*.ttf</include>
+                    <include>**/*.ttc</include>
+                    <include>**/*.TTF</include>
+                    <include>**/*.TTC</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>dev</id>
+            <properties>
+                <spring.active>dev</spring.active>
+            </properties>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+        </profile>
+        <profile>
+            <id>test</id>
+            <properties>
+                <spring.active>test</spring.active>
+            </properties>
+        </profile>
+        <profile>
+            <id>prod</id>
+            <properties>
+                <spring.active>prod</spring.active>
+            </properties>
+        </profile>
+    </profiles>
+
+</project>

@@ -1,0 +1,4 @@
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-auth/ql-plugin-auth-feign/src/main/java/vip/ql/auth/feign/AuthFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-auth/ql-plugin-auth-feign/src/main/java/vip/ql/auth/feign/AuthInnerFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-auth/ql-plugin-auth-feign/src/main/java/vip/ql/auth/feign/ClientLoginUserFeign.java
+/data/snowy-cloud-agent/workspace/snowy-cloud@12/ql-plugin/ql-plugin-auth/ql-plugin-auth-feign/src/main/java/vip/ql/auth/feign/SysLoginUserFeign.java

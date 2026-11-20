@@ -1,0 +1,4 @@
+vip/ql/auth/api/context/ClientLoginUserApiContextBean.class
+vip/ql/auth/api/context/AuthApiContextBean.class
+vip/ql/auth/api/context/AuthInnerApiContextBean.class
+vip/ql/auth/api/context/SysLoginUserApiContextBean.class

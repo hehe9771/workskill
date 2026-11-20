@@ -1,0 +1,173 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  annotations:
+    field.cattle.io/publicEndpoints: '[{"port":32033,"protocol":"TCP","serviceName":"snowy-cloud:nacos-nodeport","allNodes":true}]'
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"StatefulSet","metadata":{"annotations":{},"labels":{"app.kubernetes.io/part-of":"snowy-cloud-infrastructure"},"name":"nacos","namespace":"snowy-cloud"},"spec":{"replicas":1,"revisionHistoryLimit":3,"selector":{"matchLabels":{"app":"nacos"}},"serviceName":"nacos-headless","template":{"metadata":{"labels":{"app":"nacos"}},"spec":{"automountServiceAccountToken":false,"containers":[{"env":[{"name":"MODE","value":"standalone"},{"name":"SPRING_DATASOURCE_PLATFORM","value":"mysql"},{"name":"MYSQL_SERVICE_HOST","value":"mysql"},{"name":"MYSQL_SERVICE_PORT","value":"3306"},{"name":"MYSQL_SERVICE_DB_NAME","value":"nacos"},{"name":"MYSQL_SERVICE_USER","value":"nacos"},{"name":"MYSQL_SERVICE_DB_PARAM","value":"characterEncoding=utf8\u0026connectTimeout=10000\u0026socketTimeout=30000\u0026autoReconnect=true\u0026useSSL=false\u0026allowPublicKeyRetrieval=true"},{"name":"NACOS_AUTH_ENABLE","value":"true"},{"name":"NACOS_AUTH_IDENTITY_KEY","value":"snowy-cloud"},{"name":"JVM_XMS","value":"512m"},{"name":"JVM_XMX","value":"1g"},{"name":"JVM_XMN","value":"256m"},{"name":"MYSQL_SERVICE_PASSWORD","valueFrom":{"secretKeyRef":{"key":"NACOS_DB_PASSWORD","name":"snowy-cloud-infrastructure"}}},{"name":"NACOS_AUTH_TOKEN","valueFrom":{"secretKeyRef":{"key":"NACOS_AUTH_TOKEN","name":"snowy-cloud-infrastructure"}}},{"name":"NACOS_AUTH_IDENTITY_VALUE","valueFrom":{"secretKeyRef":{"key":"NACOS_AUTH_IDENTITY_VALUE","name":"snowy-cloud-infrastructure"}}}],"image":"172.28.154.33:8088/snowy-cloud-uat/nacos@sha256:2a53fb78f02de1d5342897793585cf5a851448cb54425853a0640c47abe62d59","name":"nacos","ports":[{"containerPort":8848},{"containerPort":9848},{"containerPort":9849},{"containerPort":7848}],"readinessProbe":{"httpGet":{"path":"/nacos/v1/console/health/readiness","port":8848},"periodSeconds":10,"timeoutSeconds":5},"resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"250m","memory":"768Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}},"startupProbe":{"failureThreshold":60,"httpGet":{"path":"/nacos/v1/console/health/readiness","port":8848},"periodSeconds":10},"volumeMounts":[{"mountPath":"/home/nacos/data","name":"data","subPath":"infrastructure-20261106/nacos-data"},{"mountPath":"/home/nacos/logs","name":"data","subPath":"infrastructure-20261106/nacos-logs"}]}],"imagePullSecrets":[{"name":"harbor-pull"}],"securityContext":{"seccompProfile":{"type":"RuntimeDefault"}},"volumes":[{"name":"data","persistentVolumeClaim":{"claimName":"snowy-cloud-pvc"}}]}},"updateStrategy":{"type":"OnDelete"}}}
+    snowy-cloud.io/image-digest: 172.28.154.33:8088/snowy-cloud-uat/nacos@sha256:2a53fb78f02de1d5342897793585cf5a851448cb54425853a0640c47abe62d59
+  creationTimestamp: "2026-11-06T03:29:54Z"
+  generation: 13
+  labels:
+    app.kubernetes.io/part-of: snowy-cloud-infrastructure
+    app.kubernetes.io/version: v2.3.1
+  name: nacos
+  namespace: snowy-cloud
+  resourceVersion: "12183332515"
+  uid: 0cba17fc-2067-4667-adbe-7dbf129d6790
+spec:
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  podManagementPolicy: OrderedReady
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: nacos
+  serviceName: nacos-headless
+  template:
+    metadata:
+      labels:
+        app: nacos
+        app.kubernetes.io/version: v2.3.1
+      namespace: snowy-cloud
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: TZ
+          value: Asia/Shanghai
+        - name: MODE
+          value: standalone
+        - name: SPRING_DATASOURCE_PLATFORM
+          value: mysql
+        - name: MYSQL_SERVICE_HOST
+          value: rm-bp1l6wnjv12sxio0aso.mysql.rds.aliyuncs.com
+        - name: MYSQL_SERVICE_PORT
+          value: "3306"
+        - name: MYSQL_SERVICE_DB_NAME
+          value: nacos
+        - name: MYSQL_SERVICE_USER
+          value: root
+        - name: MYSQL_SERVICE_DB_PARAM
+          value: characterEncoding=utf8&connectTimeout=10000&socketTimeout=30000&autoReconnect=true&useSSL=false&allowPublicKeyRetrieval=true
+        - name: NACOS_AUTH_ENABLE
+          value: "true"
+        - name: NACOS_AUTH_IDENTITY_KEY
+          value: snowy-cloud
+        - name: JVM_XMS
+          value: 512m
+        - name: JVM_XMX
+          value: 1g
+        - name: JVM_XMN
+          value: 256m
+        - name: MYSQL_SERVICE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: NACOS_DB_PASSWORD
+              name: snowy-cloud-infrastructure
+        - name: NACOS_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: NACOS_AUTH_TOKEN
+              name: snowy-cloud-infrastructure
+        - name: NACOS_AUTH_IDENTITY_VALUE
+          valueFrom:
+            secretKeyRef:
+              key: NACOS_AUTH_IDENTITY_VALUE
+              name: snowy-cloud-infrastructure
+        image: 172.28.154.33:8088/snowy-cloud-uat/nacos:v2.3.1
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /nacos/v1/console/health/liveness
+            port: 8848
+            scheme: HTTP
+          periodSeconds: 20
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: nacos
+        ports:
+        - containerPort: 8848
+          name: 8848tcp
+          protocol: TCP
+        - containerPort: 9848
+          name: 9848tcp
+          protocol: TCP
+        - containerPort: 9849
+          name: 9849tcp
+          protocol: TCP
+        - containerPort: 7848
+          name: 7848tcp
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /nacos/v1/console/health/readiness
+            port: 8848
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        resources:
+          limits:
+            cpu: "2"
+            memory: 4Gi
+          requests:
+            cpu: 100m
+            memory: 100Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        startupProbe:
+          failureThreshold: 60
+          httpGet:
+            path: /nacos/v1/console/health/liveness
+            port: 8848
+            scheme: HTTP
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /etc/localtime
+          name: localtime
+          readOnly: true
+        - mountPath: /home/nacos/data
+          name: data
+          subPath: infrastructure-20261106/nacos-data
+        - mountPath: /home/nacos/logs
+          name: data
+          subPath: infrastructure-20261106/nacos-logs
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: harbor-pull
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - hostPath:
+          path: /etc/localtime
+          type: File
+        name: localtime
+      - name: data
+        persistentVolumeClaim:
+          claimName: snowy-cloud-pvc
+  updateStrategy:
+    type: OnDelete
+status:
+  availableReplicas: 0
+  collisionCount: 0
+  currentReplicas: 1
+  currentRevision: nacos-754cdbb9fb
+  observedGeneration: 13
+  replicas: 1
+  updateRevision: nacos-6b4468f467

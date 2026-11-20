@@ -58,6 +58,38 @@ D:/mydoc/workspace            # Windows
 - 禁止在日志或错误消息中打印凭证
 - 错误消息中仅显示变量名，不显示值
 
+## SQLite 一致性快照
+
+Wave 等应用的 SQLite 数据库使用 WAL 模式，直接复制 `.db` 会漏掉 `-wal` 中已提交的数据。备份源支持 `snapshot` 字段：
+
+```json
+{
+  "name": "wave-workspace",
+  "path": "%LOCALAPPDATA%/waveterm/Data/db/waveterm.db",
+  "snapshot": "sqlite"
+}
+```
+
+处理流程：
+
+1. 校验源存在且为文件
+2. 在系统临时目录创建 `bfdata-snap-*` 暂存目录
+3. 用 `sqlite3.Connection.backup()` 生成快照（包含已提交的 WAL 数据）
+4. 将快照目录（如 `wave-workspace/waveterm.db`）加入归档
+5. 归档完成后清理暂存目录
+
+恢复时必须先完全退出 Wave，并删除目标目录的 `waveterm.db-wal`、`waveterm.db-shm`；残留 WAL 会在启动时回放，覆盖恢复的数据库。
+
+## Wave Workspace 配置
+
+| 内容 | 路径 |
+|------|------|
+| 终端配置（settings/presets/widgets/connections 等） | `~/.config/waveterm` |
+| 工作区/标签/块/布局数据库 | Windows：`%LOCALAPPDATA%/waveterm/Data/db/waveterm.db`；Linux：`~/.local/share/waveterm/db/waveterm.db`；macOS：`~/Library/Application Support/waveterm/db/waveterm.db` |
+| 终端历史/块文件（可选） | 同目录下的 `filestore.db`，同样使用 `"snapshot": "sqlite"` |
+
+配置目录可能包含 `ai:apitoken`、SSH 连接等敏感信息；归档和 OSS 存储桶必须按敏感数据管理。
+
 ## 压缩策略
 
 ### 选择逻辑

@@ -1,0 +1,52 @@
+===== 15m APISIX source IP =====
+--- apisix-5db9fd7c89-2hxxf
+Defaulted container "apisix" out of: apisix, wait-etcd (init)
+   5953 172.28.154.37
+   5669 172.28.154.38
+   5562 172.28.154.40
+   5503 10.40.0.65
+      6 127.0.0.1
+--- apisix-5db9fd7c89-bq52b
+Defaulted container "apisix" out of: apisix, wait-etcd (init)
+   6567 172.28.154.38
+   5932 172.28.154.40
+   5476 172.28.154.37
+   5417 10.40.0.65
+--- apisix-5db9fd7c89-wp4ms
+Defaulted container "apisix" out of: apisix, wait-etcd (init)
+   5815 10.40.0.65
+   5535 172.28.154.40
+   5491 172.28.154.37
+   5404 172.28.154.38
+--- apisix-etcd-0
+--- apisix-etcd-1
+--- apisix-etcd-2
+===== Redis ip-hour keys =====
+auth-sms:{client}:ip-hour:10.40.0.65
+auth-sms:{client}:ip-hour:172.28.154.37
+auth-sms:{client}:ip-hour:172.28.154.38
+auth-sms:{client}:ip-hour:172.28.154.40
+===== Redis key count =====
+4
+===== deploy current =====
+replicas=3
+strategy={"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"}
+resources={}
+affinity=
+===== top nodes =====
+NAME                        CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+cn-hangzhou.172.28.154.37   472m         5%       18873Mi         62%         
+cn-hangzhou.172.28.154.38   480m         6%       18805Mi         62%         
+cn-hangzhou.172.28.154.39   4050m        51%      19136Mi         63%         
+cn-hangzhou.172.28.154.40   1873m        23%      18503Mi         61%         
+===== top apisix pods =====
+NAME                                         CPU(cores)   MEMORY(bytes)   
+apisix-5db9fd7c89-2hxxf                      18m          389Mi           
+apisix-5db9fd7c89-bq52b                      19m          377Mi           
+apisix-5db9fd7c89-wp4ms                      19m          401Mi           
+apisix-dashboard-5cd65599dd-4qzk2            9m           16Mi            
+apisix-etcd-0                                10m          58Mi            
+apisix-etcd-1                                10m          63Mi            
+apisix-etcd-2                                14m          59Mi            
+apisix-ingress-controller-5fb7f4fcbd-4xdct   1m           22Mi            
+apisix-ingress-controller-5fb7f4fcbd-lx5f9   1m           45Mi            

@@ -1,0 +1,10 @@
+-- 角色审核 / 角色认证审核 → 业务审核（幂等）
+SET NAMES utf8mb4;
+
+UPDATE `SYS_RESOURCE`
+SET `TITLE` = '业务审核', `UPDATE_TIME` = NOW()
+WHERE `ID` = '2067200600000000001' AND `DELETE_FLAG` = 'NOT_DELETE';
+
+UPDATE `SYS_RESOURCE`
+SET `TITLE` = '业务审核', `UPDATE_TIME` = NOW()
+WHERE `TITLE` IN ('角色认证审核', '角色审核') AND `DELETE_FLAG` = 'NOT_DELETE';
