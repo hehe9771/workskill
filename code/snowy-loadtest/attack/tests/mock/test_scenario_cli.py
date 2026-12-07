@@ -46,7 +46,7 @@ def write_init(name, stages):
         "limits": {"max_conns": 5000, "max_rps": 20000, "max_duration": 120,
                    "max_procs": 8, "max_body_size": 1048576, "max_pipeline": 8},
         "budget": {"max_requests": 0, "max_bytes": 0, "max_total_seconds": 0},
-        "runtime": {"workers": 1, "read_mode": "header", "pipeline": 1,
+        "runtime": {"procs": 1, "workers": 1, "read_mode": "header", "pipeline": 1,
                     "spoof_xff": True, "output_dir": TMP},
         "allow_targets": [HOST, "%s:%d" % (HOST, PORT)],
         "agents": [{"id": "local", "kind": "local"}],
@@ -84,13 +84,33 @@ def test_scenario_run_end_to_end():
     assert summary.get("scenario") == TINY_IDENTITY, summary.get("scenario")
     assert summary["plan"].get("scenario") == TINY_IDENTITY, summary["plan"].get("scenario")
     assert summary["plan"]["plan_hash"].startswith("sha256:")
-    rows = [json.loads(line) for line in
-            open(os.path.join(out, "audit.jsonl"), encoding="utf-8")]
+    rows = []
+    with open(os.path.join(out, "audit.jsonl"), encoding="utf-8") as fh:
+        rows = [json.loads(line) for line in fh]
     starts = [r for r in rows if r["event"] == "run_start"]
     assert starts, rows
-    assert starts[0].get("scenario") == TINY_IDENTITY, starts[0]
-    assert "consent" in starts[0], "run_start 应追加 consent 字段"
-    assert starts[0].get("plan_hash") == summary["plan"]["plan_hash"]
+    latest = starts[-1]   # audit 是 append-only，固定 out 目录跨轮次复用时取本次 run
+    assert latest.get("scenario") == TINY_IDENTITY, latest
+    assert "consent" in latest, "run_start 应追加 consent 字段"
+    assert latest.get("plan_hash") == summary["plan"]["plan_hash"]
+
+
+# 基线：无场景 plan 指纹，改动 plan 结构时需显式评审
+NO_SCENARIO_PLAN_HASH = "sha256:8e27ac3fc80cae1a6d2c007ee2dc19f8d6e9f039eb3a2f19155da7514b835186"
+
+
+def test_no_scenario_plan_unchanged():
+    """兼容门禁：不带 --scenario 的 run 不得出现 scenario 键，指纹保持基线。"""
+    init = write_init("noscenario", [{"conns": 5, "rps": 100, "duration": 2}])
+    out = outdir("run-noscenario")
+    proc = ctl(["--init", init, "--profile", "test", "--i-own-target",
+                "--out", out, "--no-cooldown"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    summary = rj(os.path.join(out, "summary.json"))
+    assert "scenario" not in summary, summary.get("scenario")
+    plan = summary["plan"]
+    assert "scenario" not in plan, plan.get("scenario")
+    assert plan["plan_hash"] == NO_SCENARIO_PLAN_HASH, plan["plan_hash"]
 
 
 def test_intensity_without_scenario_is_refused():
@@ -136,6 +156,7 @@ if __name__ == "__main__":
     mocknet.install()
     sys.exit(run([
         ("scenario run end to end", test_scenario_run_end_to_end),
+        ("no scenario plan unchanged", test_no_scenario_plan_unchanged),
         ("intensity without scenario refused", test_intensity_without_scenario_is_refused),
         ("scenario with profile refused", test_scenario_with_profile_is_refused),
         ("scenario with conns collapses", test_scenario_with_conns_collapses_to_one_stage),
