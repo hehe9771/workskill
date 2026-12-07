@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """mock：agent 池拉起/握手/停机无残留。"""
 import os
+import subprocess
 import sys
 import tempfile
 
@@ -30,5 +31,31 @@ def test_launch_and_stop_no_residue():
     assert pool.stop_all([("local", ch)]) == []
 
 
+class _FakeChannel(object):
+    """假通道：write_line 必炸（agent 已退出），close 空操作，proc 常驻不退出。"""
+
+    def __init__(self, proc):
+        self.proc = proc
+
+    def write_line(self, _payload):
+        raise RuntimeError("agent 已退出，写不进去")
+
+    def close(self):
+        return None
+
+
+def test_stop_all_reports_residue():
+    """退出码 4 的机制：stop 后进程仍存活 → stop_all 返回其 id。"""
+    proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    try:
+        assert pool.stop_all([("x", _FakeChannel(proc))]) == ["x"]
+    finally:
+        proc.kill()
+        proc.wait()
+
+
 if __name__ == "__main__":
-    sys.exit(run([("launch and stop", test_launch_and_stop_no_residue)]))
+    sys.exit(run([
+        ("launch and stop", test_launch_and_stop_no_residue),
+        ("stop all reports residue", test_stop_all_reports_residue),
+    ]))

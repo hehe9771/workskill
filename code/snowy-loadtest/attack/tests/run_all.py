@@ -24,6 +24,7 @@ SUITES = [
     ("unit", "test_agent.py"), ("unit", "test_controller.py"),
     ("unit", "test_core_types.py"),
     ("unit", "test_verdict.py"), ("unit", "test_outcome.py"),
+    ("unit", "test_contract.py"),
     ("mock", "test_mocknet.py"), ("mock", "test_engine_mock.py"),
     ("mock", "test_agent_mock.py"), ("mock", "test_controller_mock.py"),
     ("mock", "test_status_classify.py"), ("mock", "test_cdn_waf.py"),
@@ -32,6 +33,7 @@ SUITES = [
     ("mock", "test_no_fingerprint.py"),
     ("mock", "test_cli_mock.py"), ("mock", "test_no_real_target.py"),
     ("mock", "test_core_pool.py"), ("mock", "test_core_api.py"),
+    ("mock", "test_exit_codes.py"),
 ]
 EXTRA = [("", "selftest.py")]
 
