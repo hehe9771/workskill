@@ -16,8 +16,35 @@ from lib.core import RunResult, execute_run, preview_plan  # noqa: E402
 os.environ["ATTACK_MOCK"] = "1"
 mocknet.install()
 
-INIT = os.path.join(ATTACK, "out", "_baseline_init.json")
 OUT = os.path.join(ATTACK, "out", "core-api-run")
+INIT = os.path.join(OUT, "init.json")
+
+# 与 Task 4 简报 Step 1 的基线配置逐值一致；测试自己落盘，不依赖 out/ 下未跟踪的临时文件。
+INIT_CONFIG = {
+    "target": {"scheme": "http", "host": "mock-target.invalid", "port": 8443,
+               "method": "GET"},
+    "paths": ["/", "/a"],
+    "profiles": {"test": {"stages": [{"conns": 10, "rps": 300, "duration": 3}]}},
+    "health": {"abort_error_rate_pct": 90, "degrade_tolerance": 0.99,
+               "cooldown_s": 0, "min_stage_seconds": 1},
+    "limits": {"max_conns": 5000, "max_rps": 20000, "max_duration": 120,
+               "max_procs": 8, "max_body_size": 1048576, "max_pipeline": 8},
+    "budget": {"max_requests": 0, "max_bytes": 0, "max_total_seconds": 0},
+    "runtime": {"workers": 1, "read_mode": "header", "pipeline": 1,
+                "spoof_xff": True},
+    "allow_targets": ["mock-target.invalid", "mock-target.invalid:8443"],
+    "agents": [{"id": "local", "kind": "local"}],
+}
+
+
+def _write_init():
+    """在 OUT 下生成 init 夹具（干净检出/CI 无 out/_baseline_init.json 也能跑）。"""
+    os.makedirs(OUT, exist_ok=True)
+    with open(INIT, "w", encoding="utf-8") as fh:
+        json.dump(INIT_CONFIG, fh, ensure_ascii=False)
+
+
+_write_init()
 
 
 def options(**extra):
