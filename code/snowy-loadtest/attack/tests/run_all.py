@@ -27,6 +27,7 @@ SUITES = [
     ("unit", "test_contract.py"), ("unit", "test_scenarios.py"),
     ("unit", "test_report.py"), ("unit", "test_wizard.py"),
     ("unit", "test_plugins.py"),
+    ("unit", "test_analyze.py"), ("unit", "test_stability.py"),
     ("mock", "test_mocknet.py"), ("mock", "test_engine_mock.py"),
     ("mock", "test_agent_mock.py"), ("mock", "test_controller_mock.py"),
     ("mock", "test_status_classify.py"), ("mock", "test_cdn_waf.py"),
@@ -72,6 +73,13 @@ def main(argv=None):
     ap.add_argument("dirs", nargs="*", default=None, help="只跑这些目录：unit / mock")
     ap.add_argument("--json", dest="json_out", default=None)
     args = ap.parse_args(argv)
+
+    folders = {s[0] for s in SUITES}
+    unknown = [d for d in (args.dirs or []) if d not in folders]
+    if unknown:
+        print("ERROR: 未知套件目录 %s（可选: %s）"
+              % (", ".join(unknown), ", ".join(sorted(folders))))
+        return 2
 
     wanted = set(args.dirs or ["unit", "mock"])
     plan = [s for s in SUITES if s[0] in wanted]

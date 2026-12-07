@@ -34,7 +34,8 @@ def _available(directory):
     try:
         names = [os.path.splitext(f)[0] for f in os.listdir(directory)
                  if f.endswith(".json")]
-    except OSError:
+    except OSError as exc:
+        sys.stderr.write("[scenarios] 无法读取场景目录 %s: %s\n" % (directory, exc))
         return []
     return sorted(names)
 

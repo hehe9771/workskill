@@ -48,8 +48,8 @@ def stop_all(channels, reason="teardown"):
     for _aid, ch in channels:
         try:
             ch.write_line({"v": PROTOCOL_VERSION, "type": "stop", "reason": reason})
-        except Exception:  # noqa: BLE001 - agent 已退出属正常
-            pass
+        except Exception as exc:  # noqa: BLE001 - agent 已退出属正常，但必须留痕
+            sys.stderr.write("[core] 向 agent %s 发送 stop 失败: %s\n" % (_aid, exc))
         ch.close()
     residue = []
     for aid, ch in channels:

@@ -20,10 +20,15 @@ def load_samples(run_dir):
     if not os.path.exists(path):
         return rows
     with open(path, "r", encoding="utf-8") as fh:
-        for line in fh:
+        for lineno, line in enumerate(fh, 1):
             line = line.strip()
-            if line:
+            if not line:
+                continue
+            try:
                 rows.append(json.loads(line))
+            except ValueError as exc:
+                sys.stderr.write("[analyze] 跳过坏行 %s:第 %d 行: %s\n"
+                                 % (path, lineno, exc))
     return rows
 
 

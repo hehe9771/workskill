@@ -101,6 +101,17 @@ def _shard_entry(lease, conns, share, q, ev, shard_id):
 # --------------------------------------------------------------------------- #
 # 资源探针
 # --------------------------------------------------------------------------- #
+_PROBE_WARNED = set()
+
+
+def _warn_once(key, msg):
+    """探针降级只吼一次，避免每秒刷屏。"""
+    if key in _PROBE_WARNED:
+        return
+    _PROBE_WARNED.add(key)
+    _log(msg)
+
+
 def proc_stats():
     """返回 (rss_mb, fd_count)；Windows 无 /proc 时返回 (None, None)。
 
@@ -119,11 +130,13 @@ def proc_stats():
                 if line.startswith("VmRSS:"):
                     rss = int(line.split()[1]) / 1024.0
                     break
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001 - 无 /proc 时降级
+        _warn_once("rss", "读取 /proc 失败（%s），内存看护降级" % exc)
         rss = None
     try:
         fd = len(os.listdir("/proc/self/fd"))
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        _warn_once("fd", "读取 /proc/self/fd 失败（%s），FD 看护降级" % exc)
         fd = None
     return rss, fd
 
@@ -135,7 +148,8 @@ def fd_limit():
     try:
         import resource
         return resource.getrlimit(resource.RLIMIT_NOFILE)[0]
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        _warn_once("fd_limit", "读取 fd 上限失败（%s），不做 FD 看护" % exc)
         return None
 
 

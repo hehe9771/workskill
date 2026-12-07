@@ -131,7 +131,7 @@ def _load_samples(path):
         # 非法 UTF-8：整份文件降级，只取能安全解码的前缀，避免 UnicodeDecodeError 逃逸
         _warn("样本文件编码非法 %s: %s（仅使用可解码前缀）" % (path, exc))
         text = raw[:exc.start].decode("utf-8", "ignore")
-    for line in text.splitlines():
+    for line in text.split("\n"):
         line = line.strip()
         if not line:
             continue
