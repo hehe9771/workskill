@@ -119,7 +119,7 @@ def test_resolve_merges_into_config():
         "budget": {"max_bytes": 1000},
         "profiles": {"smoke": {"stages": [{"conns": 1}]}},
     }
-    options = {"scenario": "tiny", "target": "http://x", "out": "tmp"}
+    options = {"scenario": "tiny", "target": "http://mock-target.invalid", "out": "tmp"}
     cfg, opts = scenarios.resolve(config, options, d)
 
     prof = cfg["profiles"]["tiny"]
@@ -134,7 +134,7 @@ def test_resolve_merges_into_config():
     assert cfg["budget"] == {"max_bytes": 1000, "max_requests": 100,
                              "max_total_seconds": 30}
     # 其它 options 原样保留
-    assert opts["target"] == "http://x" and opts["out"] == "tmp"
+    assert opts["target"] == "http://mock-target.invalid" and opts["out"] == "tmp"
     # 深拷贝：入参不被改写
     assert "tiny" not in config["profiles"]
     assert config["health"] == {"abort_error_rate_pct": 8.0, "cooldown_s": 10}
