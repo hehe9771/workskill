@@ -40,6 +40,8 @@ def _open_report(path):
 def main(argv=None):
     from lib import mocknet
     mocknet.maybe_install_from_env()   # ATTACK_MOCK=1 时全程零出网（测试用）
+    from lib import plugins
+    plugins.load_all()
 
     args = parse_args(argv)
     cfg = cfg_mod.load(args.init)

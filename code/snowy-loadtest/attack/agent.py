@@ -562,6 +562,8 @@ def run_shard_file(path, args):
 def main(argv=None):
     from lib import mocknet
     mocknet.maybe_install_from_env()   # ATTACK_MOCK=1 时全程零出网（测试用）
+    from lib import plugins
+    plugins.load_all()
 
     ap = argparse.ArgumentParser(description="attack agent：执行面")
     ap.add_argument("--stdio", action="store_true", help="stdio JSONL 协议模式（默认）")

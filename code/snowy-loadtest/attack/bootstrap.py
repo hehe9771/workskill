@@ -52,8 +52,10 @@ CAPABILITY = {
 # 换一台机器时，这些文件缺一个都跑不起来
 REQUIRED_FILES = [
     "agent.py", "controller.py", "runner.py", "bootstrap.py", "analyze.py",
+    "start.py",
     "conf/init.json",
     "lib/engine.py", "lib/plan.py", "lib/safety.py", "lib/transport.py",
+    "scenarios", "plugins/modes", "plugins/judges", "plugins/reports",
     "tests/run_all.py",
 ]
 

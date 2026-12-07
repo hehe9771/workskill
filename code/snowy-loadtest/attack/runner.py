@@ -18,7 +18,8 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
 
     if "--list-modes" in argv:
-        from lib import engine, registry  # engine 导入即完成注册
+        from lib import engine, plugins, registry  # engine 导入即完成内置注册
+        plugins.load_all()
         import json
         print(json.dumps(registry.info(), ensure_ascii=False, indent=2))
         return 0

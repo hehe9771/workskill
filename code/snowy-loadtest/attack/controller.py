@@ -141,6 +141,8 @@ def _emit_report(result, options):
 def main(argv=None):
     from lib import mocknet
     mocknet.maybe_install_from_env()   # ATTACK_MOCK=1 时全程零出网（测试用）
+    from lib import plugins
+    plugins.load_all()
 
     args = parse_args(argv)
     from lib import config as cfg_mod
