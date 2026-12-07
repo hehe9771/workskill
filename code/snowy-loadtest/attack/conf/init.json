@@ -1,0 +1,148 @@
+{
+  "_comment": "攻击初始化文件：目标、热点 path、并发分级、健康阈值、白名单。runner.py --init 加载；CLI 参数可覆盖。${ENV} 会被环境变量替换。",
+  "target": {
+    "scheme": "http",
+    "host": "mock-target.invalid",
+    "port": 8443,
+    "method": "GET",
+    "sni": "",
+    "_comment": "占位目标，不会解析。换成你自己的入口（域名或 IP）后再跑；不要在仓库里留真实地址",
+    "host_header": "",
+    "_host_header_comment": "直连源站时填真实域名（如 app.example.com），这样 Host 正确、vhost 不会 404"
+  },
+
+  "paths": [
+    "/",
+    "/index.html",
+    "/api/webapp/shop/homeConfig/client",
+    "/api/webapp/shop/product/clientPage?current=1&size=20",
+    "/api/webapp/shop/product/clientDetail?id=${DETAIL_ID:1}"
+  ],
+  "_paths_comment": "只打热点 path，不再走登录→浏览→签到→提现。逗号/问号原样保留，缓存放大会自动追加随机 query。",
+
+  "headers": {
+    "Accept": "*/*",
+    "Accept-Encoding": "identity"
+  },
+
+  "profiles": {
+    "smoke": {
+      "_comment": "冒烟：只验证链路通、发包正常，30 秒",
+      "stages": [
+        { "conns": 50, "rps": 200, "duration": 30 }
+      ]
+    },
+    "ramp": {
+      "_comment": "逐级提升：并发翻倍，每级看到健康度再决定是否继续",
+      "stages": [
+        { "conns": 200,  "rps": 2000,  "duration": 60 },
+        { "conns": 500,  "rps": 5000,  "duration": 60 },
+        { "conns": 1000, "rps": 12000, "duration": 90 },
+        { "conns": 2000, "rps": 25000, "duration": 90 },
+        { "conns": 4000, "rps": 50000, "duration": 120 }
+      ]
+    },
+    "saturate": {
+      "_comment": "压满：不限速，直到目标开始掉速或错误率越线自动停",
+      "stages": [
+        { "conns": 2000,  "rps": 0, "duration": 60 },
+        { "conns": 6000,  "rps": 0, "duration": 90 },
+        { "conns": 12000, "rps": 0, "duration": 120 }
+      ]
+    },
+    "h2": {
+      "_comment": "HTTP/2 多路复用：一条 TLS 连接挂多个流，更接近浏览器行为；需要 https 目标",
+      "stages": [
+        { "conns": 4, "rps": 3000, "duration": 60, "mode": "http2" },
+        { "conns": 8, "rps": 6000, "duration": 90, "mode": "http2" }
+      ]
+    },
+    "stealth": {
+      "_comment": "低速率少并发：贴着常见 per-IP 限流阈值走，避免被 WAF 封，专打慢接口",
+      "stages": [
+        { "conns": 20, "rps": 30, "duration": 300 },
+        { "conns": 40, "rps": 60, "duration": 300 }
+      ]
+    },
+    "slow": {
+      "_comment": "慢速攻击面：小流量占连接，适合验证连接表与超时策略",
+      "stages": [
+        { "conns": 1000, "rps": 0, "duration": 120, "mode": "slowloris" },
+        { "conns": 3000, "rps": 0, "duration": 120, "mode": "slowloris" }
+      ]
+    }
+  },
+
+  "health": {
+    "abort_error_rate_pct": 8.0,
+    "_abort_comment": "单级错误率超过这个值 → 立即停止后续阶段（保护目标，也保护压测机）",
+    "degrade_tolerance": 0.35,
+    "_degrade_comment": "并发翻倍后 RPS 反而比上一级低 35% 以上 → 判定已打穿，自动停",
+    "cooldown_s": 15,
+    "_cooldown_comment": "阶段之间冷却，给目标连接回收、给本机端口回收",
+    "warmup_s": 5,
+    "_warmup_comment": "每级开头的采样不计入健康判定（连接建立抖动期）",
+    "min_stage_seconds": 20,
+    "abort_server_err_rate_pct": 5.0,
+    "_server_err_comment": "目标返回 5xx 的比例超过这个值就停（目标已经在报错，继续加压只会扩大故障）",
+    "abort_block_rate_pct": 60.0,
+    "_blocked_comment": "403/429 占比超过这个值就停（被 WAF/限流挡住，打了也没用）",
+    "abort_challenge_rate_pct": 50.0,
+    "abort_p95_ms": 0,
+    "_p95_comment": "p95 超过这个毫秒数就停；0 = 不启用（默认关，避免改变既有行为）",
+    "slow_p95_ms": 1000,
+    "_slow_comment": "verdict 判定 reached_origin_slow 的 p95 阈值",
+    "_challenge_comment": "WAF 挑战页占比超过这个值就停（状态码可能是 200，但内容是验证页）"
+  },
+
+  "budget": {
+    "max_requests": 0,
+    "_requests_comment": "整次 run 累计发出多少个请求就停（ok+err 都算）；0 = 不限",
+    "max_bytes": 0,
+    "_bytes_comment": "整次 run 出向字节上限；0 = 不限",
+    "max_total_seconds": 0,
+    "_seconds_comment": "整次 run 总时长上限（不是单级 duration）；0 = 不限"
+  },
+
+  "window": {},
+  "_window_comment": "留空 = 不限时间。填 {\"start\":\"22:00\",\"end\":\"06:00\",\"tz\":\"Asia/Shanghai\"} 则窗口外拒绝启动（退出码 22）",
+
+  "agents": [
+    { "id": "local", "kind": "local" }
+  ],
+  "_agents_comment": "多机改成 {\"id\":\"engine1\",\"kind\":\"ssh\",\"host\":\"engine1.example.com\",\"user\":\"root\",\"dir\":\"/opt/snowy-attack\",\"python\":\"python3\"}；密码/密钥只从 REMOTE_PASS / SSH_KEY 读，不写这里",
+
+  "limits": {
+    "max_rps": 2000000,
+    "max_conns": 200000,
+    "max_procs": 256,
+    "max_duration": 7200,
+    "max_body_size": 67108864,
+    "max_pipeline": 512
+  },
+
+  "allow_targets": [
+    "mock-target.invalid",
+    "mock-target.invalid:8443"
+  ],
+  "_allow_targets_comment": "只允许打这里列出的目标；换成你自己的域名/IP 后再跑，别把本机地址留在仓库里",
+
+  "runtime": {
+    "procs": 0,
+    "_procs_comment": "0 = 按 CPU 核数自动（上限 8）；显式给数则强制",
+    "max_restarts": 3,
+    "_restarts_comment": "单个 worker 进程崩溃后的自动重启次数",
+    "connect_timeout": 10.0,
+    "read_timeout": 10.0,
+    "error_backoff": 0.05,
+    "read_mode": "header",
+    "_read_mode_comment": "none 只发不读 / header 读到响应头 / body 读干正文（烧出向流量、测大响应）",
+    "pipeline": 1,
+    "spoof_xff": true,
+    "tls_profile": "python",
+    "_tls_profile_comment": "TLS 指纹档位：python/chrome/firefox/safari（近似浏览器 ClientHello，不是完整 JA3 伪装）",
+    "h2_streams": 50,
+    "_h2_streams_comment": "http2 模式每条连接上同时挂起的流数",
+    "output_dir": "out"
+  }
+}

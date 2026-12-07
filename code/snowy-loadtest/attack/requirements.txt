@@ -1,0 +1,8 @@
+# attack 运行时依赖（单一来源：bootstrap.py 会读这个文件，缺什么装什么）
+#
+# 核心发包逻辑只用标准库 —— 只跑单机 HTTP/1.1 压测时，这里一行都不用装。
+# 下面三行对应「多机分发 / HTTP/2 / 本机观测」三块可选能力。
+
+paramiko>=2.7,<5      # 多机：controller 通过 SSH 拉起远端 agent（transport.SSHChannel）
+h2>=4.0,<5            # HTTP/2 打击模式（mode=http2，含 HPACK 编解码）
+psutil>=5.6           # 可选：bootstrap 读取本机内存；无它则该项显示「无法读取」
