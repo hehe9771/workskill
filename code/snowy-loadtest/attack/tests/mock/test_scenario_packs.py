@@ -10,6 +10,7 @@
 
 目录一律显式传入，避免 ATTACK_SCENARIO_DIR 等外部环境影响结果。
 """
+import glob
 import json
 import os
 import sys
@@ -34,14 +35,18 @@ EXPECTED = {
     "cache": {"no_traffic", "cache_bypassable", "blocked_at_edge", "mixed"},
 }
 
-# (用例名, 场景名, 目录)：显式列出，包被删除时用例直接失败而不是悄悄少跑。
-CASES = [
-    ("cc-flood", "cc-flood", REAL_DIR),
-    ("slow-attack", "slow-attack", REAL_DIR),
-    ("waf-probe", "waf-probe", REAL_DIR),
-    ("cache-bypass", "cache-bypass", REAL_DIR),
-    ("tiny（fixture）", "tiny", FIXTURE_DIR),
-]
+
+def _real_pack_names():
+    """自动遍历 scenarios/*.json：新增包不改测试也会被守门检查。"""
+    names = sorted(os.path.splitext(os.path.basename(path))[0]
+                   for path in glob.glob(os.path.join(REAL_DIR, "*.json")))
+    assert names, "场景目录为空: %s" % REAL_DIR
+    return names
+
+
+# (用例名, 场景名, 目录)：真实包自动遍历，tiny fixture 单独隔离。
+CASES = [(name, name, REAL_DIR) for name in _real_pack_names()]
+CASES.append(("tiny（fixture）", "tiny", FIXTURE_DIR))
 
 
 def _load(name, directory):
@@ -59,7 +64,9 @@ def check_pack(name, directory):
     # 2) judge 必须已注册，且有可对账的结论集合
     judge = pack["judge"]
     assert judge in verdict.names(), "%s: judge %r 未注册" % (path, judge)
-    assert judge in EXPECTED, "%s: judge %r 没有 EXPECTED 表" % (path, judge)
+    assert judge in EXPECTED, (
+        "%s: judge %r 不在 EXPECTED；请在 EXPECTED 增加该 judge 的 verdict 集合"
+        % (path, judge))
 
     # 3) conclusions 必须覆盖该 judge 的全部结论文案
     conclusions = set((pack.get("report") or {}).get("conclusions") or {})
