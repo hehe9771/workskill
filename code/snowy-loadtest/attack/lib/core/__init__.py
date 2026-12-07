@@ -52,3 +52,12 @@ class NullReporter(Reporter):
 
     def event(self, kind: str, payload: dict) -> None:
         return None
+
+
+# API 门面：编排入口从 run.py 重导出（放在类型定义之后，避免循环导入）。
+from .run import execute_run, preview_plan  # noqa: E402
+
+__all__ = [
+    "RunResult", "Refused", "AgentStartError", "ResumeError",
+    "Reporter", "NullReporter", "execute_run", "preview_plan",
+]

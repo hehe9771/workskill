@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""attack/controller.py — 控制面：状态机 / WAL / 预算 / 审计 / 健康闸门。
+"""attack/controller.py — 专家 CLI：参数解析 + 退出码映射（薄适配层）。
 
-一次 run 的路径：
-  INIT → PLAN → STAGE_RUNNING → STAGE_EVAL → (下一级 | DONE | ABORTED)
-
-停止有四条路，都在秒级生效：
-  1) 预算越线（lib/budget.py 判定 + agent 兜底裁剪）
-  2) 健康闸门（错误率越线 / 并发翻倍但聚合 RPS 掉头）
-  3) killswitch（本地哨兵文件 / 远端哨兵 / SSH EOF）
-  4) 操作者 Ctrl-C（走同一收尾路径，stop_reason=interrupted）
+一次 run 的编排在 lib/core/run.py（execute_run / preview_plan）；这里只负责：
+  * 把 argparse 结果映射成 options
+  * dry-run 输出计划
+  * 把 Refused / AgentStartError / ResumeError 映射成退出码与终端文案
 
 退出码：0 成功 / 4 收尾有残留 / 21 schema 错 / 22 窗口外 / 23 协议版本不符 /
         24 agent 起不来 / 25 续跑目标已完成或不存在 / 20 目标未授权
@@ -16,20 +12,16 @@
 import argparse
 import json
 import os
-import time
-
 import sys
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lib import audit, budget as budget_mod, plan as plan_mod, safety  # noqa: E402
-from lib import wal as wal_mod  # noqa: E402
-from lib.core import pool, stage as stage_mod  # noqa: E402
-from lib.core.pool import PROTOCOL_VERSION  # noqa: E402,F401 - 对外保留模块属性
+from lib.core import (AgentStartError, Refused, ResumeError,  # noqa: E402
+                      execute_run, preview_plan)
+from lib.core.reporters import ConsoleReporter  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_INIT = os.path.join(HERE, "conf", "init.json")
-LOCAL_SENTINEL = ("/var/run/snowy-attack.stop" if os.name == "posix"
-                  else os.path.join(os.environ.get("TEMP", "."), "snowy-attack.stop"))
 
 
 def _out(msg):
@@ -42,63 +34,7 @@ def _err(msg):
 
 
 # --------------------------------------------------------------------------- #
-# 健康闸门（语义与 v1 一致，但聚合 RPS 用「有样本的秒」算，缺失秒不补 0）
-# --------------------------------------------------------------------------- #
-def _verdict(requests, ok, server_err, blocked, challenge, p95_ms=0, slow_ms=1000):
-    """这次 run 到底有没有价值：打到了源站，还是停在边缘。"""
-    if not requests:
-        return "no_traffic"
-    if (blocked + challenge) / float(requests) >= 0.8:
-        return "blocked_at_edge"      # 全是 403/429/挑战页：流量没进源站
-    if server_err / float(requests) >= 0.05:
-        return "target_degraded"      # 源站自己在报 5xx：有影响
-    if ok / float(requests) >= 0.8:
-        if slow_ms and p95_ms >= slow_ms:
-            return "reached_origin_slow"   # 打到了，但打得它很慢
-        return "reached_origin"       # 正常响应为主：确实打到了业务
-    return "mixed"
-
-
-def _merge_status(results):
-    out = {}
-    for row in results:
-        for code, count in (row.get("status_counts") or {}).items():
-            out[code] = out.get(code, 0) + int(count)
-    return out
-
-
-def evaluate_health(cur, prev, hp):
-    """三道闸门：传输层错误、目标 5xx、被 WAF/限流挡（403/429）。"""
-    if cur.get("server_err_rate_pct", 0.0) > hp.get("abort_server_err_rate_pct", 5.0):
-        return False, ("server_err %.2f%% > %.2f%%（目标已在 5xx，继续加压只会扩大故障）"
-                       % (cur["server_err_rate_pct"], hp.get("abort_server_err_rate_pct", 5.0)))
-    p95_limit = hp.get("abort_p95_ms", 0) or 0
-    if p95_limit and cur.get("p95_ms", 0) > p95_limit:
-        return False, ("p95 %sms > %sms（响应已经慢到业务不可用，继续加压没有意义）"
-                       % (cur["p95_ms"], p95_limit))
-    if cur.get("challenge_rate_pct", 0.0) > hp.get("abort_challenge_rate_pct", 50.0):
-        return False, ("challenge %.2f%% > %.2f%%（命中 WAF 挑战页：流量停在边缘，没有打到源站）"
-                       % (cur["challenge_rate_pct"], hp.get("abort_challenge_rate_pct", 50.0)))
-    if cur.get("blocked_rate_pct", 0.0) > hp.get("abort_block_rate_pct", 60.0):
-        return False, ("blocked %.2f%% > %.2f%%（403/429 为主：流量被 WAF/限流挡住，打了也没用）"
-                       % (cur["blocked_rate_pct"], hp.get("abort_block_rate_pct", 60.0)))
-    if cur["err_rate_pct"] > hp["abort_error_rate_pct"]:
-        return False, "error_rate %.2f%% > %.2f%%" % (cur["err_rate_pct"],
-                                                      hp["abort_error_rate_pct"])
-    if cur["elapsed_s"] < hp["min_stage_seconds"]:
-        return True, "stage 太短，跳过掉速判定"
-    if prev and prev["plan"]["conns"] < cur["plan"]["conns"]:
-        if cur["avg_rps"] < prev["avg_rps"] * (1.0 - hp["degrade_tolerance"]):
-            return False, ("saturated: conns %d->%d 但聚合 rps %.0f->%.0f（跌 %.0f%%，阈值 %.0f%%）"
-                           % (prev["plan"]["conns"], cur["plan"]["conns"],
-                              prev["avg_rps"], cur["avg_rps"],
-                              100.0 * (1 - cur["avg_rps"] / max(1.0, prev["avg_rps"])),
-                              hp["degrade_tolerance"] * 100))
-    return True, "ok"
-
-
-# --------------------------------------------------------------------------- #
-# main
+# CRITICAL: controller 是薄适配层，不要在这里放业务逻辑
 # --------------------------------------------------------------------------- #
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="attack controller：控制面")
@@ -137,19 +73,9 @@ def parse_args(argv=None):
     return ap.parse_args(argv)
 
 
-def main(argv=None):
-    from lib import mocknet
-    mocknet.maybe_install_from_env()   # ATTACK_MOCK=1 时全程零出网（测试用）
-
-    args = parse_args(argv)
-    from lib import config as cfg_mod
-    from lib import schema as schema_mod
-
-    if args.conns_div and args.conns_div != 1:
-        _err("WARN: --conns-div 已退役（controller 按 agent 数自动均分），本次忽略")
-
-    cfg = cfg_mod.load(args.init)
-    overrides = {
+def _options(args):
+    """argparse 结果 → 核心 options（plan overrides + 执行相关键）。"""
+    return {
         "target": args.target, "mode": args.mode, "method": args.method,
         "conns": args.conns, "rps": args.rps, "duration": args.duration,
         "paths": args.paths, "out": args.out, "profile": args.profile,
@@ -159,232 +85,53 @@ def main(argv=None):
         "spoof_xff": args.spoof_xff or None, "read_mode": args.read_mode,
         "connect_timeout": args.connect_timeout, "read_timeout": args.read_timeout,
         "error_backoff": args.error_backoff,
+        "body_size": args.body_size, "payload_size": args.payload_size,
+        "range_count": args.range_count, "gzip_bomb": args.gzip_bomb,
+        "resume": args.resume, "allow": args.allow, "ack": args.ack,
+        "force_window": args.force_window, "no_cooldown": args.no_cooldown,
     }
-    try:
-        plan = plan_mod.build_plan(cfg, args.profile, overrides)
-    except schema_mod.SchemaError as exc:
-        for f in exc.fields:
-            _err("REFUSE(schema): %s" % f)
-        return 21
-    except SystemExit as exc:
-        _err(str(exc))
-        return 21
 
-    for key in ("body_size", "payload_size", "range_count"):
-        if getattr(args, key, None):
-            plan["runtime"][key] = getattr(args, key)
-    if args.gzip_bomb:
-        plan["runtime"]["gzip_bomb"] = True
 
-    # 时间窗
-    if not plan_mod.within_window(plan.get("window")):
-        if not (args.force_window and args.ack):
-            _err("REFUSE: 当前不在允许的时间窗 %s（需要 --force-window 且 --i-own-target 才可越过）"
-                 % plan.get("window"))
-            return 22
-
-    # 目标闸门
-    policy = safety.Policy(cfg.get("allow_targets"), plan["limits"])
-    for extra in (args.allow or []):
-        policy.allow.add(str(extra).strip().lower())
-    ack = safety.ACK_TOKEN if args.ack else ""
-    try:
-        policy.check_target(plan["target"]["host"], plan["target"]["port"], ack)
-    except SystemExit as exc:
-        _err(str(exc))
-        return 20
-
-    # 产物目录：显式 --out 就当 run 目录本身（v1 习惯），否则 out/<run_id>
-    if args.out:
-        run_dir = args.out
-    else:
-        run_dir = os.path.join(HERE, "out", args.resume or plan["run_id"])
-    if args.resume:
-        plan["run_id"] = args.resume
-    sentinel = {"local": os.path.join(run_dir, "STOP"), "agent": LOCAL_SENTINEL,
-                "cum": {"ok": 0, "err": 0, "bytes": 0}, "run_started": time.time()}
-
-    if args.dry_run:
-        _out("[plan] " + json.dumps({
-            "run_id": plan["run_id"], "target": plan["target"], "paths": plan["paths"],
-            "agents": [a["id"] for a in plan["agents"]],
-            "stages": plan["stages"], "budget": plan["budget"],
-            "window": plan["window"], "plan_hash": plan["plan_hash"],
-            "warnings": plan.get("schema_warnings"),
-        }, ensure_ascii=False))
-        _out("[dry-run] %d 级：%s" % (len(plan["stages"]), " → ".join(
-            "%d连接/%sRPS/%ss" % (s["conns"], int(s["rps"]) or "不限", int(s["duration"]))
-            for s in plan["stages"])))
-        return 0
-
-    os.makedirs(run_dir, exist_ok=True)
-    w = wal_mod.Wal(run_dir)
-    b = budget_mod.Budget(plan["budget"])
-    aud = audit.Audit(os.path.join(run_dir, "audit.jsonl"), plan["run_id"])
-    start_index = 0
-
-    if args.resume:
-        try:
-            state = w.load()
-        except IOError:
-            _err("REFUSE: 找不到可续跑的 WAL: %s" % run_dir)
-            return 25
-        if state.get("phase") in ("DONE", "ABORTED"):
-            _err("REFUSE: run %s 已结束（phase=%s），续跑没有意义" % (args.resume, state["phase"]))
-            return 25
-        start_index = len(state.get("stages") or [])
-        b.commit_resume(state.get("budget_spent"))
-        w.event("resume", from_stage=start_index + 1,
-                plan_hash=plan["plan_hash"], state_phase=state.get("phase"))
-        _out("[resume] %s 从第 %d 级继续（已完成 %d 级）"
-             % (args.resume, start_index + 1, start_index))
-    else:
-        w.init(plan)
-        aud.run_start(plan)
-
-    # 拉起 agent
-    channels = []
-    try:
-        for spec in plan["agents"]:
-            ch, hello = pool.launch(spec, plan, LOCAL_SENTINEL)
-            channels.append((spec["id"], ch))
-            _out("[agent] %s 就绪 v=%s cpu=%s has_proc=%s"
-                 % (spec["id"], hello.get("v"), hello.get("cpu"),
-                    hello.get("has_proc")))
-    except Exception as exc:  # noqa: BLE001 - agent 起不来就别打了
-        _err("REFUSE: agent 启动失败 -> %s: %s" % (type(exc).__name__, exc))
-        for _aid, ch in channels:
-            ch.close()
-        return 24
-
-    results, stop_reason, prev = [], None, None
-    hp = plan["health"]
-    audit_path = os.path.join(run_dir, "audit.jsonl")
-    try:
-        for stage in plan["stages"][start_index:]:
-            w.set_phase("STAGE_RUNNING", stage_index=stage["index"])
-            attempt = w.bump_attempt(stage["index"]) if args.resume else 1
-            stage_dir = os.path.join(run_dir, "stage-%02d-conns%d"
-                                     % (stage["index"], stage["conns"]))
-            _out("\n=== stage %d/%d conns=%d rps=%s duration=%ss mode=%s attempt=%d ==="
-                 % (stage["index"], len(plan["stages"]), stage["conns"],
-                    int(stage["rps"]) or "unlimited", int(stage["duration"]),
-                    stage["mode"], attempt))
-            summary = stage_mod.run_stage(plan, channels, stage, b, sentinel, stage_dir, attempt)
-            results.append(summary)
-            w.record_stage(summary)
-            aud.stage_done(stage["index"], summary)
-            sentinel["cum"]["ok"] = sentinel["cum"].get("ok", 0) + summary["ok_total"]
-            sentinel["cum"]["err"] = sentinel["cum"].get("err", 0) + summary["err_total"]
-            sentinel["cum"]["bytes"] = sentinel["cum"].get("bytes", 0) + summary["bytes_total"]
-            sentinel["cum"]["out_bytes"] = sentinel["cum"].get("out_bytes", 0) + summary.get(
-                "out_bytes_total", 0)
-            sentinel["cum"]["requests"] = sentinel["cum"].get("requests", 0) + summary.get(
-                "ok_total", 0) + summary.get("err_total", 0) + summary.get(
-                "server_err_total", 0) + summary.get("blocked_total", 0) + summary.get(
-                "client_err_total", 0)
-            # 每级结束都把「基准 + 累计」写回预算，保证 summary/审计里的账是最终值
-            b.set_absolute(requests=sentinel["cum"]["ok"] + sentinel["cum"]["err"],
-                           bytes_=sentinel["cum"]["bytes"],
-                           seconds=time.time() - sentinel["run_started"])
-            w.event("stage_summary", stage=stage["index"], ok=summary["ok_total"],
-                    err=summary["err_total"], bytes=summary["bytes_total"],
-                    stop=summary.get("stop_reason"))
-            _out("[stage %d] ok=%d err=%d(%.2f%%) avg_rps=%.0f peak_rps=%d shed=%d"
-                 % (stage["index"], summary["ok_total"], summary["err_total"],
-                    summary["err_rate_pct"], summary["avg_rps"], summary["peak_rps"],
-                    summary.get("shed_total", 0)))
-
-            if summary.get("stop_reason") in ("budget", "killswitch:file", "stop",
-                                              "sentinel", "fd", "rss", "timeout"):
-                stop_reason = summary["stop_reason"]
-                if stop_reason in ("fd", "rss"):
-                    stop_reason = "resource:%s" % stop_reason
-                _err("[stop] %s" % stop_reason)
-                break
-
-            cont, reason = evaluate_health(summary, prev, hp)
-            prev = summary
-            if not cont:
-                stop_reason = reason
-                _err("[health] 停止后续阶段 → %s" % reason)
-                break
-            if reason != "ok":
-                _out("[health] %s（继续）" % reason)
-            if not args.no_cooldown and hp["cooldown_s"] > 0 and stage["index"] < len(plan["stages"]):
-                _out("[cooldown] %.0fs" % hp["cooldown_s"])
-                end = time.time() + hp["cooldown_s"]
-                while time.time() < end:
-                    time.sleep(0.2)
-    except KeyboardInterrupt:
-        stop_reason = "interrupted"
-        _err("\n[stop] 操作者中断")
-    finally:
-        residue = pool.stop_all(channels)
-
-    totals = {"ok": sum(r["ok_total"] for r in results),
-              "err": sum(r["err_total"] for r in results),
-              "bytes": sum(r["bytes_total"] for r in results)}
-    summary = {
-        "run_id": plan["run_id"],
-        "plan": plan,
-        "stages": results,
-        "stages_run": len(results),
-        "stages_planned": len(plan["stages"]),
-        "ok_total": totals["ok"], "err_total": totals["err"], "bytes_total": totals["bytes"],
-        "out_bytes_total": sum(r.get("out_bytes_total", 0) for r in results),
-        "server_err_total": sum(r.get("server_err_total", 0) for r in results),
-        "blocked_total": sum(r.get("blocked_total", 0) for r in results),
-        "client_err_total": sum(r.get("client_err_total", 0) for r in results),
-        "status_counts": _merge_status(results),
-        "challenge_total": sum(r.get("challenge_total", 0) for r in results),
-        "challenge_rate_pct": round(100.0 * sum(r.get("challenge_total", 0) for r in results)
-                                    / max(1, sum(r.get("requests_total", 0) for r in results)), 2),
-        "origin_reach_pct": round(100.0 * sum(
-            (r.get("ok_total", 0) + r.get("server_err_total", 0) + r.get("client_err_total", 0))
-            for r in results) / max(1, sum(r.get("requests_total", 0) for r in results)), 2),
-        "effective_rps": round(sum(r.get("ok_total", 0) for r in results)
-                               / max(1.0, sum(r.get("elapsed_s", 0) for r in results)), 1),
-        "p95_ms": max([r.get("p95_ms", 0) for r in results] or [0]),
-        "err_rate_pct": round(100.0 * totals["err"] / max(1, totals["ok"] + totals["err"]), 2),
-        "peak_rps": max([r["peak_rps"] for r in results] or [0]),
-        "peak_conns": max([r["peak_conns"] for r in results] or [0]),
-        "max_clean_rps": max([r["avg_rps"] for r in results
-                              if r["err_rate_pct"] <= hp["abort_error_rate_pct"]] or [0]),
-        "stopped_reason": stop_reason,
-        "budget": b.snapshot(),
+def _print_plan(plan):
+    _out("[plan] " + json.dumps({
+        "run_id": plan["run_id"], "target": plan["target"], "paths": plan["paths"],
         "agents": [a["id"] for a in plan["agents"]],
-        "shards": sum(r.get("shards", 0) for r in results),
-        "audit_path": audit_path,
-        "teardown_residue": bool(residue),
-        "dropped_samples": sum(r.get("dropped_samples", 0) for r in results),
-        "degraded": False,
-    }
-    summary["verdict"] = _verdict(
-        sum(r.get("requests_total", 0) for r in results),
-        summary.get("ok_total", 0), summary.get("server_err_total", 0),
-        summary.get("blocked_total", 0), summary.get("challenge_total", 0),
-        summary.get("p95_ms", 0), hp.get("slow_p95_ms", 1000))
+        "stages": plan["stages"], "budget": plan["budget"],
+        "window": plan["window"], "plan_hash": plan["plan_hash"],
+        "warnings": plan.get("schema_warnings"),
+    }, ensure_ascii=False))
+    _out("[dry-run] %d 级：%s" % (len(plan["stages"]), " → ".join(
+        "%d连接/%sRPS/%ss" % (s["conns"], int(s["rps"]) or "不限", int(s["duration"]))
+        for s in plan["stages"])))
 
-    with open(os.path.join(run_dir, "summary.json"), "w", encoding="utf-8") as fh:
-        json.dump(summary, fh, ensure_ascii=False, indent=2)
-    w.state["budget_spent"] = b.spent
-    w.finish(stop_reason or "done", summary=summary)
-    aud.run_end(stop_reason or "done", totals,
-                extra={"stages_run": len(results), "budget": b.spent,
-                       "residue": bool(residue)})
 
-    _out("\n[summary] stages=%d/%d ok=%d err=%d(%.2f%%) peak_rps=%d verdict=%s "
-         "origin_reach=%.1f%% challenge=%.1f%% budget=%s%s"
-         % (len(results), len(plan["stages"]), totals["ok"], totals["err"],
-            summary["err_rate_pct"], summary["peak_rps"], summary["verdict"],
-            summary.get("origin_reach_pct", 0.0), summary.get("challenge_rate_pct", 0.0),
-            b.spent, "\n[stopped] " + stop_reason if stop_reason else ""))
-    _out("[out] %s" % os.path.abspath(run_dir))
-    if residue:
-        _err("[teardown] 残留进程: %s" % ", ".join(residue))
-        return 4
-    return 0
+def main(argv=None):
+    from lib import mocknet
+    mocknet.maybe_install_from_env()   # ATTACK_MOCK=1 时全程零出网（测试用）
+
+    args = parse_args(argv)
+    from lib import config as cfg_mod
+
+    if args.conns_div and args.conns_div != 1:
+        _err("WARN: --conns-div 已退役（controller 按 agent 数自动均分），本次忽略")
+
+    cfg = cfg_mod.load(args.init)
+    options = _options(args)
+    try:
+        if args.dry_run:
+            _print_plan(preview_plan(cfg, options))
+            return 0
+        return execute_run(cfg, options, reporter=ConsoleReporter()).exit_code
+    except Refused as exc:
+        for line in exc.fields:
+            _err(line)
+        return exc.code
+    except AgentStartError as exc:
+        _err(str(exc))
+        return 24
+    except ResumeError as exc:
+        _err(str(exc))
+        return 25
 
 
 if __name__ == "__main__":
