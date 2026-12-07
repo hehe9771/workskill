@@ -3,6 +3,7 @@
 
 覆盖：
   * --scenario tiny --intensity quick 端到端：summary/plan/audit 都带场景身份
+  * 不带 --scenario 的 run：plan/summary 无 scenario 键，plan_hash 等于无场景基线
   * --intensity 无 --scenario → 退出码 21
   * --scenario 与 --profile 同用 → 退出码 21
   * --scenario + --conns 压成单级（stages_run == 1，conns 以 CLI 为准）
@@ -47,7 +48,7 @@ def write_init(name, stages):
                    "max_procs": 8, "max_body_size": 1048576, "max_pipeline": 8},
         "budget": {"max_requests": 0, "max_bytes": 0, "max_total_seconds": 0},
         "runtime": {"procs": 1, "workers": 1, "read_mode": "header", "pipeline": 1,
-                    "spoof_xff": True, "output_dir": TMP},
+                    "spoof_xff": True, "output_dir": "out"},
         "allow_targets": [HOST, "%s:%d" % (HOST, PORT)],
         "agents": [{"id": "local", "kind": "local"}],
     }
@@ -84,7 +85,6 @@ def test_scenario_run_end_to_end():
     assert summary.get("scenario") == TINY_IDENTITY, summary.get("scenario")
     assert summary["plan"].get("scenario") == TINY_IDENTITY, summary["plan"].get("scenario")
     assert summary["plan"]["plan_hash"].startswith("sha256:")
-    rows = []
     with open(os.path.join(out, "audit.jsonl"), encoding="utf-8") as fh:
         rows = [json.loads(line) for line in fh]
     starts = [r for r in rows if r["event"] == "run_start"]
@@ -96,7 +96,7 @@ def test_scenario_run_end_to_end():
 
 
 # 基线：无场景 plan 指纹，改动 plan 结构时需显式评审
-NO_SCENARIO_PLAN_HASH = "sha256:8e27ac3fc80cae1a6d2c007ee2dc19f8d6e9f039eb3a2f19155da7514b835186"
+NO_SCENARIO_PLAN_HASH = "sha256:a070d3b6cab06ac54ea812c4920d768f47bb5b1b48ca9ab36e0cbb73e3f84e63"
 
 
 def test_no_scenario_plan_unchanged():
