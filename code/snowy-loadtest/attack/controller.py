@@ -44,8 +44,8 @@ def parse_args(argv=None):
     ap.add_argument("--scenario", default=None, help="场景包名（见 scenarios/）")
     ap.add_argument("--intensity", default=None,
                     help="场景力度（合法性由 scenarios.resolve 统一校验）")
-    ap.add_argument("--html-report", dest="html_report", default=None,
-                    help="HTML 报告输出路径（由后续版本消费）")
+    ap.add_argument("--html-report", dest="html_report", action="store_true",
+                    help="运行结束后生成 report.html")
     ap.add_argument("--target", default=None)
     ap.add_argument("--mode", default=None)
     ap.add_argument("--method", default=None)
@@ -120,6 +120,24 @@ def _print_plan(plan):
         for s in plan["stages"])))
 
 
+def _emit_report(result, options):
+    """run 结束后生成 HTML 报告；报告失败只记录，不改变 run 的退出码。"""
+    from lib import report as report_mod
+
+    pack = None
+    scenario = options.get("scenario")
+    if scenario:
+        try:
+            pack = scenarios.get(scenario["name"])
+        except Exception as exc:  # noqa: BLE001 - 报告是附加产物，失败要吼但不停 run
+            _err("WARN: 场景包加载失败，报告将使用通用文案：%s" % exc)
+    try:
+        path = report_mod.generate_report(result.run_dir, pack)
+        _out("[report] %s" % path)
+    except Exception as exc:  # noqa: BLE001 - 同上
+        _err("[report] 生成失败：%s" % exc)
+
+
 def main(argv=None):
     from lib import mocknet
     mocknet.maybe_install_from_env()   # ATTACK_MOCK=1 时全程零出网（测试用）
@@ -137,7 +155,10 @@ def main(argv=None):
         if args.dry_run:
             _print_plan(preview_plan(cfg, options))
             return 0
-        return execute_run(cfg, options, reporter=ConsoleReporter()).exit_code
+        result = execute_run(cfg, options, reporter=ConsoleReporter())
+        if options.get("html_report"):
+            _emit_report(result, options)
+        return result.exit_code
     except Refused as exc:
         for line in exc.fields:
             _err(line)

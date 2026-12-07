@@ -79,19 +79,19 @@ def test_parse_url_variants():
     assert wizard.parse_url("example.com/path")["path"] == "/path"
     assert wizard.parse_url("example.com:8080")["port"] == 8080
 
-    url = wizard.parse_url("http://x:8080/a?b=1")
-    assert url == {"scheme": "http", "host": "x", "port": 8080,
+    url = wizard.parse_url("http://mock-target.invalid:8080/a?b=1")
+    assert url == {"scheme": "http", "host": "mock-target.invalid", "port": 8080,
                    "path": "/a?b=1"}
 
-    assert wizard.parse_url("http://x")["port"] == 80
-    assert wizard.parse_url("HTTP://X")["scheme"] == "http"
+    assert wizard.parse_url("http://mock-target.invalid")["port"] == 80
+    assert wizard.parse_url("HTTP://MOCK-TARGET.INVALID")["scheme"] == "http"
     assert wizard.parse_url("  https://Example.com:8443/API  ") == {
         "scheme": "https", "host": "example.com", "port": 8443, "path": "/API"}
 
     assert wizard.parse_url("  ") is None
-    assert wizard.parse_url("ftp://x") is None
+    assert wizard.parse_url("ftp://mock-target.invalid") is None
     assert wizard.parse_url("https://") is None
-    assert wizard.parse_url("http://x:abc/") is None
+    assert wizard.parse_url("http://mock-target.invalid:abc/") is None
     assert wizard.parse_url("not a url") is None
 
 
@@ -143,7 +143,7 @@ def test_consent_stores_raw_input():
 
 
 def test_invalid_url_reprompts():
-    answers = feed("ftp://x", "not a url", "http://mock-target.invalid",
+    answers = feed("ftp://mock-target.invalid", "not a url", "http://mock-target.invalid",
                    "mock-target.invalid", "1", "1", "yes")
     opts = wizard.run_wizard({}, input_fn=answers, print_fn=quiet,
                              directory=tmpdir_pack("badurl"))

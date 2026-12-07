@@ -78,9 +78,10 @@ def test_scenario_run_end_to_end():
     init = write_init("tiny", [{"conns": 5, "rps": 100, "duration": 2}])
     out = outdir("run-tiny")
     proc = ctl(["--init", init, "--scenario", "tiny", "--intensity", "quick",
-                "--html-report", os.path.join(out, "report.html"),
+                "--html-report",
                 "--i-own-target", "--out", out, "--no-cooldown"])
     assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert os.path.exists(os.path.join(out, "report.html")), proc.stdout + proc.stderr
     summary = rj(os.path.join(out, "summary.json"))
     assert summary.get("scenario") == TINY_IDENTITY, summary.get("scenario")
     assert summary["plan"].get("scenario") == TINY_IDENTITY, summary["plan"].get("scenario")
