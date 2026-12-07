@@ -22,6 +22,7 @@ SUITES = [
     ("unit", "test_schema.py"), ("unit", "test_plan.py"), ("unit", "test_registry.py"),
     ("unit", "test_state.py"), ("unit", "test_transport.py"),
     ("unit", "test_agent.py"), ("unit", "test_controller.py"),
+    ("unit", "test_core_types.py"),
     ("mock", "test_mocknet.py"), ("mock", "test_engine_mock.py"),
     ("mock", "test_agent_mock.py"), ("mock", "test_controller_mock.py"),
     ("mock", "test_status_classify.py"), ("mock", "test_cdn_waf.py"),
