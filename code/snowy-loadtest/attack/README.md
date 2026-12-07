@@ -5,6 +5,19 @@
 
 由 `snowy-loadtest` 压测栈改造。v1 是「单进程 runner + shell 分发」，v2 把编排层拆成
 控制面（有状态、可续跑、有台账）和执行面（无状态、可随时被杀）。
+v3（2026-12-07 产品化）在此之上加了向导、场景包、HTML 报告与插件扩展点。
+
+## 产品入口（非技术用户）
+
+```bash
+python3 start.py            # 向导：网址 → 归属确认 → 场景 → 力度 → 自动出报告
+start-attack.cmd            # Windows 双击入口（UTF-8）
+```
+
+- 场景包在 `scenarios/`（cc-flood / slow-attack / waf-probe / cache-bypass），新增场景 = 加一个 JSON；
+- 报告写到 `out/<run_id>/report.html`（自包含，可直接发给人看）；
+- 扩展点：`plugins/{modes,judges,reports}/`，契约见 [../docs/attack-extending.md](../docs/attack-extending.md)；
+- 专家命令不变：`controller.py` / `runner.py`，新增 `--scenario / --intensity / --html-report`。
 
 设计文档：[2026-12-06-attack-framework-v2-design.md](../../docs/superpowers/specs/2026-12-06-attack-framework-v2-design.md)
 实施计划：[2026-12-06-attack-framework-v2.md](../../docs/superpowers/plans/2026-12-06-attack-framework-v2.md)
@@ -21,6 +34,12 @@ conf/init.json ──▶ controller.py ──通道(lib/transport)──▶ agen
 | 文件 | 职责 |
 |---|---|
 | `controller.py` | 控制面：plan → 逐级下发 → 聚合 → 健康判定 → 续跑/收尾 |
+| `start.py` | 产品入口：向导 → 场景合并 → 执行 → HTML 报告 |
+| `lib/scenarios.py` | 场景包加载/合并（`--scenario/--intensity` 冲突矩阵） |
+| `lib/report.py` | 自包含 HTML 报告（`report_sections.py` 为内置段落） |
+| `lib/wizard.py` | 向导流程（输入可注入） |
+| `scenarios/*.json` | 场景包（数据驱动，新增场景不改代码） |
+| `plugins/{modes,judges,reports}/` | 代码扩展点（契约见 `docs/attack-extending.md`） |
 | `agent.py` | 执行面：stdlib JSONL 协议，只跑一个 stage，白名单自校验 |
 | `runner.py` | 兼容壳：老命令照跑；`--agent` 转 agent；`--list-modes` 看模式表 |
 | `bootstrap.py` | 前置环境检测 + 国内源自动装（pip/内核参数/FD/apt/目标探测） |
@@ -183,9 +202,13 @@ out/<run>/
 
 加模式：在 `lib/engine.py` 写 `@registry.register("名字", params=(...))`，无需改任何字典。
 
+产品化用法是**场景包**（`scenarios/*.json`）：场景选择 mode/paths/health/budget 与报告文案；
+新增模式也可以放 `plugins/modes/*.py`（同样 `@registry.register`），不改 `lib/engine.py`。
+场景包只能调 `health/budget`，**不允许**声明 `allow_targets/limits/agents/target`。
+
 ## 7. 验证（全部 mock，零出网）
 
-一条命令跑完 21 个套件 / 210 个用例：
+一条命令跑完 38 个套件 / 305 个用例（含 selftest）：
 
 ```bash
 python3 tests/run_all.py --json out/test-report.json
@@ -228,11 +251,12 @@ python3 tests/run_all.py --json out/test-report.json
 最近一次结果：
 
 ```
-[PASS] unit/*            → 48 + 9 + 9
-[PASS] mock/*            → 10 + 16 + 10 + 12 + 10 + 11 + 8 + 4
-[PASS] selftest.py       22/22
-=== 21/21 套件通过，210/210 用例通过，总耗时 ~260s ===
+=== 38/38 套件通过，305/305 用例通过，总耗时 ~282s ===
 ```
+
+以下套件表是 v2 基线清单；产品化新增的套件以 `tests/run_all.py` 的 SUITES 为准：
+`unit/test_core_types|verdict|outcome|contract|scenarios|report|wizard|plugins|analyze|stability`、
+`mock/test_core_pool|core_api|exit_codes|scenario_packs|scenario_cli|e2e_wizard|plugin_runtime`。
 
 「不碰真实目标」的三重证据：
 

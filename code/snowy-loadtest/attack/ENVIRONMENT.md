@@ -86,9 +86,10 @@ python3 runner.py --init conf/init.json --profile smoke --i-own-target --dry-run
 `bootstrap.py` 会检查这些文件是否齐全（缺了直接报出来）：
 
 ```
-agent.py  controller.py  runner.py  bootstrap.py  analyze.py
+agent.py  controller.py  runner.py  bootstrap.py  analyze.py  start.py
 conf/init.json
 lib/engine.py  lib/plan.py  lib/safety.py  lib/transport.py
+scenarios/  plugins/modes/  plugins/judges/  plugins/reports/
 tests/run_all.py
 ```
 

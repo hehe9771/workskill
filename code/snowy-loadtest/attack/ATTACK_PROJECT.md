@@ -7,7 +7,7 @@
 |---|---|
 | 位置 | `snowy-loadtest/attack/` |
 | 语言 / 依赖 | Python 3.7+；核心纯标准库，`paramiko`（多机）/ `h2`（HTTP/2）/ `psutil`（观测）三选装 |
-| 规模 | 21 个代码文件 + 13 个测试套件；210 个用例 |
+| 规模 | 约 30 个代码文件 + 38 个测试套件；305 个用例 |
 | 默认目标 | `mock-target.invalid:8443`（永不解析，**仓库里不放真实地址**） |
 | 验证方式 | 全程 mock（内存网络替身），零出网 |
 
@@ -91,6 +91,7 @@
 ```
 attack/
 ├── controller.py          控制面：状态机、逐级下发、健康闸门、续跑、收尾
+├── start.py               产品入口：向导 → 场景合并 → 执行 → HTML 报告
 ├── agent.py               执行面：JSONL 协议、单 stage 执行、资源看护、多进程分片
 ├── runner.py              兼容壳：老命令转 controller；--agent 转 agent；--list-modes
 ├── bootstrap.py           环境自检 / 国内源装包 / 内核参数 / --verify 冒烟
@@ -103,6 +104,13 @@ attack/
 │   └── init.json          唯一配置：目标 / 路径 / 分级 / 阈值 / 预算 / 窗口 / agent
 │
 ├── lib/
+│   ├── core/              核心 API：run / stage / pool / outcome / reporters
+│   ├── verdict.py         判定器注册表（standard/slow/waf/cache）
+│   ├── scenarios.py       场景包加载/合并/冲突矩阵
+│   ├── scenario_schema.py 场景包校验
+│   ├── report.py          HTML 报告（report_sections.py 为内置段落）
+│   ├── wizard.py          向导流程（输入可注入）
+│   ├── plugins.py         插件加载器（modes/judges/reports）
 │   ├── plan.py            配置 → 不可变计划（总量均分、时间窗、plan_hash）
 │   ├── schema.py          配置先验校验（键白名单 + 类型 + 区间）
 │   ├── config.py          兼容层：target/stages/runtime 归一化
@@ -123,6 +131,8 @@ attack/
 │   ├── unit/              7 个模块级套件
 │   └── mock/              7 个 mock 套件（状态码、CDN/WAF、HTTP2、贯通性、可移植性…）
 │
+├── scenarios/             场景包（cc-flood / slow-attack / waf-probe / cache-bypass）
+├── plugins/               扩展点：modes / judges / reports（契约见 docs/attack-extending.md）
 ├── out/                   所有产物（每次 run 一个目录）
 ├── requirements.txt       依赖单一来源（bootstrap 会读它）
 ├── ENVIRONMENT.md         换机器用的环境清单
@@ -207,6 +217,9 @@ python3 bootstrap.py --verify                     # 全 mock 冒烟
 ```bash
 cd attack
 
+# 0) 产品入口（非技术用户）：向导 + 自动 HTML 报告
+python3 start.py            # Windows 双击 start-attack.cmd
+
 # 1) 环境
 python3 bootstrap.py --verify
 
@@ -238,6 +251,9 @@ python3 analyze.py out/<run_id>/stage-*
 | 慢速攻击面 | `... --profile slow --i-own-target` |
 | 低速率贴阈值 | `... --profile stealth --i-own-target` |
 | HTTP/2 多路复用 | `... --profile h2 --i-own-target`（目标须 https） |
+| 场景体检（向导） | `python3 start.py`（Windows：`start-attack.cmd`） |
+| 场景体检（专家） | `... --scenario cc-flood --intensity quick --i-own-target` |
+| 场景 + HTML 报告 | `... --scenario cc-flood --intensity quick --html-report --i-own-target` |
 
 ### 7.2 覆盖参数（不写 profile，直接给数）
 
@@ -424,6 +440,11 @@ python3 gen_jmx_flood.py jmx/flood.jmx --init conf/init.json
 
 组合写法：`--mode http,cachebypass,range`（连接数按模式均分）。
 
+产品化用法是**场景包**（`scenarios/*.json`）：场景选择 mode/paths/health/budget 与报告文案，
+`--scenario NAME --intensity quick|standard` 即可；新增场景 = 加一个 JSON，不改代码。
+场景包只能调 `health/budget`，**不允许**声明 `allow_targets/limits/agents/target`。
+新增攻击模式放 `plugins/modes/*.py`（`@registry.register`），契约见 `docs/attack-extending.md`。
+
 ---
 
 ## 10. 观测指标与停止条件
@@ -479,6 +500,7 @@ out/<run_id>/
 ├── events.jsonl        事件流：run_init / phase / stage_summary / resume / run_end
 ├── audit.jsonl         台账：run_start / stage_done / run_end（含 plan_hash，operator 匿名）
 ├── summary.json        运行汇总（旧键兼容 + 新指标）
+├── report.html         自包含 HTML 体检报告（--html-report / 向导默认生成）
 └── stage-01-conns200/
     ├── samples.jsonl   每秒一行：agent / ok / err / 各类状态码 / p95 / attempt
     └── summary.json    该级汇总（含 per_agent 均分、shards、shed、status_counts）
@@ -548,7 +570,7 @@ export REMOTE_HOSTS=h1,h2,h3 REMOTE_USER=root REMOTE_PASS=***
 ## 14. 测试与验证
 
 ```bash
-python3 tests/run_all.py                 # 21 个套件 / 210 个用例
+python3 tests/run_all.py                 # 38 个套件 / 305 个用例
 python3 tests/run_all.py --json out/test-report.json
 python3 tests/selftest.py                # 只跑端到端 22 项
 ```
@@ -586,6 +608,8 @@ python3 tests/selftest.py                # 只跑端到端 22 项
 | 无机器特征 | agent hello 只发 `agent_id`/`cpu`/`has_proc`；不发主机名/PID/平台 |
 | 无本地地址 | 默认目标是 `.invalid` 占位；仓库里不留真实 IP/域名 |
 | 无系统代理 | 攻击流量走原始 socket，不读 `HTTP(S)_PROXY` |
+| 本地工具边界 | 不做线上归属验证；归属确认 = 显式输入 + 审计留痕，不是托管服务 |
+| 场景数据边界 | 场景包只能调 `health/budget`，不能声明 `allow_targets/limits/agents/target` |
 | 可追溯 | `plan_hash` 固定「这次按什么配置打的」 |
 
 守门测试：`mock/test_no_fingerprint.py` + `mock/test_no_real_target.py`（共 11 项）。
@@ -619,6 +643,8 @@ python3 tests/selftest.py                # 只跑端到端 22 项
 5. **没有源站发现能力**：不做扫描，源站 IP 需自己提供（DNS 历史 / CT 日志 / 云控制台）。
 6. **续跑重跑整段**：被打断的那一级整段重来，统计以最后一次 attempt 为准。
 7. **Windows 无 `/proc`**：资源看护降级为「只报不动」。
+8. **不做线上归属验证**：本地工具用「显式确认 + 审计」代替；不托管，也不提供域名归属证明服务。
+9. **场景包可调 health/budget**（如 waf-probe 需要关闭挑战页闸门才能持续观测），但**不能**覆盖 `allow_targets/limits`；目标保护的最终约束是预算与硬顶。
 
 ---
 
