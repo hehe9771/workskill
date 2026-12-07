@@ -17,7 +17,7 @@ from . import config as cfg_mod
 from . import schema
 
 SENSITIVE_AGENT_KEYS = ("user", "python", "dir", "port")
-VOLATILE_PLAN_KEYS = ("run_id", "out", "plan_hash")
+VOLATILE_PLAN_KEYS = ("run_id", "out", "plan_hash", "consent")
 
 
 def _distribute_int(total, n):
@@ -101,6 +101,11 @@ def build_plan(cfg, profile=None, overrides=None, now=None):
         "out": overrides.get("out"),
         "schema_warnings": warnings,
     }
+    # 场景身份参与 plan_hash（consent 只入账，不参与指纹）
+    if overrides.get("scenario"):
+        plan["scenario"] = overrides["scenario"]
+    if overrides.get("consent"):
+        plan["consent"] = overrides["consent"]
     plan["plan_hash"] = plan_hash(plan)
     return plan
 

@@ -70,6 +70,8 @@ class Audit(object):
             target="%s:%s" % (plan["target"]["host"], plan["target"]["port"]),
             scheme=plan["target"].get("sni") and "tls" or ("https" if plan["target"].get("tls") else "http"),
             plan_hash=plan.get("plan_hash"),
+            scenario=plan.get("scenario"),
+            consent=plan.get("consent"),
             profile_stages=len(plan.get("stages") or []),
             agents=[a.get("id") for a in plan.get("agents") or []],
             paths=plan.get("paths"),

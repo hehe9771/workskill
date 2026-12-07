@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from lib import scenarios  # noqa: E402
 from lib.core import (AgentStartError, Refused, ResumeError,  # noqa: E402
                       execute_run, preview_plan)
 from lib.core.reporters import ConsoleReporter  # noqa: E402
@@ -40,6 +41,11 @@ def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="attack controller：控制面")
     ap.add_argument("--init", default=DEFAULT_INIT)
     ap.add_argument("--profile", default=None)
+    ap.add_argument("--scenario", default=None, help="场景包名（见 scenarios/）")
+    ap.add_argument("--intensity", default=None,
+                    help="场景力度（合法性由 scenarios.resolve 统一校验）")
+    ap.add_argument("--html-report", dest="html_report", default=None,
+                    help="HTML 报告输出路径（由后续版本消费）")
     ap.add_argument("--target", default=None)
     ap.add_argument("--mode", default=None)
     ap.add_argument("--method", default=None)
@@ -79,6 +85,8 @@ def _options(args):
         "target": args.target, "mode": args.mode, "method": args.method,
         "conns": args.conns, "rps": args.rps, "duration": args.duration,
         "paths": args.paths, "out": args.out, "profile": args.profile,
+        "scenario": args.scenario, "intensity": args.intensity,
+        "html_report": args.html_report,
         "workers": args.workers if args.workers is not None else args.procs,
         "tls_profile": args.tls_profile, "h2_streams": args.h2_streams,
         "pipeline": args.pipeline,
@@ -90,6 +98,13 @@ def _options(args):
         "resume": args.resume, "allow": args.allow, "ack": args.ack,
         "force_window": args.force_window, "no_cooldown": args.no_cooldown,
     }
+
+
+def _resolve_scenario(cfg, options):
+    """--intensity 只能随 --scenario 使用；场景合并交给 scenarios.resolve（21）。"""
+    if options.get("intensity") and not options.get("scenario"):
+        raise Refused(["intensity: 需要同时给 --scenario"], 21)
+    return scenarios.resolve(cfg, options)
 
 
 def _print_plan(plan):
@@ -118,6 +133,7 @@ def main(argv=None):
     cfg = cfg_mod.load(args.init)
     options = _options(args)
     try:
+        cfg, options = _resolve_scenario(cfg, options)
         if args.dry_run:
             _print_plan(preview_plan(cfg, options))
             return 0

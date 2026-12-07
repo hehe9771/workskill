@@ -44,6 +44,7 @@ def _plan_overrides(options):
         "rps": options.get("rps"), "duration": options.get("duration"),
         "paths": options.get("paths"), "out": options.get("out"),
         "profile": options.get("profile"), "workers": options.get("workers"),
+        "scenario": options.get("scenario"), "consent": options.get("consent"),
         "tls_profile": options.get("tls_profile"), "h2_streams": options.get("h2_streams"),
         "pipeline": options.get("pipeline"),
         "spoof_xff": options.get("spoof_xff") or None,
@@ -275,6 +276,8 @@ def _build_summary(plan, results, stop_reason, residue, b, audit_path, hp):
         "dropped_samples": sum(r.get("dropped_samples", 0) for r in results),
         "degraded": False,
     }
+    if plan.get("scenario"):
+        summary["scenario"] = plan["scenario"]
     summary["verdict"] = verdict.evaluate("standard", {
         "requests": sum(r.get("requests_total", 0) for r in results),
         "ok": summary.get("ok_total", 0),
