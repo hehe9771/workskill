@@ -36,11 +36,17 @@ EXPECTED = {
 }
 
 
+# 已交付场景包：只做子集断言（删除防护）；新增包允许存在，并会被自动生成用例。
+DELIVERED = ("cache-bypass", "cc-flood", "slow-attack", "waf-probe")
+
+
 def _real_pack_names():
     """自动遍历 scenarios/*.json：新增包不改测试也会被守门检查。"""
-    names = sorted(os.path.splitext(os.path.basename(path))[0]
-                   for path in glob.glob(os.path.join(REAL_DIR, "*.json")))
-    assert names, "场景目录为空: %s" % REAL_DIR
+    found = sorted(glob.glob(os.path.join(REAL_DIR, "*.json")))
+    names = [os.path.splitext(os.path.basename(path))[0] for path in found]
+    missing = [name for name in DELIVERED if name not in names]
+    assert not missing, (
+        "已交付场景包缺失: %s（目录: %s）" % (", ".join(missing), REAL_DIR))
     return names
 
 
