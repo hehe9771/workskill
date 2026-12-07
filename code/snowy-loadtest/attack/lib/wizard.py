@@ -93,9 +93,8 @@ def _intensity_keys(pack):
     return keys
 
 
-def run_wizard(config, input_fn=input, print_fn=print, directory=None):
-    """跑完整向导；返回 options（target/allow/ack/scenario/intensity/
-    user_path/consent），任一步取消返回 None。"""
+def _run_flow(input_fn, print_fn, directory):
+    """向导主流程；返回 options，任一步取消返回 None。"""
     while True:
         parsed = parse_url(input_fn("请输入目标网址（例如 https://example.com）："))
         if parsed is not None:
@@ -106,8 +105,9 @@ def run_wizard(config, input_fn=input, print_fn=print, directory=None):
     while True:
         consent = input_fn(
             "归属确认：请输入目标域名 %s（不区分大小写），"
-            "或输入「%s」：" % (host, CONSENT_PHRASE)).strip()
-        if consent.lower() == host or consent == CONSENT_PHRASE:
+            "或输入「%s」：" % (host, CONSENT_PHRASE))
+        answer = consent.strip()
+        if answer.lower() == host or answer == CONSENT_PHRASE:
             break
         print_fn("与目标域名不匹配，请重新输入。")
 
@@ -142,3 +142,13 @@ def run_wizard(config, input_fn=input, print_fn=print, directory=None):
         "user_path": parsed["path"],
         "consent": consent,
     }
+
+
+def run_wizard(config, input_fn=input, print_fn=print, directory=None):
+    """跑完整向导；返回 options（target/allow/ack/scenario/intensity/
+    user_path/consent），输入 EOF 或 Ctrl-C 等取消时返回 None。"""
+    try:
+        return _run_flow(input_fn, print_fn, directory)
+    except (EOFError, KeyboardInterrupt):
+        print_fn("已取消。")
+        return None

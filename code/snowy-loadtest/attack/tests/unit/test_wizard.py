@@ -25,6 +25,18 @@ def feed(*lines):
     return lambda prompt="": next(it)
 
 
+def raising(exc_type, *lines):
+    """按顺序返回输入，耗尽后抛指定异常（模拟 EOF / Ctrl-C）。"""
+    pending = list(lines)
+
+    def input_fn(prompt=""):
+        if pending:
+            return pending.pop(0)
+        raise exc_type()
+
+    return input_fn
+
+
 def quiet(*_args, **_kwargs):
     return None
 
@@ -34,17 +46,24 @@ def _intensity(conns):
             "stages": [{"conns": conns, "rps": 1, "duration": 1}]}
 
 
-def tmpdir_pack(tag, intensities=None):
-    """临时目录 + tiny 场景包（可替换 intensities），不依赖 ATTACK_SCENARIO_DIR。"""
+def _pack_data(name, intensities=None):
+    with open(FIXTURE, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    data["name"] = name
+    if intensities is not None:
+        data["intensities"] = intensities
+    return data
+
+
+def tmpdir_pack(tag, intensities=None, names=("tiny",)):
+    """临时目录 + 指定场景包（默认为 tiny），不依赖 ATTACK_SCENARIO_DIR。"""
     directory = os.path.join(ROOT, tag)
     if not os.path.isdir(directory):
         os.makedirs(directory)
-    with open(FIXTURE, "r", encoding="utf-8") as fh:
-        data = json.load(fh)
-    if intensities is not None:
-        data["intensities"] = intensities
-    with open(os.path.join(directory, "tiny.json"), "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False)
+    for name in names:
+        path = os.path.join(directory, name + ".json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(_pack_data(name, intensities), fh, ensure_ascii=False)
     return directory
 
 
@@ -115,6 +134,14 @@ def test_consent_phrase_and_case_insensitive_host():
     assert opts2["target"] == "https://example.com:443"
 
 
+def test_consent_stores_raw_input():
+    answers = feed("http://mock-target.invalid", "  MOCK-TARGET.INVALID  ",
+                   "1", "1", "yes")
+    opts = wizard.run_wizard({}, input_fn=answers, print_fn=quiet,
+                             directory=tmpdir_pack("rawconsent"))
+    assert opts["consent"] == "  MOCK-TARGET.INVALID  "
+
+
 def test_invalid_url_reprompts():
     answers = feed("ftp://x", "not a url", "http://mock-target.invalid",
                    "mock-target.invalid", "1", "1", "yes")
@@ -172,6 +199,71 @@ def test_empty_scenario_dir_returns_none():
                              directory=empty) is None
 
 
+# --------------------------------------------------------------------------- #
+# EOF / Ctrl-C 友好退出
+# --------------------------------------------------------------------------- #
+def test_eof_at_url_returns_none():
+    printed = []
+    result = wizard.run_wizard({}, input_fn=raising(EOFError),
+                               print_fn=printed.append,
+                               directory=tmpdir_pack("eof-url"))
+    assert result is None
+    assert any("已取消" in line for line in printed)
+
+
+def test_eof_at_consent_returns_none():
+    result = wizard.run_wizard(
+        {}, input_fn=raising(EOFError, "http://mock-target.invalid"),
+        print_fn=quiet, directory=tmpdir_pack("eof-consent"))
+    assert result is None
+
+
+def test_eof_at_scenario_menu_returns_none():
+    result = wizard.run_wizard(
+        {}, input_fn=raising(EOFError, "http://mock-target.invalid",
+                             "mock-target.invalid"),
+        print_fn=quiet, directory=tmpdir_pack("eof-scenario"))
+    assert result is None
+
+
+def test_eof_at_summary_returns_none():
+    result = wizard.run_wizard(
+        {}, input_fn=raising(EOFError, "http://mock-target.invalid",
+                             "mock-target.invalid", "1", "1"),
+        print_fn=quiet, directory=tmpdir_pack("eof-summary"))
+    assert result is None
+
+
+def test_keyboard_interrupt_returns_none():
+    result = wizard.run_wizard(
+        {}, input_fn=raising(KeyboardInterrupt, "http://mock-target.invalid"),
+        print_fn=quiet, directory=tmpdir_pack("ctrl-c"))
+    assert result is None
+
+
+# --------------------------------------------------------------------------- #
+# 场景菜单排序
+# --------------------------------------------------------------------------- #
+def test_scenario_menu_sorted_by_name():
+    # 创建顺序 zeta -> alpha，与 name 字典序相反；菜单必须按 name 升序展示。
+    directory = tmpdir_pack("sorted", names=("zeta", "alpha"))
+    lines = []
+
+    def collect(text="", **_kwargs):
+        lines.append(text)
+
+    answers = feed("http://mock-target.invalid", "mock-target.invalid",
+                   "1", "1", "yes")
+    opts = wizard.run_wizard({}, input_fn=answers, print_fn=collect,
+                             directory=directory)
+    scenario_lines = [line for line in lines
+                      if line.startswith("  ") and ")" in line
+                      and ("alpha" in line or "zeta" in line)]
+    assert scenario_lines[0].startswith("  1) alpha")
+    assert scenario_lines[1].startswith("  2) zeta")
+    assert opts["scenario"] == "alpha"
+
+
 if __name__ == "__main__":
     sys.exit(run([
         ("parse_url 变体表", test_parse_url_variants),
@@ -184,4 +276,11 @@ if __name__ == "__main__":
         ("汇总非 yes 取消", test_summary_other_input_cancels),
         ("目标路径拼接", test_target_keeps_path),
         ("空场景目录返回 None", test_empty_scenario_dir_returns_none),
+        ("consent 保留原文", test_consent_stores_raw_input),
+        ("EOF 网址环节返回 None", test_eof_at_url_returns_none),
+        ("EOF 归属环节返回 None", test_eof_at_consent_returns_none),
+        ("EOF 场景菜单返回 None", test_eof_at_scenario_menu_returns_none),
+        ("EOF 汇总确认返回 None", test_eof_at_summary_returns_none),
+        ("Ctrl-C 返回 None", test_keyboard_interrupt_returns_none),
+        ("场景菜单按 name 排序", test_scenario_menu_sorted_by_name),
     ]))
