@@ -1,0 +1,34 @@
+{
+  "v": 1,
+  "name": "waf-probe",
+  "title": "WAF / 挑战页探测",
+  "summary": "用带随机特征的请求探测 WAF 是否会拦截或下发挑战页，确认防护是否真正生效。",
+  "risk_note": "请求量中等，主要用于观测防护行为。",
+  "judge": "waf",
+  "mode": "http",
+  "paths": {"default": ["/", "/index.html"]},
+  "intensities": {
+    "quick":    {"budget": {"max_requests": 20000, "max_total_seconds": 180},
+                  "stages": [{"conns": 50, "rps": 200, "duration": 30}]},
+    "standard": {"budget": {"max_requests": 100000, "max_total_seconds": 600},
+                  "stages": [{"conns": 200, "rps": 2000, "duration": 60}]}
+  },
+  "health": {"abort_challenge_rate_pct": 100},
+  "report": {
+    "sections": ["conclusion", "metrics", "curve", "evidence", "advice", "appendix"],
+    "conclusions": {
+      "waf_challenge": "WAF 在工作：{challenge_rate_pct}% 的请求命中挑战页/验证页，流量被停在边缘。",
+      "blocked_at_edge": "WAF 直接拦截：{blocked_rate_pct}% 的请求被 403/429 挡住，没有进入源站。",
+      "no_waf_detected": "未发现 WAF 拦截迹象：{origin_reach_pct}% 的请求直达源站。如果此前以为有防护，这里就是缺口。",
+      "mixed": "防护行为混合：部分请求被挡、部分到达源站，建议查看证据段落里的状态码分布。",
+      "no_traffic": "本次没有产生有效请求，请检查目标是否可达。"
+    },
+    "advice": {
+      "waf_challenge": "挑战页较多说明防护在工作；可评估挑战策略是否误伤真实用户。",
+      "blocked_at_edge": "拦截策略生效；建议确认放行规则与误报率。",
+      "no_waf_detected": "建议启用 WAF 的 CC/访问频率规则，或确认流量是否绕过了 CDN 直连源站。",
+      "mixed": "结合状态码分布确认哪些路径被防护覆盖、哪些没有。",
+      "no_traffic": "确认网址、端口与网络连通性后重试。"
+    }
+  }
+}

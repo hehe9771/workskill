@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "name": "slow-attack",
+  "title": "慢速攻击防护验证",
+  "summary": "用慢速连接长期占用服务端连接表，验证超时与并发连接策略。",
+  "risk_note": "会建立大量长连接，可能触发目标告警，建议低峰期执行。",
+  "judge": "slow",
+  "mode": "slowloris",
+  "paths": {"default": ["/"]},
+  "intensities": {
+    "quick":    {"budget": {"max_total_seconds": 180},
+                  "stages": [{"conns": 200, "rps": 0, "duration": 30}]},
+    "standard": {"budget": {"max_total_seconds": 600},
+                  "stages": [{"conns": 1000, "rps": 0, "duration": 120},
+                              {"conns": 3000, "rps": 0, "duration": 120}]}
+  },
+  "health": {},
+  "report": {
+    "sections": ["conclusion", "metrics", "curve", "evidence", "advice", "appendix"],
+    "conclusions": {
+      "connections_held": "连接被长期持有：峰值 {peak_conns} 条连接同时挂起，服务端没有立即断开，说明连接超时/上限策略可以再收紧。",
+      "target_degraded": "目标在慢速连接下开始返回 5xx（{server_err_rate_pct}%），连接表可能已接近上限。",
+      "connection_errors": "大量连接异常（{err_rate_pct}%），目标可能已拒绝新连接或触发保护。",
+      "no_traffic": "本次没有建立有效连接，请检查目标是否可达。"
+    },
+    "advice": {
+      "connections_held": "调低 read_timeout/keepalive_timeout，限制单 IP 并发连接数，并在反向代理层设置连接上限。",
+      "target_degraded": "检查 nginx worker_connections 与应用连接池，必要时在边缘层做连接限速。",
+      "connection_errors": "目标可能已进入保护状态；建议在隔离环境复测以定位触发条件。",
+      "no_traffic": "确认网址与端口后重试。"
+    }
+  }
+}

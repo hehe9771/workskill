@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "name": "cache-bypass",
+  "title": "缓存绕过回源验证",
+  "summary": "用随机 query 与请求特征绕过 CDN 缓存，验证请求是否能直达源站。",
+  "risk_note": "请求会强制回源，可能增加源站负载。",
+  "judge": "cache",
+  "mode": "cachebypass",
+  "paths": {"default": ["/", "/index.html"]},
+  "intensities": {
+    "quick":    {"budget": {"max_requests": 20000, "max_total_seconds": 180},
+                  "stages": [{"conns": 50, "rps": 200, "duration": 30}]},
+    "standard": {"budget": {"max_requests": 100000, "max_total_seconds": 600},
+                  "stages": [{"conns": 200, "rps": 2000, "duration": 60}]}
+  },
+  "health": {},
+  "report": {
+    "sections": ["conclusion", "metrics", "curve", "evidence", "advice", "appendix"],
+    "conclusions": {
+      "cache_bypassable": "缓存可以被绕过：{origin_reach_pct}% 的请求直达源站，CDN 缓存没有挡住随机化的回源请求。",
+      "blocked_at_edge": "边缘层挡住了大部分请求：{blocked_rate_pct}% 被 403/429 拦截，没有回源。",
+      "mixed": "结果混合：部分请求回源、部分被挡，建议查看证据段落里的状态码分布。",
+      "no_traffic": "本次没有产生有效请求，请检查目标是否可达。"
+    },
+    "advice": {
+      "cache_bypassable": "源站需要自带限流与缓存策略，不能只依赖 CDN；建议核对源站的访问频率与回源保护。",
+      "blocked_at_edge": "边缘防护有效；可继续评估正常用户的误伤率。",
+      "mixed": "结合状态码分布确认哪些路径被缓存保护、哪些直达源站。",
+      "no_traffic": "确认网址、端口与网络连通性后重试。"
+    }
+  }
+}

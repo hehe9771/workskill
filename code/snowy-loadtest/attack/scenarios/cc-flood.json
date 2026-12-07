@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "name": "cc-flood",
+  "title": "CC 洪泛防护验证",
+  "summary": "用 HTTP 请求洪泛，验证 WAF/限流能否挡住对业务接口的刷量。",
+  "risk_note": "会产生持续请求，建议在业务低峰期执行。",
+  "judge": "standard",
+  "mode": "http",
+  "paths": {"default": ["/", "/index.html"]},
+  "intensities": {
+    "quick":    {"budget": {"max_requests": 20000, "max_total_seconds": 180},
+                  "stages": [{"conns": 50, "rps": 200, "duration": 30}]},
+    "standard": {"budget": {"max_requests": 200000, "max_total_seconds": 1200},
+                  "stages": [{"conns": 200, "rps": 2000, "duration": 60},
+                              {"conns": 500, "rps": 5000, "duration": 60}]}
+  },
+  "health": {},
+  "report": {
+    "sections": ["conclusion", "metrics", "curve", "evidence", "advice", "appendix"],
+    "conclusions": {
+      "blocked_at_edge": "防护有效：约 {blocked_rate_pct}% 的请求在 WAF/CDN 边缘被挡住，没有进入源站。",
+      "reached_origin": "防护缺口：约 {origin_reach_pct}% 的请求直达源站，说明当前 WAF/限流没有拦住这类流量。",
+      "target_degraded": "源站已被打出 5xx（{server_err_rate_pct}%），继续加压会扩大故障，已自动停止。",
+      "reached_origin_slow": "流量到达源站且响应明显变慢（p95 {p95_ms}ms），继续加压可能让业务不可用。",
+      "mixed": "结果混合：部分请求被挡、部分到达源站，建议结合证据段落看状态码分布。",
+      "no_traffic": "本次没有产生有效请求，请检查目标是否可达。"
+    },
+    "advice": {
+      "blocked_at_edge": "边缘防护工作正常；如需验证源站本身，可换用缓存绕过场景或提供直连源站地址。",
+      "reached_origin": "建议检查 WAF 规则是否覆盖该接口的访问频率维度，并设置按 IP/会话的限流。",
+      "target_degraded": "先在低峰期或预发环境复测，并检查应用层连接池与超时配置。",
+      "reached_origin_slow": "关注响应时间最长的接口，检查数据库与下游依赖的容量。",
+      "mixed": "结合证据段落里的状态码分布定位哪些请求被挡、哪些进入了源站。",
+      "no_traffic": "确认网址、端口与网络连通性后重试。"
+    }
+  }
+}

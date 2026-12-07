@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "name": "tiny",
+  "title": "测试场景",
+  "summary": "供 CLI/E2E 测试使用的 1 秒场景。",
+  "risk_note": "仅测试。",
+  "judge": "standard",
+  "mode": "http",
+  "paths": {"default": ["/"]},
+  "intensities": {
+    "quick":    {"budget": {"max_requests": 50, "max_total_seconds": 30},
+                  "stages": [{"conns": 2, "rps": 10, "duration": 1}]},
+    "standard": {"budget": {"max_requests": 200, "max_total_seconds": 60},
+                  "stages": [{"conns": 4, "rps": 20, "duration": 2}]}
+  },
+  "health": {},
+  "report": {
+    "sections": ["conclusion", "metrics", "curve", "evidence", "advice", "appendix"],
+    "conclusions": {"no_traffic": "没有流量。", "blocked_at_edge": "被挡住。", "reached_origin": "到达源站。",
+                    "target_degraded": "目标报错。", "reached_origin_slow": "目标变慢。", "mixed": "结果混合。"},
+    "advice": {}
+  }
+}
