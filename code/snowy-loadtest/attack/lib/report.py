@@ -114,26 +114,36 @@ def _load_json(path):
 
 
 def _load_samples(path):
+    """逐行解析 samples.jsonl；坏行/坏编码只 WARN 并跳过，绝不让报告崩溃。"""
     rows = []
     if not os.path.exists(path):      # 缺 samples 是短阶段/中断的正常形态
         return rows
     try:
-        fh = open(path, "r", encoding="utf-8")
+        with open(path, "rb") as fh:
+            raw = fh.read()
     except IOError as exc:
         _warn("读取样本失败 %s: %s" % (path, exc))
         return rows
-    with fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                row = json.loads(line)
-            except ValueError as exc:
-                _warn("跳过坏样本行 %s: %s" % (path, exc))
-                continue
-            if isinstance(row, dict):
-                rows.append(row)
+    bad_json = 0
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        # 非法 UTF-8：整份文件降级，只取能安全解码的前缀，避免 UnicodeDecodeError 逃逸
+        _warn("样本文件编码非法 %s: %s（仅使用可解码前缀）" % (path, exc))
+        text = raw[:exc.start].decode("utf-8", "ignore")
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            bad_json += 1
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    if bad_json:
+        _warn("跳过 %d 行坏样本 %s" % (bad_json, path))
     return rows
 
 

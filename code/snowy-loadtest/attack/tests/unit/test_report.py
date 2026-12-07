@@ -123,7 +123,8 @@ def test_generates_self_contained_html():
     assert '<meta charset="utf-8">' in text
     assert "<style>" in text
     assert "测试场景" in text
-    assert 'id="conclusion"' in text
+    for sid in ("conclusion", "metrics", "curve", "evidence", "advice", "appendix"):
+        assert 'id="%s"' % sid in text, sid
     assert 'href="http' not in text and 'src="http' not in text
 
 
@@ -192,6 +193,84 @@ def test_unknown_placeholder_and_section():
     assert 'id="curve"' in text
 
 
+def test_illegal_utf8_samples_do_not_crash():
+    run_dir = _make_run("badutf8", stages=[STAGE])
+    good = json.dumps(SAMPLES[0], ensure_ascii=False)
+    with open(os.path.join(run_dir, "stage-01-conns10", "samples.jsonl"), "wb") as fh:
+        fh.write(good.encode("utf-8") + b"\n")
+        fh.write(b"\xff\xfe\xfd not utf-8\n")
+        fh.write(json.dumps(SAMPLES[1], ensure_ascii=False).encode("utf-8") + b"\n")
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        path = report.generate_report(run_dir, SCENARIO)
+    text = _read(path)
+    assert 'id="curve"' in text
+    assert text.count("<polyline") == 2          # 坏字节之前的好样本仍被画出
+    assert "编码非法" in err.getvalue()
+
+
+def test_bad_sample_fields_warn_once():
+    samples = [
+        {"t": 1000, "ok": 10, "blocked": 1},
+        {"t": "not-a-second", "ok": 1, "blocked": 0},
+        {"t": 1001, "ok": "abc", "blocked": None},
+        {"t": 1002, "ok": 5, "blocked": "x"},
+    ]
+    run_dir = _make_run("badfields", stages=[STAGE], samples=samples)
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        path = report.generate_report(run_dir, SCENARIO)
+    stderr = err.getvalue()
+    assert "时间戳非法" in stderr and "1 行" in stderr
+    assert "字段 ok 有 1 行非法值" in stderr
+    assert "字段 blocked 有 1 行非法值" in stderr
+    assert stderr.count("时间戳非法") == 1        # 汇总一次，不逐行刷屏
+    assert _read(path).count("<polyline") == 2
+
+
+def test_section_failure_isolated():
+    @report.section("boom")
+    def boom(ctx):
+        raise RuntimeError("故意炸")
+
+    run_dir = _make_run("boom", stages=[STAGE])
+    scenario = {"v": 1, "name": "tiny", "title": "测试场景",
+                "report": {"sections": ["boom", "conclusion"]}}
+    err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err):
+            path = report.generate_report(run_dir, scenario)
+    finally:
+        del report.SECTIONS["boom"]
+    text = _read(path)
+    assert 'id="boom"' in text and "本节生成失败" in text
+    assert 'id="conclusion"' in text and "请求到达源站" in text   # 通用文案兜底
+    assert "故意炸" in err.getvalue()
+
+
+def test_stage_dir_without_summary_degrades():
+    run_dir = _make_run("nostagesummary", stages=[STAGE])
+    os.remove(os.path.join(run_dir, "stage-01-conns10", "summary.json"))
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        path = report.generate_report(run_dir, SCENARIO)
+    text = _read(path)
+    assert "本次未采集到" in text
+    assert "阶段明细：本次未采集到" in text
+    assert 'id="conclusion"' in text
+    assert "缺少阶段汇总" in err.getvalue()
+
+
+def test_appendix_target_without_port():
+    summary = dict(SUMMARY)
+    summary["plan"] = {"target": {"host": "x.invalid"}, "paths": ["/ok"],
+                       "plan_hash": "sha256:abc"}
+    _run_dir, path = _render("noport", summary=summary, stages=[STAGE])
+    text = _read(path)
+    assert "x.invalid:None" not in text
+    assert "<code>x.invalid</code>" in text
+
+
 if __name__ == "__main__":
     sys.exit(run([
         ("自包含 HTML", test_generates_self_contained_html),
@@ -200,4 +279,9 @@ if __name__ == "__main__":
         ("部分数据降级", test_partial_data_degrades),
         ("SVG 曲线", test_curve_renders_svg_polylines),
         ("未知占位符/段落", test_unknown_placeholder_and_section),
+        ("非法 UTF-8 样本不崩", test_illegal_utf8_samples_do_not_crash),
+        ("坏样本字段 WARN 一次", test_bad_sample_fields_warn_once),
+        ("段落异常隔离", test_section_failure_isolated),
+        ("stage 缺 summary 降级", test_stage_dir_without_summary_degrades),
+        ("附录目标无端口", test_appendix_target_without_port),
     ]))

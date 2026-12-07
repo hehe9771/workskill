@@ -6,7 +6,8 @@
 """
 import json
 
-from .report import (_esc, _fmt_num, _pack_report, fill_placeholders, section)
+from .report import (_esc, _fmt_num, _pack_report, _warn, fill_placeholders,
+                     section)
 
 GENERIC_CONCLUSIONS = {
     "no_traffic": "本次没有采集到有效请求（{requests_total} 条），无法判断防护效果；请先确认目标可达，失败原因见证据段落。",
@@ -110,10 +111,15 @@ def _show(value):
     return str(value)
 
 
-def _as_int(value):
+def _as_int(value, bad=None, field=""):
+    """样本计数转 int；非法值归 0 并记入 bad[field]，由调用方汇总后 WARN。"""
+    if value is None or value == "":
+        return 0
     try:
-        return int(value or 0)
+        return int(value)
     except (TypeError, ValueError):
+        if bad is not None:
+            bad[field] = bad.get(field, 0) + 1
         return 0
 
 
@@ -190,14 +196,20 @@ def metrics(ctx):
 @section("curve")
 def curve(ctx):
     buckets = {}
+    bad_t, bad_count = 0, {}
     for row in ctx["samples"]:
         try:
             t = int(row.get("t"))
         except (TypeError, ValueError):
+            bad_t += 1
             continue
         bucket = buckets.setdefault(t, [0, 0])
-        bucket[0] += _as_int(row.get("ok"))
-        bucket[1] += _as_int(row.get("blocked"))
+        bucket[0] += _as_int(row.get("ok"), bad_count, "ok")
+        bucket[1] += _as_int(row.get("blocked"), bad_count, "blocked")
+    if bad_t:
+        _warn("曲线跳过 %d 行时间戳非法的样本" % bad_t)
+    for field in sorted(bad_count):
+        _warn("曲线字段 %s 有 %d 行非法值，已按 0 计" % (field, bad_count[field]))
     if not buckets:
         return _section_html("curve", "逐秒曲线", "<p>本次未采集到逐秒数据。</p>")
     points = [(t, value[0], value[1]) for t, value in sorted(buckets.items())]
@@ -269,7 +281,11 @@ def appendix(ctx):
     rows = []
     _add_row(rows, "run_id", summary.get("run_id"))
     if target.get("host"):
-        _add_row(rows, "目标", "%s:%s" % (target.get("host"), target.get("port")))
+        if target.get("port") is not None and target.get("port") != "":
+            endpoint = "%s:%s" % (target.get("host"), target.get("port"))
+        else:
+            endpoint = str(target.get("host"))
+        _add_row(rows, "目标", endpoint)
     paths = plan.get("paths")
     if isinstance(paths, list) and paths:
         _add_row(rows, "请求路径", ", ".join(str(p) for p in paths))
