@@ -21,12 +21,12 @@ import time
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lib import aggregate, audit, budget as budget_mod, plan as plan_mod, safety  # noqa: E402
-from lib import transport, wal as wal_mod  # noqa: E402
+from lib import audit, budget as budget_mod, plan as plan_mod, safety  # noqa: E402
+from lib import wal as wal_mod  # noqa: E402
+from lib.core import pool, stage as stage_mod  # noqa: E402
+from lib.core.pool import PROTOCOL_VERSION  # noqa: E402,F401 - 对外保留模块属性
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-AGENT_PATH = os.path.join(HERE, "agent.py")
-PROTOCOL_VERSION = 1
 DEFAULT_INIT = os.path.join(HERE, "conf", "init.json")
 LOCAL_SENTINEL = ("/var/run/snowy-attack.stop" if os.name == "posix"
                   else os.path.join(os.environ.get("TEMP", "."), "snowy-attack.stop"))
@@ -40,237 +40,6 @@ def _err(msg):
     sys.stderr.write(msg + "\n")
     sys.stderr.flush()
 
-
-# --------------------------------------------------------------------------- #
-# agent 拉起与握手
-# --------------------------------------------------------------------------- #
-def agent_argv(plan, spec, sentinel):
-    allow = ["%s:%d" % (plan["target"]["host"], plan["target"]["port"])]
-    argv = ["--stdio", "--i-own-target", "--sentinel", sentinel]
-    workers = int((plan.get("runtime") or {}).get("workers") or 1)
-    if workers > 1:
-        # 多进程分片：必须显式下发给 agent，否则 init.json 里的配置等于没写
-        argv += ["--workers", str(workers)]
-    for a in allow:
-        argv += ["--allow", a]
-    return argv
-
-
-def launch(spec, plan, sentinel, python=None):
-    argv = [python or spec.get("python") or sys.executable, AGENT_PATH]
-    argv += agent_argv(plan, spec, sentinel)
-    ch = transport.open_channel(spec, argv, cwd=HERE)
-    hello = ch.read_line(timeout=10.0)
-    if not hello or hello.get("type") != "hello":
-        ch.close()
-        raise RuntimeError("agent %s 未回 hello: %r" % (spec.get("id"), hello))
-    if int(hello.get("v") or 0) != PROTOCOL_VERSION:
-        ch.close()
-        raise RuntimeError("协议版本不符: agent=%s controller=%s"
-                           % (hello.get("v"), PROTOCOL_VERSION))
-    return ch, hello
-
-
-# --------------------------------------------------------------------------- #
-# 单个 stage
-# --------------------------------------------------------------------------- #
-def run_stage(plan, channels, stage, budget, sentinel_set, stage_dir, attempt=1,
-              poll=0.5):
-    """下发一个 stage 并收样本，返回阶段汇总（兼容 v1 summary 键）。"""
-    import uuid
-    stage_id = stage["index"]
-    parts = plan_mod.split_for_agents(plan, stage)
-    share = budget.share_for_agent(len(channels))
-    timeline = aggregate.Timeline()
-    started = time.time()
-    duration = float(stage["duration"])
-    deadline = started + duration + 15  # 留收尾余量
-    done = {}
-    stop_reason = None
-    dropped = 0
-
-    for (aid, ch), part in zip(channels, parts):
-        try:
-            ch.write_line({
-                "v": PROTOCOL_VERSION, "type": "lease", "stage_id": stage_id,
-                "target": plan["target"], "conns": part["conns"], "rps": part["rps"],
-                "duration": duration, "mode": part["mode"], "paths": plan["paths"],
-                "opts": dict(plan["runtime"], **{"paths": plan["paths"]}),
-                "budget_share": share, "ack": safety.ACK_TOKEN,
-                "sentinel": sentinel_set["agent"],
-                "lease_id": uuid.uuid4().hex[:12],
-            })
-        except Exception as exc:  # noqa: BLE001 - agent 掉线要立即中止
-            raise RuntimeError("agent %s 通道已断，无法下发 lease: %s" % (aid, exc))
-
-    # 握手 ack
-    for aid, ch in channels:
-        msg = ch.read_line(timeout=10.0)
-        if not msg or msg.get("type") != "ack" or not msg.get("accepted"):
-            raise RuntimeError("agent %s 拒绝 lease: %r" % (aid, msg))
-
-    last_budget = 0.0
-    while True:
-        now = time.time()
-        alive = [aid for aid, ch in channels if aid not in done]
-        if not alive:
-            break
-        if now > deadline:
-            stop_reason = stop_reason or "timeout"
-            break
-        if sentinel_set["local"] and os.path.exists(sentinel_set["local"]):
-            stop_reason = "killswitch:file"
-            break
-
-        progressed = False
-        for aid, ch in channels:
-            if aid in done:
-                continue
-            msg = ch.read_line(timeout=poll / max(1, len(channels)))
-            if msg is None:
-                progressed = True
-                continue
-            progressed = True
-            mtype = msg.get("type")
-            if mtype == "sample":
-                timeline.add(aid, msg.get("t") or now, msg.get("ok"), msg.get("err"),
-                             msg.get("bytes"), msg.get("conns_open"), msg.get("shed"),
-                             server_err=msg.get("server_err"), blocked=msg.get("blocked"),
-                             client_err=msg.get("client_err"),
-                             challenge=msg.get("challenge"),
-                             p95=msg.get("p95_ms"), status=msg.get("status"),
-                             lat=msg.get("lat"), out_bytes=msg.get("out_bytes"))
-            elif mtype == "stage_done":
-                done[aid] = msg
-            elif mtype == "bye":
-                done[aid] = {"ok": 0, "err": 0, "bytes": 0, "elapsed": 0,
-                             "reason": "agent_bye"}
-            elif mtype == "ack":
-                pass
-
-        # 预算（1 秒一次）：
-        #   本次 run 的累计 = 之前已完成级的合计 + 本阶段到目前为止的采样合计
-        if now - last_budget >= 1.0:
-            last_budget = now
-            tot = timeline.totals()
-            prev = sentinel_set.get("cum", {"requests": 0, "bytes": 0})
-            budget.set_absolute(requests=prev.get("requests", 0) + tot.get("requests", 0),
-                                bytes_=prev.get("out_bytes", 0) + tot.get("out_bytes", 0),
-                                seconds=now - sentinel_set["run_started"])
-            reason = budget.check()
-            if reason:
-                stop_reason = reason
-                break
-
-        if not progressed:
-            time.sleep(0.05)
-
-    # 让所有 agent 收尾
-    for aid, ch in channels:
-        try:
-            ch.write_line({"v": PROTOCOL_VERSION, "type": "stop",
-                           "reason": stop_reason or "done"})
-        except Exception:  # noqa: BLE001 - agent 已退出属正常
-            pass
-    # 收尾样本 + stage_done
-    tail_deadline = time.time() + 5
-    while time.time() < tail_deadline and len(done) < len(channels):
-        for aid, ch in channels:
-            if aid in done:
-                continue
-            msg = ch.read_line(timeout=0.2)
-            if not msg:
-                continue
-            if msg.get("type") == "sample":
-                timeline.add(aid, msg.get("t") or time.time(), msg.get("ok"), msg.get("err"),
-                             msg.get("bytes"), msg.get("conns_open"), msg.get("shed"),
-                             server_err=msg.get("server_err"), blocked=msg.get("blocked"),
-                             client_err=msg.get("client_err"),
-                             challenge=msg.get("challenge"),
-                             p95=msg.get("p95_ms"), status=msg.get("status"),
-                             lat=msg.get("lat"), out_bytes=msg.get("out_bytes"))
-            elif msg.get("type") in ("stage_done", "bye"):
-                done[aid] = msg
-
-    elapsed = max(0.001, time.time() - started)
-    tot = timeline.totals()
-
-    # agent 的 stage_done 是精确累计值；阶段短于一秒时采样可能一条都没有，
-    # 这时以 stage_done 为准，否则会出现「打了 300 条但 summary 记 0」的假账。
-    done_rows = [i for i in done.values() if (i or {}).get("type") == "stage_done"]
-    if done_rows:
-        tot = {
-            "ok": sum(int(i.get("ok") or 0) for i in done_rows),
-            "err": sum(int(i.get("err") or 0) for i in done_rows),
-            "bytes": sum(int(i.get("bytes") or 0) for i in done_rows),
-            "shed": sum(int(i.get("shed") or 0) for i in done_rows),
-            "server_err": sum(int(i.get("server_err") or 0) for i in done_rows),
-            "blocked": sum(int(i.get("blocked") or 0) for i in done_rows),
-            "client_err": sum(int(i.get("client_err") or 0) for i in done_rows),
-            "challenge": sum(int(i.get("challenge") or 0) for i in done_rows),
-            "out_bytes": sum(int(i.get("out_bytes") or 0) for i in done_rows),
-        }
-        tot["requests"] = (tot["ok"] + tot["err"] + tot["server_err"] + tot["blocked"]
-                           + tot["client_err"] + tot["challenge"])
-        if not timeline.buckets:
-            timeline.add(",".join(sorted(done)), started + elapsed / 2.0,
-                         ok=tot["ok"], err=tot["err"], nbytes=tot["bytes"],
-                         shed=tot["shed"])
-
-    # agent 自己先触发预算/资源看护时，把它当成这一级的停止原因（否则会漏账）
-    if stop_reason is None:
-        for _aid, info in done.items():
-            reason = (info or {}).get("reason")
-            if reason in ("budget", "fd", "rss"):
-                stop_reason = reason
-                break
-    timeline.append_jsonl(os.path.join(stage_dir, "samples.jsonl"), stage_id, attempt)
-
-    summary = {
-        "stage": stage_id,
-        "attempt": attempt,
-        "plan": {"conns": stage["conns"], "rps": stage["rps"],
-                 "duration": stage["duration"], "modes": [m for m in
-                                                          [p["mode"] for p in parts]],
-                 "per_agent": [{"agent": p["agent"]["id"], "conns": p["conns"],
-                                "rps": p["rps"]} for p in parts]},
-        "elapsed_s": round(elapsed, 2),
-        "ok_total": tot["ok"],
-        "err_total": tot["err"],
-        "bytes_total": tot["bytes"],
-        "out_bytes_total": tot.get("out_bytes", 0),
-        "avg_rps": round(timeline.avg_rps(elapsed), 1),
-        "peak_rps": timeline.peak_rps(),
-        "peak_conns": timeline.peak_conns(),
-        "err_rate_pct": round(100.0 * tot["err"] / max(1, tot["ok"] + tot["err"]), 2),
-        "requests_total": tot.get("requests", 0),
-        "challenge_total": tot.get("challenge", 0),
-        "challenge_rate_pct": round(100.0 * tot.get("challenge", 0)
-                                    / max(1, tot.get("requests", 1)), 2),
-        "origin_reach_pct": round(100.0 * (tot.get("ok", 0) + tot.get("server_err", 0)
-                                           + tot.get("client_err", 0))
-                                  / max(1, tot.get("requests", 1)), 2),
-        "server_err_total": tot.get("server_err", 0),
-        "blocked_total": tot.get("blocked", 0),
-        "client_err_total": tot.get("client_err", 0),
-        "server_err_rate_pct": round(100.0 * tot.get("server_err", 0)
-                                     / max(1, tot.get("requests", 1)), 2),
-        "blocked_rate_pct": round(100.0 * tot.get("blocked", 0)
-                                  / max(1, tot.get("requests", 1)), 2),
-        "status_counts": timeline.status_counts(),
-        "p95_ms": timeline.percentile(70),
-        "shed_total": tot["shed"],
-        "restarts": 0,
-        "dropped_samples": dropped,
-        "workers": len(channels),          # agent 台数
-        "shards": sum(int((i or {}).get("shards") or 0) for i in done.values()),
-        "agents_done": {k: v.get("reason") for k, v in done.items()},
-        "interrupted": bool(stop_reason),
-        "stop_reason": stop_reason,
-    }
-    with open(os.path.join(stage_dir, "summary.json"), "w", encoding="utf-8") as fh:
-        json.dump(summary, fh, ensure_ascii=False, indent=2)
-    return summary
 
 # --------------------------------------------------------------------------- #
 # 健康闸门（语义与 v1 一致，但聚合 RPS 用「有样本的秒」算，缺失秒不补 0）
@@ -477,7 +246,7 @@ def main(argv=None):
     channels = []
     try:
         for spec in plan["agents"]:
-            ch, hello = launch(spec, plan, LOCAL_SENTINEL)
+            ch, hello = pool.launch(spec, plan, LOCAL_SENTINEL)
             channels.append((spec["id"], ch))
             _out("[agent] %s 就绪 v=%s cpu=%s has_proc=%s"
                  % (spec["id"], hello.get("v"), hello.get("cpu"),
@@ -501,7 +270,7 @@ def main(argv=None):
                  % (stage["index"], len(plan["stages"]), stage["conns"],
                     int(stage["rps"]) or "unlimited", int(stage["duration"]),
                     stage["mode"], attempt))
-            summary = run_stage(plan, channels, stage, b, sentinel, stage_dir, attempt)
+            summary = stage_mod.run_stage(plan, channels, stage, b, sentinel, stage_dir, attempt)
             results.append(summary)
             w.record_stage(summary)
             aud.stage_done(stage["index"], summary)
@@ -551,14 +320,7 @@ def main(argv=None):
         stop_reason = "interrupted"
         _err("\n[stop] 操作者中断")
     finally:
-        for _aid, ch in channels:
-            try:
-                ch.write_line({"v": PROTOCOL_VERSION, "type": "stop", "reason": "teardown"})
-            except Exception:  # noqa: BLE001
-                pass
-            ch.close()
-    residue = [aid for aid, ch in channels
-               if getattr(ch, "proc", None) is not None and ch.proc.poll() is None]
+        residue = pool.stop_all(channels)
 
     totals = {"ok": sum(r["ok_total"] for r in results),
               "err": sum(r["err_total"] for r in results),

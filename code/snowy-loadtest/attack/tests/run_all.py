@@ -31,6 +31,7 @@ SUITES = [
     ("mock", "test_e2e_features.py"), ("mock", "test_portability.py"),
     ("mock", "test_no_fingerprint.py"),
     ("mock", "test_cli_mock.py"), ("mock", "test_no_real_target.py"),
+    ("mock", "test_core_pool.py"),
 ]
 EXTRA = [("", "selftest.py")]
 
