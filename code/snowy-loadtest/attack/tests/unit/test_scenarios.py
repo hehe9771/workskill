@@ -150,6 +150,32 @@ def test_stage_mode_own_value_wins():
     assert [s["mode"] for s in stages] == ["http", "cachebypass"]
 
 
+def test_explicit_mode_overrides_all_stages():
+    d = _dir("climode")
+    _write(d, _pack("tiny"))
+    cfg, opts = scenarios.resolve(
+        {}, {"scenario": "tiny", "intensity": "standard", "mode": "slowloris"}, d)
+    stages = cfg["profiles"]["tiny"]["stages"]
+    assert [s["mode"] for s in stages] == ["slowloris", "slowloris"]
+    assert opts["mode"] == "slowloris"
+
+    cfg2, opts2 = scenarios.resolve(
+        {}, {"scenario": "tiny", "conns": 3, "duration": 2, "mode": "slowpost"}, d)
+    assert cfg2["profiles"]["tiny"]["stages"][0]["mode"] == "slowpost"
+    assert opts2["mode"] == "slowpost"
+
+
+def test_top_level_budget_merges_before_intensity():
+    d = _dir("budget")
+    _write(d, _pack("budgeted",
+                    budget={"max_requests": 300, "max_bytes": 5000}))
+    config = {"budget": {"max_bytes": 1000, "max_total_seconds": 5}}
+    cfg, _ = scenarios.resolve(config, {"scenario": "budgeted"}, d)
+    # config.budget < 包顶层 budget < intensity budget（同键后者覆盖）
+    assert cfg["budget"] == {"max_bytes": 5000, "max_total_seconds": 30,
+                             "max_requests": 100}
+
+
 def test_conns_collapses_to_single_stage():
     d = _dir("conns")
     _write(d, _pack("slow", mode="slowloris", judge="slow"))
@@ -283,6 +309,8 @@ if __name__ == "__main__":
         ("load_all bad json -> stderr", test_load_all_skips_bad_json_with_stderr),
         ("resolve merge", test_resolve_merges_into_config),
         ("stage mode own wins", test_stage_mode_own_value_wins),
+        ("explicit mode overrides stages", test_explicit_mode_overrides_all_stages),
+        ("top-level budget merge", test_top_level_budget_merges_before_intensity),
         ("conns single stage", test_conns_collapses_to_single_stage),
         ("paths precedence", test_paths_precedence),
         ("missing intensity refused", test_missing_intensity_refused),

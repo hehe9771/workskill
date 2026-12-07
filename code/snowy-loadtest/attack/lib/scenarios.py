@@ -147,10 +147,14 @@ def resolve(config, options, directory=None):
     pack_mode = _check_pack(pack)
 
     cfg = copy.deepcopy(config)
+    explicit_mode = opts.get("mode")
     stages = []
     for raw in intensities[intensity].get("stages") or []:
         stage = copy.deepcopy(raw)
-        stage.setdefault("mode", pack_mode)
+        if explicit_mode:
+            stage["mode"] = explicit_mode
+        else:
+            stage.setdefault("mode", pack_mode)
         stages.append(stage)
 
     if not isinstance(cfg.get("profiles"), dict):
@@ -160,9 +164,9 @@ def resolve(config, options, directory=None):
             "conns": opts["conns"],
             "rps": opts.get("rps") or 0,
             "duration": opts.get("duration") or 60,
-            "mode": pack_mode,
+            "mode": explicit_mode or pack_mode,
         }]
-        opts["mode"] = opts.get("mode") or pack_mode
+        opts["mode"] = explicit_mode or pack_mode
     cfg["profiles"][pack["name"]] = {"stages": stages}
     opts["profile"] = pack["name"]
 
@@ -181,7 +185,8 @@ def resolve(config, options, directory=None):
     pack_health = pack.get("health") or {}
     if pack_health:
         cfg["health"] = _deep_merge(cfg.get("health") or {}, pack_health)
-    pack_budget = intensities[intensity].get("budget") or {}
+    pack_budget = _deep_merge(pack.get("budget") or {},
+                              intensities[intensity].get("budget") or {})
     if pack_budget:
         cfg["budget"] = _deep_merge(cfg.get("budget") or {}, pack_budget)
 
