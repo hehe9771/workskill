@@ -4,6 +4,7 @@
 用法:
     执行命令:  REMOTE_PASS=<password> python remote.py <host> <user> "<command>"
     上传文件:  REMOTE_PASS=<password> python remote.py --put <host> <user> <local_path> <remote_path>
+    下载目录:  REMOTE_PASS=<password> python remote.py --get <host> <user> <remote_path> <local_dir>
 
 密码从环境变量 REMOTE_PASS 读取（禁止硬编码明文）。
 """
@@ -11,6 +12,35 @@ import os
 import sys
 
 import paramiko
+
+
+def _download(sftp, remote_path: str, local_path: str, stat_module=None) -> int:
+    """递归把远端文件/目录拉到本地，返回文件数。"""
+    count = 0
+    try:
+        attr = sftp.stat(remote_path)
+    except IOError:
+        print(f"ERROR: 远端路径不存在: {remote_path}", file=sys.stderr)
+        return 0
+    if not stat_module.S_ISDIR(attr.st_mode):
+        parent = os.path.dirname(local_path)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        sftp.get(remote_path, local_path)
+        return 1
+    os.makedirs(local_path, exist_ok=True)
+    for entry in sftp.listdir_attr(remote_path):
+        child_remote = remote_path.rstrip("/") + "/" + entry.filename
+        child_local = os.path.join(local_path, entry.filename)
+        if stat_module.S_ISDIR(entry.st_mode):
+            count += _download(sftp, child_remote, child_local, stat_module)
+        else:
+            try:
+                sftp.get(child_remote, child_local)
+                count += 1
+            except IOError as exc:
+                print(f"WARN: 跳过 {child_remote}: {exc}", file=sys.stderr)
+    return count
 
 
 def _connect(host: str, user: str, password: str) -> paramiko.SSHClient:
@@ -55,6 +85,21 @@ def main() -> int:
                 sftp.close()
                 print(f"UPLOADED {local_path} -> {remote_path}")
                 return 0
+            finally:
+                client.close()
+
+        if args[0] == "--get":
+            if len(args) < 5:
+                return _usage()
+            _flag, host, user, remote_path, local_path = args[:5]
+            client = _connect(host, user, password)
+            try:
+                import stat as stat_module
+                sftp = client.open_sftp()
+                n = _download(sftp, remote_path, local_path, stat_module)
+                sftp.close()
+                print(f"DOWNLOADED {remote_path} -> {local_path} ({n} files)")
+                return 0 if n else 5
             finally:
                 client.close()
 

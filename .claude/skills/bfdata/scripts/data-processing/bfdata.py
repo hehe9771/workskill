@@ -23,6 +23,9 @@ from typing import Optional, List, Tuple, Literal, Set, Dict
 
 from dotenv import load_dotenv
 
+from bfdata_manifest import write_manifest
+from bfdata_oss import upload_to_oss
+
 # ---------------------------------------------------------------------------
 # 默认排除目录（不会被备份）
 # 可通过环境变量 BFDATA_EXCLUDE 覆盖（逗号分隔的目录名列表）
@@ -54,6 +57,7 @@ class SourceSpec:
     path: str
     name: str = ""
     snapshot: str = ""
+    description: str = ""
 
 
 def get_exclude_patterns() -> Set[str]:
@@ -154,6 +158,7 @@ def build_source_specs(config: dict) -> List[SourceSpec]:
                         path=path,
                         name=src.get("name", ""),
                         snapshot=src.get("snapshot", ""),
+                        description=src.get("description", ""),
                     )
                 )
         elif isinstance(src, str):
@@ -254,11 +259,11 @@ def prepare_snapshot_sources(
 # 核心功能
 # ---------------------------------------------------------------------------
 
-def create_archive(compressor: Literal["7z", "tar"], sources: List[str], output_dir: str, timestamp: str) -> Optional[str]:
+def create_archive(compressor: Literal["7z", "tar"], sources: List[str], output_dir: str, timestamp: str, archive_name: Optional[str] = None) -> Optional[str]:
     """创建压缩包，返回归档文件路径。"""
     os.makedirs(output_dir, exist_ok=True)
     ext = "7z" if compressor == "7z" else "tar.gz"
-    archive_name = f"bfdata-backup-{timestamp}.{ext}"
+    archive_name = archive_name or f"bfdata-backup-{timestamp}.{ext}"
     archive_path = os.path.join(output_dir, archive_name)
 
     print(f"[INFO] 创建归档: {archive_name}")
@@ -336,80 +341,42 @@ def _create_7z(sources: List[str], archive_path: str) -> Optional[str]:
         print(f"[ERROR] 压缩异常: {e}", file=sys.stderr)
         return None
 
-def upload_to_oss(archive_path: str, oss_key: str) -> bool:
-    """上传归档文件到 OSS。"""
-    required_vars = ["OSS_ENDPOINT", "OSS_ACCESS_KEY_ID", "OSS_ACCESS_KEY_SECRET", "OSS_BUCKET"]
-    missing = [v for v in required_vars if not os.environ.get(v)]
-    if missing:
-        print(f"[WARN] OSS 配置缺失，跳过上传: {', '.join(missing)}", file=sys.stderr)
-        return False
+def verify_manifest_in_archive(archive_path: str, compressor: str) -> None:
+    """确认归档根目录真的包含 BACKUP-MANIFEST.md，防止 7z 警告时静默缺文件。"""
+    name = "BACKUP-MANIFEST.md"
+    if compressor == "tar":
+        try:
+            with tarfile.open(archive_path, "r:gz") as tar:
+                names = tar.getnames()
+        except (OSError, tarfile.TarError) as e:
+            print(f"[ERROR] 校验归档失败: {e}", file=sys.stderr)
+            sys.exit(1)
+        if name not in names:
+            print(f"[ERROR] 归档缺少 {name}: {archive_path}", file=sys.stderr)
+            sys.exit(1)
+        return
 
-    # 尝试使用 Python oss2 库
-    try:
-        import oss2
-    except ImportError:
-        print("[WARN] oss2 库未安装，尝试使用 oss-helper.js", file=sys.stderr)
-        return _upload_via_oss_helper(archive_path, oss_key)
-
-    try:
-        auth = oss2.Auth(os.environ["OSS_ACCESS_KEY_ID"], os.environ["OSS_ACCESS_KEY_SECRET"])
-        endpoint = os.environ["OSS_ENDPOINT"]
-        # 如果 endpoint 没有 http(s):// 前缀，自动添加
-        if not endpoint.startswith(("http://", "https://")):
-            endpoint = f"https://{endpoint}"
-        bucket = oss2.Bucket(auth, endpoint, os.environ["OSS_BUCKET"])
-
-        file_size = os.path.getsize(archive_path)
-        file_size_mb = round(file_size / (1024 * 1024), 1)
-        print(f"[INFO] 上传到 OSS: {oss_key} ({file_size_mb} MB)")
-
-        # OSS 单次 PutObject 上限 5GB，超过必须走分片上传；
-        # ResumableStore 落在归档同目录，中断后重跑可断点续传
-        store = oss2.ResumableStore(root=os.path.join(os.path.dirname(archive_path), ".oss-resume"))
-        last_pct = {"value": -1}
-
-        def _progress(consumed: int, total: int) -> None:
-            pct = int(consumed * 100 / total) if total else 0
-            if pct >= last_pct["value"] + 5:
-                last_pct["value"] = pct
-                print(f"[INFO] OSS 上传进度: {pct}% ({consumed // (1024 * 1024)}/{total // (1024 * 1024)} MB)", flush=True)
-
-        oss2.resumable_upload(bucket, oss_key, archive_path, store=store, progress_callback=_progress)
-        print(f"[OK] OSS 上传成功: {oss_key}")
-        return True
-    except (oss2.exceptions.OssError, oss2.exceptions.RequestError, OSError) as e:
-        print(f"[ERROR] OSS 上传失败: {e}", file=sys.stderr)
-        traceback.print_exc(file=sys.stderr)
-        return False
-
-def _upload_via_oss_helper(archive_path: str, oss_key: str) -> bool:
-    """通过 oss-helper.js 上传到 OSS。"""
-    oss_helper = os.environ.get("BFDATA_OSS_HELPER", str(SKILL_ROOT.parent / "config" / "oss-helper.js"))
-    if not Path(oss_helper).exists():
-        print(f"[ERROR] OSS helper 不存在: {oss_helper}", file=sys.stderr)
-        return False
-
-    node = find_executable("node")
-    if not node:
-        print("[ERROR] Node.js 未安装，无法使用 OSS helper", file=sys.stderr)
-        return False
-
+    exe = find_executable("7z")
+    if not exe:
+        print("[ERROR] 7z 可执行文件未找到，无法校验说明文件", file=sys.stderr)
+        sys.exit(1)
     try:
         result = subprocess.run(
-            [node, oss_helper, "upload", archive_path, oss_key],
+            [exe, "l", "-ba", "-slt", archive_path],
             capture_output=True,
             text=True,
-            timeout=600,
+            errors="replace",
         )
-        if result.returncode != 0:
-            print(f"[ERROR] OSS helper 上传失败:\n{result.stderr}", file=sys.stderr)
-            return False
-        print(f"[OK] OSS helper 上传成功: {oss_key}")
-        return True
-    except (OSError, subprocess.TimeoutExpired) as e:
-        print(f"[ERROR] OSS helper 异常: {e}", file=sys.stderr)
-        traceback.print_exc(file=sys.stderr)
-        return False
+    except OSError as e:
+        print(f"[ERROR] 7z 校验失败: {e}", file=sys.stderr)
+        sys.exit(1)
+    if result.returncode != 0:
+        print(f"[ERROR] 7z 列出归档失败:\n{result.stderr}", file=sys.stderr)
+        sys.exit(1)
+    paths = {line.strip() for line in result.stdout.splitlines()}
+    if f"Path = {name}" not in paths:
+        print(f"[ERROR] 归档缺少 {name}: {archive_path}", file=sys.stderr)
+        sys.exit(1)
 
 # ---------------------------------------------------------------------------
 # 主流程
@@ -450,18 +417,49 @@ def main():
     # 生成时间戳 (UTC)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 
-    # 创建归档；无论成功失败都清理临时快照目录
+    # 归档名与 OSS key 在压缩前即可确定，供备份说明文档引用
+    ext = "7z" if compressor == "7z" else "tar.gz"
+    archive_name = f"bfdata-backup-{timestamp}.{ext}"
+    oss_key_prefix = os.environ.get("BFDATA_OSS_KEY_PREFIX", "bfdata")
+    oss_key = f"{oss_key_prefix}/{archive_name}"
+
+    # 未配置 OSS 时，说明文档标记为未上传
+    oss_enabled = all(
+        os.environ.get(k)
+        for k in ("OSS_ENDPOINT", "OSS_ACCESS_KEY_ID", "OSS_ACCESS_KEY_SECRET", "OSS_BUCKET")
+    )
+    manifest_oss_key = oss_key if oss_enabled else ""
+
+    # 生成说明并创建归档；任何失败/中断都清理临时目录
+    manifest_dir: Optional[Path] = None
     try:
-        archive_path = create_archive(compressor, archive_sources, output_dir, timestamp)
+        manifest_dir = Path(tempfile.mkdtemp(prefix="bfdata-manifest-"))
+        manifest_path = write_manifest(
+            staging_dir=manifest_dir,
+            timestamp=timestamp,
+            archive_name=archive_name,
+            oss_key=manifest_oss_key,
+            compressor=compressor,
+            sources=valid_sources,
+            exclusions=get_exclude_patterns(),
+            tool_version=str(config.get("version") or ""),
+        )
+        archive_sources.append(str(manifest_path))
+
+        archive_path = create_archive(compressor, archive_sources, output_dir, timestamp, archive_name)
+        if not archive_path:
+            print("[ERROR] 归档创建失败", file=sys.stderr)
+            sys.exit(1)
+        verify_manifest_in_archive(archive_path, compressor)
+    except Exception as e:
+        print(f"[ERROR] 生成备份说明或创建归档失败: {e}", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+        sys.exit(1)
     finally:
         cleanup_staging(staging_root)
-    if not archive_path:
-        print("[ERROR] 归档创建失败", file=sys.stderr)
-        sys.exit(1)
+        cleanup_staging(manifest_dir)
 
     # 上传到 OSS
-    oss_key_prefix = os.environ.get("BFDATA_OSS_KEY_PREFIX", "bfdata")
-    oss_key = f"{oss_key_prefix}/bfdata-backup-{timestamp}.{'7z' if compressor == '7z' else 'tar.gz'}"
     upload_success = upload_to_oss(archive_path, oss_key)
 
     # 清理策略

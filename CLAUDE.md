@@ -18,6 +18,18 @@
 
 - 插件安装/迁移/补装的操作记录与踩坑教训见 `doc/claude-code/插件安装与迁移记录.md`；防坑清单（市场撞名、commands 不随插件分发、启用≠安装、安装≠会话可见、清单对账）见 `.claude/skills/update-all/references/plugin-pitfalls.md`——安装类任务执行前先读，避免重复踩坑
 
+## 远程控制其他电脑（默认方式：paramiko + SSH）
+
+- **默认一律用 paramiko + SSH 控制远程 Windows/Linux 机器**，不要依赖远程桌面或临时工具
+- 凭据只从环境变量读取，禁止写进代码：`SSH_HOST` / `SSH_USER` / `SSH_PASS`（或 `SSH_KEY`）
+- 现成脚本：`D:\mydoc\workskill\code\workbuddy-laptop\remote.py`，支持三种操作：
+  - `python remote.py exec "<命令>"` —— 远程执行命令并回显 stdout/stderr/exit code
+  - `python remote.py put <本地路径> <远程路径>` —— SFTP 上传
+  - `python remote.py get <远程路径> <本地路径>` —— SFTP 下载
+- 复杂远程操作不要拼一长串引号：**本地写 `.ps1` 脚本 → `put` 上传 → `powershell -NoProfile -ExecutionPolicy Bypass -File` 执行**，避免多层引号被 SSH/默认 shell 吃掉
+- 远程命令含中文时先 `chcp 65001` 或用 PowerShell 设置 `[Console]::OutputEncoding`；GBK 机器的中文输出在本地会乱码，属显示问题不影响执行
+- 长传输用 SFTP（脚本内超时 1800s）；大批量文件先在本地打包（`tar -czf`）再单文件传输，避免逐文件往返
+
 ## 青蓝集群（prod）运维速查
 
 集群完整信息（凭据、地址、账号）以 `docs/集群.md` 为准；操作细节文档在 `doc/harbor/`。

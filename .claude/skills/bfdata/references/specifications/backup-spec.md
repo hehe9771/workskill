@@ -60,12 +60,12 @@ D:/mydoc/workspace            # Windows
 
 ## SQLite 一致性快照
 
-Wave 等应用的 SQLite 数据库使用 WAL 模式，直接复制 `.db` 会漏掉 `-wal` 中已提交的数据。备份源支持 `snapshot` 字段：
+使用 WAL 模式的 SQLite 数据库直接复制 `.db` 会漏掉 `-wal` 中已提交的数据。备份源支持 `snapshot` 字段（通用能力，仍可用于任意应用）：
 
 ```json
 {
-  "name": "wave-workspace",
-  "path": "%LOCALAPPDATA%/waveterm/Data/db/waveterm.db",
+  "name": "myapp-workspace",
+  "path": "%LOCALAPPDATA%/MyApp/Data/db/myapp.db",
   "snapshot": "sqlite"
 }
 ```
@@ -75,18 +75,20 @@ Wave 等应用的 SQLite 数据库使用 WAL 模式，直接复制 `.db` 会漏�
 1. 校验源存在且为文件
 2. 在系统临时目录创建 `bfdata-snap-*` 暂存目录
 3. 用 `sqlite3.Connection.backup()` 生成快照（包含已提交的 WAL 数据）
-4. 将快照目录（如 `wave-workspace/waveterm.db`）加入归档
+4. 将快照目录（如 `myapp-workspace/myapp.db`）加入归档
 5. 归档完成后清理暂存目录
 
-恢复时必须先完全退出 Wave，并删除目标目录的 `waveterm.db-wal`、`waveterm.db-shm`；残留 WAL 会在启动时回放，覆盖恢复的数据库。
+恢复时必须先完全退出使用该数据库的程序，并删除目标目录的 `-wal`、`-shm` 残留文件；残留 WAL 会在启动时回放，覆盖恢复的数据库。
 
-## Wave Workspace 配置
+> 注：Wave 工作区数据库自 2026-12-06 起不再列入默认备份源；如需临时备份，可手动添加 `snapshot: "sqlite"` 源。
+
+## Wave 配置（不再备份工作区快照）
 
 | 内容 | 路径 |
 |------|------|
 | 终端配置（settings/presets/widgets/connections 等） | `~/.config/waveterm` |
-| 工作区/标签/块/布局数据库 | Windows：`%LOCALAPPDATA%/waveterm/Data/db/waveterm.db`；Linux：`~/.local/share/waveterm/db/waveterm.db`；macOS：`~/Library/Application Support/waveterm/db/waveterm.db` |
-| 终端历史/块文件（可选） | 同目录下的 `filestore.db`，同样使用 `"snapshot": "sqlite"` |
+
+Wave 工作区/标签/块/布局数据库（`waveterm.db`）自 2026-12-06 起不再备份；`filestore.db` 同样不再默认备份。
 
 配置目录可能包含 `ai:apitoken`、SSH 连接等敏感信息；归档和 OSS 存储桶必须按敏感数据管理。
 
@@ -127,6 +129,18 @@ else → error (no compression tool available)
 |------|------|
 | `remove_on_upload_success` | OSS 上传成功后删除本地归档 |
 | `keep_on_upload_fail` | OSS 上传失败时保留本地归档（默认） |
+
+## 备份说明文件（BACKUP-MANIFEST.md）
+
+每次备份在压缩前生成 `BACKUP-MANIFEST.md`，放在归档根目录，随归档上传 OSS。内容必须包含：
+
+1. 备份时间、归档名、OSS key、压缩工具、生成主机
+2. 每个源的名称、原始路径、类型、文件数、大小
+3. 排除目录列表
+4. 跨机还原步骤与特殊源说明
+5. 敏感数据警告
+
+生成失败时整次备份失败，不得上传没有说明文件的归档；说明文件不得包含任何密钥值。
 
 ## 错误处理
 

@@ -6,8 +6,8 @@
   2) 等待 95s 后再登录一次（同一 IP，锁已过期，应成功）
 
 用法:
-  python warmup_login.py --accounts data/accounts.csv --host wx.juqinglan.com \
-      --ip 47.93.113.97 --concurrency 20
+  python warmup_login.py --accounts data/accounts.csv --host xxx.fh-lease.com \
+      --ip 198.51.100.10 --concurrency 20
 """
 from __future__ import annotations
 
@@ -73,11 +73,11 @@ def run_phase(rows: list[dict], args, phase: str) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--accounts", required=True)
-    parser.add_argument("--host", default="wx.juqinglan.com")
+    parser.add_argument("--host", default="xxx.fh-lease.com")
     parser.add_argument("--target", default="", help="连接 IP；默认与 host 相同")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--scheme", default=DEFAULT_SCHEME)
-    parser.add_argument("--ip", default="47.93.113.97")
+    parser.add_argument("--ip", default="198.51.100.10", help="X-Forwarded-For 占位符（RFC 5737 文档地址），运行时用 --ip 覆盖")
     parser.add_argument("--concurrency", type=int, default=20)
     parser.add_argument("--wait", type=int, default=95)
     args = parser.parse_args()

@@ -106,8 +106,8 @@ def jmeter_test_plan():
     hcoll = E("collectionProp", name="HeaderManager.headers")
     jheader(hcoll, "Content-Type", "application/json")
     jheader(hcoll, "token", "${token}")
-    jheader(hcoll, "X-Forwarded-For", "${__P(client_ip,47.93.113.97)}")
-    jheader(hcoll, "X-Real-IP", "${__P(client_ip,47.93.113.97)}")
+    jheader(hcoll, "X-Forwarded-For", "${__P(client_ip,198.51.100.10)}")
+    jheader(hcoll, "X-Real-IP", "${__P(client_ip,198.51.100.10)}")
     hm.append(hcoll)
 
     tg = E("ThreadGroup", guiclass="ThreadGroupGui", testclass="ThreadGroup", testname="TG", enabled="true")

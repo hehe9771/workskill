@@ -59,6 +59,8 @@ def find_7z():
     return None
 
 
+MANIFEST = 'BACKUP-MANIFEST.md'
+
 if path.lower().endswith('.7z'):
     exe = find_7z()
     if not exe:
@@ -74,13 +76,31 @@ if path.lower().endswith('.7z'):
     if summary:
         print(f'[OK] {\" \".join(summary[-1].split())}')
     print('[OK] 7z 完整性校验通过')
+
+    # 检查归档根目录的备份说明文件
+    lr = subprocess.run([exe, 'l', '-ba', '-slt', path], capture_output=True, text=True, errors='replace')
+    if lr.returncode != 0:
+        print('[FAIL] 无法列出归档条目')
+        sys.exit(1)
+    paths = {ln.strip() for ln in (lr.stdout or '').splitlines()}
+    if f'Path = {MANIFEST}' not in paths:
+        print(f'[FAIL] 归档缺少 {MANIFEST}')
+        sys.exit(1)
+    print(f'[OK] 说明文件: {MANIFEST}')
 else:
     try:
         with tarfile.open(path, 'r:gz') as t:
             members = t.getmembers()
+            names = [m.name for m in members]
             print(f'[OK] 归档条目: {len(members)} 个文件')
-            top = sorted(set(m.name.split('/')[0] for m in members))
-            print(f'[OK] 备份源: {\", \".join(top)}')
+            top = sorted(set(n.split('/')[0] for n in names if n != MANIFEST))
+            print(f'[OK] 归档顶层: {\", \".join(top)}')
+            if MANIFEST not in names:
+                print(f'[FAIL] 归档缺少 {MANIFEST}')
+                sys.exit(1)
+            print(f'[OK] 说明文件: {MANIFEST}')
+    except SystemExit:
+        raise
     except Exception as e:
         print(f'[FAIL] 归档损坏: {e}')
         sys.exit(1)

@@ -30,5 +30,8 @@
       "Bash(npm view *)",
       "WebFetch(domain:docs.anthropic.com)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "drawio"
+  ]
 }

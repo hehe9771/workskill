@@ -91,11 +91,11 @@
           </elementProp>
           <elementProp name="" elementType="Header">
             <stringProp name="Header.name">X-Forwarded-For</stringProp>
-            <stringProp name="Header.value">${__P(client_ip,47.93.113.97)}</stringProp>
+            <stringProp name="Header.value">${__P(client_ip,198.51.100.10)}</stringProp>
           </elementProp>
           <elementProp name="" elementType="Header">
             <stringProp name="Header.name">X-Real-IP</stringProp>
-            <stringProp name="Header.value">${__P(client_ip,47.93.113.97)}</stringProp>
+            <stringProp name="Header.value">${__P(client_ip,198.51.100.10)}</stringProp>
           </elementProp>
         </collectionProp>
       </HeaderManager>
